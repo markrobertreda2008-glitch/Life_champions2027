@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#080d18"><title>2027 LIFE CHAMPIONSHIP</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
@@ -135,7 +136,7 @@ function exportData(){
   try{
     const payload={...state,backupMeta:{app:'LIFE CHAMPIONSHIP 2027',formatVersion:2,exportedAt:new Date().toISOString()}};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    claude.use('downloads').then(async d=>{if(!d)return toast('تعذر تصدير النسخة الاحتياطية');await d.save({filename:'life-championship-2027-backup-'+iso(new Date())+'.json',data:blob});toast('تم تجهيز نسخة احتياطية كاملة')}).catch(()=>toast('تعذر تصدير النسخة الاحتياطية'));
+    (window.claude?.use?claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}})).then(async d=>{if(!d)return toast('تعذر تصدير النسخة الاحتياطية');await d.save({filename:'life-championship-2027-backup-'+iso(new Date())+'.json',data:blob});toast('تم تجهيز نسخة احتياطية كاملة')}).catch(()=>toast('تعذر تصدير النسخة الاحتياطية'));
     
   }catch(e){toast('تعذر تصدير النسخة الاحتياطية');}
 }
@@ -672,4 +673,8 @@ function drawIcon(){
   return c.toDataURL('image/png');
 }
 (async()=>{try{const d=await window.claude?.use?.('desktop');await d?.app?.dock?.setIcon(drawIcon())}catch(e){}})();
-</script></body></html>
+</script><script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.textContent='📲 ثبّت التطبيق';b.style.cssText='position:fixed;top:8px;left:8px;z-index:9999;border:0;border-radius:12px;padding:10px 14px;background:#c6f36a;color:#101827;font-weight:900';b.onclick=()=>{b.remove();e.prompt()};document.body.appendChild(b)});
+</script>
+</body></html>
