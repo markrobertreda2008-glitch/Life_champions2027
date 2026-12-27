@@ -652,7 +652,7 @@ window.__lifeRegisterRootMutationCallback=function(callback){
     pendingRecords.push(...records);
     if(scheduled)return;
     scheduled=true;
-    (window.requestAnimationFrame||((fn)=>setTimeout(fn,16)))(flush);
+    if(window.requestAnimationFrame)window.requestAnimationFrame(flush);else setTimeout(flush,16);
   });
   window.__lifeRootMutationObserver.observe(target,{childList:true,subtree:true});
 };
