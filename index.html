@@ -1056,7 +1056,7 @@ async function boot(user){
   const migrate=confirm('لقينا بيانات الموسم القديمة على الجهاز. هل تريد نقلها إلى حسابك السحابي؟ اختَر "موافق" لنقلها، أو "إلغاء" للاحتفاظ بها كنسخة محلية دون رفعها.');
   if(migrate){try{state=JSON.parse(oldLocal);localStorage.setItem(STORE,JSON.stringify(state));await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
   else state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};
- }
+ }else if(ownLocal && state.profile){await pushCloud(user.uid)}
  cloudReady=true;
  const originalSave=save;
  save=function(){const ok=originalSave();if(ok)schedulePush();return ok};
