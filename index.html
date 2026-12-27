@@ -759,4 +759,125 @@ background:repeating-linear-gradient(90deg,transparent 0 16.3%,#b7e5ff18 16.4% 1
  };
 })();
 </script>
+
+<style id="fc27-career-redesign">
+:root{--bg:#070d18;--panel:#0e1b2c;--panel2:#14243a;--line:#29435f;--muted:#9aafc7;--text:#f4f8ff;--lime:#8fd0ff;--blue:#4daaff;--gold:#dcecff}
+html{background:#060c16}
+body{background:radial-gradient(ellipse at 52% -18%,#28517a 0,transparent 36%),linear-gradient(160deg,#050a13 0%,#091526 48%,#050a13 100%);color:#f4f8ff}
+.app{grid-template-columns:260px minmax(0,1fr);background:transparent}
+.sidebar{background:linear-gradient(180deg,#081321f5,#09192bf5);border-left:1px solid #29435f;box-shadow:14px 0 42px #0006;padding:24px 16px;gap:24px}
+.brand{padding:8px 6px 18px;border-bottom:1px solid #213a55}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#e9f6ff,#68baff);color:#061426;box-shadow:0 0 28px #54b4ff55;font-size:23px}
+.brand b{font-size:13px;letter-spacing:1.3px;color:#f1f8ff}.brand small{color:#8fb6d8;letter-spacing:2.4px}
+.nav{gap:7px}
+.nav button{min-height:45px;border:1px solid transparent;border-radius:11px;padding:10px 12px;color:#a9bed4;transition:all .18s}
+.nav button.active,.nav button:hover{background:linear-gradient(100deg,#163b5f,#10243b);border-color:#3b709b;color:#eaf7ff;box-shadow:inset 3px 0 #83d0ff}
+.nav .ico{width:24px;color:#8bcfff}
+.season{background:linear-gradient(145deg,#132d49,#0b192b);border:1px solid #315574;border-radius:14px}
+.season strong{color:#b8e4ff}
+.main{max-width:1660px;padding:28px clamp(16px,3vw,46px) 50px}
+.top{padding:5px 0 18px;margin-bottom:20px;border-bottom:1px solid #203750}
+.top .eyebrow{color:#85caff;letter-spacing:2.5px}
+.top h1{font-size:clamp(22px,2.8vw,31px);font-weight:900;color:#f4f8ff}
+.date-pill,.profile-pill{background:#0c1a2c;border:1px solid #294662;border-radius:11px;color:#c6d9eb}
+.profile-pill b{color:#a8dcff}
+#viewContent{min-width:0}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:350px;padding:clamp(24px,4vw,48px);border:1px solid #47769a;border-radius:22px;
+background:linear-gradient(90deg,#061321f2 0%,#0b1e32d9 48%,#0b1c2b88 100%),radial-gradient(ellipse at 50% 0%,#8bd1ff55,transparent 36%),linear-gradient(180deg,#204d70 0%,#112d49 54%,#071626 100%);
+box-shadow:0 22px 60px #0007,inset 0 1px #d7efff25;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero:before{content:"";position:absolute;z-index:-1;left:-4%;right:-4%;bottom:-42%;height:70%;transform:perspective(390px) rotateX(42deg);transform-origin:top;
+background:repeating-linear-gradient(90deg,transparent 0 19.7%,#d8f1ff24 19.8% 20%),repeating-linear-gradient(0deg,#0b523b 0 44px,#126548 45px 88px);border:2px solid #bce6ff55;box-shadow:0 -12px 45px #7ccfff24}
+.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 10% 7%,#d9f3ff55 0,transparent 10%),radial-gradient(ellipse at 88% 7%,#d9f3ff44 0,transparent 10%),linear-gradient(180deg,transparent 42%,#04101c88 100%);pointer-events:none}
+.hero-copy{max-width:660px;position:relative;z-index:1}
+.hero .eyebrow{color:#9bd9ff}
+.hero h2{font-size:clamp(29px,4.2vw,53px);line-height:1.18;font-weight:900;letter-spacing:-.8px;color:#fff;text-shadow:0 4px 24px #0009;margin:12px 0}
+.hero p{max-width:560px;color:#d0e3f4;font-size:14px;line-height:1.9}
+.hero .btn{background:linear-gradient(110deg,#f0f8ff,#81ceff);color:#061629;border-radius:9px;padding:12px 21px;box-shadow:0 8px 28px #5abaff44}
+.hero-score{position:relative;z-index:1;text-align:center;min-width:140px}
+.hero-score .score-ring{width:122px;height:122px;border:6px solid #a4ddff;background:#07182bd9;box-shadow:0 0 35px #63baff55}
+.hero-score .score-ring b{color:#f5fbff}
+.hero-score span{color:#d5e9f8}
+.fc27-dashboard{display:grid;gap:17px;margin-top:18px}
+.fc27-overline{display:flex;align-items:center;gap:12px;margin:3px 0 10px;color:#9bcff2;font-size:10px;font-weight:900;letter-spacing:2.2px}
+.fc27-overline:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#345d7c,transparent)}
+.fc27-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fc27-stat{position:relative;overflow:hidden;min-width:0;padding:16px 18px;border:1px solid #294a68;border-radius:13px;background:linear-gradient(145deg,#142c47,#0b192a);box-shadow:0 10px 28px #0003}
+.fc27-stat:after{content:"";position:absolute;width:95px;height:95px;right:-42px;top:-45px;border-radius:50%;background:#8bd2ff10}
+.fc27-stat small{display:block;color:#a3bad0;font-size:10px;font-weight:800;letter-spacing:1.1px}
+.fc27-stat strong{display:block;margin:7px 0 2px;color:#f3f9ff;font-size:27px;font-weight:900;line-height:1.25;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.fc27-stat em{font-size:10px;font-style:normal;color:#8acfff}
+.fc27-level{padding:16px 18px;border:1px solid #294a68;border-radius:13px;background:linear-gradient(145deg,#10263f,#0a1728)}
+.fc27-level-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.fc27-level-head b{color:#eaf6ff;font-size:13px}.fc27-level-head span{color:#9acfff;font-size:11px}
+.fc27-progress{height:9px;background:#213b55;border-radius:30px;overflow:hidden}
+.fc27-progress i{display:block;height:100%;border-radius:30px;background:linear-gradient(90deg,#3f95d4,#b7e6ff);box-shadow:0 0 16px #69beff55}
+.fc27-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.fc27-action{display:flex;align-items:center;gap:12px;min-width:0;min-height:82px;padding:13px;border:1px solid #294a68;border-radius:13px;background:linear-gradient(145deg,#132a44,#0b192b);color:#edf7ff;text-align:right;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.fc27-action:hover{transform:translateY(-3px);border-color:#7bc9ff;background:linear-gradient(145deg,#193b5c,#0d2036)}
+.fc27-action .ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:#1b4568;color:#b7e4ff;font-size:20px}
+.fc27-action b{display:block;font-size:12px}.fc27-action small{display:block;margin-top:3px;color:#9db6cd;font-size:10px}
+.fc27-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.fc27-box{min-width:0;padding:18px;border:1px solid #29445f;border-radius:15px;background:linear-gradient(145deg,#102239,#0a1728);box-shadow:0 12px 28px #0002}
+.fc27-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.fc27-box-head h3{margin:0;font-size:15px;color:#f1f8ff}
+.fc27-box-head span{font-size:10px;color:#94c9ed;letter-spacing:1px}
+.fc27-list{display:grid;gap:0}
+.fc27-list .task-row{border-bottom:1px solid #203a53}
+.fc27-list .task-row:last-child{border-bottom:0}
+.fc27-list b{font-size:12px;color:#e9f4ff}.fc27-list small{font-size:10px;color:#91a9c1}
+.fc27-link{border:1px solid #365b7a;border-radius:8px;background:#173653;color:#dff2ff;padding:7px 11px;font-size:11px;font-weight:800}
+.fc27-reading-title{color:#b6e2ff;font-size:20px;font-weight:900;margin:9px 0}
+.fc27-reading-copy{color:#a9bed3;font-size:11px;line-height:1.9}
+.fc27-daily-note{margin-top:14px;border-right:3px solid #80caff;background:#112a43;border-radius:10px;padding:13px 15px;color:#d6e9f8;font-size:12px;line-height:1.9}
+.stat,.panel{background:linear-gradient(145deg,#102239,#0a1728);border-color:#29445f;box-shadow:0 12px 28px #0002}
+.stat strong{color:#f1f8ff}.stat em{color:#9bd8ff}
+.bar{background:#203a53}.bar i{background:linear-gradient(90deg,#3c94d4,#b6e5ff)}
+.btn{background:linear-gradient(110deg,#edf8ff,#83ceff);color:#061629}
+.btn.secondary{background:#173653;color:#e3f3ff;border:1px solid #365f81}
+.btn.ghost{background:transparent;border:1px solid #36516d;color:#d7e9f7}
+.tag{background:#173653;color:#c5e8ff}
+.report{background:#112a43;color:#dcefff}
+@media(max-width:1050px){.fc27-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fc27-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:950px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:30;bottom:0;top:auto;height:auto;width:100%;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-left:0;border-top:1px solid #29445f;box-shadow:0 -10px 35px #0008}.brand,.season{display:none}.nav{display:flex;justify-content:space-around;gap:3px;overflow-x:auto}.nav button{display:grid;justify-items:center;text-align:center;min-height:52px;flex:1;padding:5px 3px;font-size:9px;gap:2px;white-space:nowrap}.nav .ico{font-size:17px}.main{padding:18px 14px calc(100px + env(safe-area-inset-bottom))}.top{margin-bottom:16px}.date-pill{display:none}.hero{min-height:295px}.fc27-lower{grid-template-columns:1fr}}
+@media(max-width:540px){.hero{min-height:300px;align-items:flex-start;flex-direction:column;padding:23px 20px}.hero-score{display:flex;align-items:center;gap:12px;text-align:right;min-width:0}.hero-score .score-ring{width:72px;height:72px;border-width:5px}.hero-score .score-ring b{font-size:22px}.hero-score .score-ring small{display:none}.fc27-stat{padding:13px}.fc27-stat strong{font-size:22px}.fc27-action{min-height:76px;padding:10px;gap:9px}.fc27-action .ico{width:34px;height:34px}.fc27-box{padding:14px}}
+</style>
+<script id="fc27-career-redesign-script">
+(function(){
+  homeView=function(){
+    const r=getRecord(selectedDate), score=calcScore(r), evaluated=Object.keys(state.records||{}).length;
+    const total=Object.values(state.records||{}).reduce((a,x)=>a+calcScore(x),0);
+    const week=weekDates(selectedDate), wscore=week.reduce((a,d)=>a+calcScore(getRecord(d)),0);
+    const plan=READING_PLAN[readNo(selectedDate)-1];
+    const totals=lcTotals(), level=lcLevel(totals.points), missions=lcMissionState();
+    const completed=missions.history.length, opened=missions.open.length;
+    const pct=Math.max(0,Math.min(100,Math.round((totals.points-level.base)/(level.next-level.base)*100)));
+    const name=esc(state.profile?.name||'PLAYER');
+    const avatar=state.profile?.avatar;
+    const player=avatar?'<img src="'+avatar+'" alt="Player" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<b>'+(level.i+1)+'</b>';
+    const tasks=dayTasks(selectedDate).slice(0,5);
+    const taskHtml=tasks.length?tasks.map(t=>'<div class="task-row"><div><b>'+esc(t.name)+'</b><small>'+esc(t.time||'')+'</small></div><span class="tag">'+esc(t.type||'TASK')+'</span></div>').join(''):'<div class="empty">مفيش مهام مضافة لليوم ده.</div>';
+    return '<div class="hero"><div class="hero-copy"><div class="eyebrow">EA SPORTS FC27 · CAREER MODE</div><h2>YOUR LIFE.<br>YOUR CAREER.</h2><p>كل يوم بتلعب ماتش جديد في رحلتك. سجّل تقدمك، افتح أهدافك، وابنِ موسمك خطوة بخطوة.</p><button class="btn" style="margin-top:12px" onclick="active=\\'checkin\\';render()">ابدأ يومك ←</button></div><div class="hero-score"><div class="score-ring" style="overflow:hidden">'+player+'</div><span>'+name+' · '+esc(level.name)+'</span></div></div>'+
+    '<div class="fc27-dashboard"><div><div class="fc27-overline">CAREER OVERVIEW · SEASON 2027</div><div class="fc27-stats">'+
+    '<div class="fc27-stat"><small>CAREER POINTS</small><strong>'+totals.points.toLocaleString('en-US')+'</strong><em>نقاط دائمة</em></div>'+
+    '<div class="fc27-stat"><small>AVAILABLE XP</small><strong>'+totals.xp.toLocaleString('en-US')+' XP</strong><em>رصيد قابل للصرف</em></div>'+
+    '<div class="fc27-stat"><small>MISSIONS COMPLETED</small><strong>'+completed+'</strong><em>مهام تم تنفيذها</em></div>'+
+    '<div class="fc27-stat"><small>PLAYER LEVEL</small><strong style="font-size:22px">'+esc(level.name)+'</strong><em>مستوى المسيرة</em></div></div></div>'+
+    '<div class="fc27-level"><div class="fc27-level-head"><b>PLAYER DEVELOPMENT</b><span>'+totals.points.toLocaleString('en-US')+' / '+level.next+' POINTS</span></div><div class="fc27-progress"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div><div class="fc27-overline">CAREER HUB · QUICK ACCESS</div><div class="fc27-quick">'+
+    '<button class="fc27-action" onclick="active=\\'missions\\';render()"><span class="ico">⚽</span><span><b>MISSIONS</b><small>Objectives & rewards</small></span></button>'+
+    '<button class="fc27-action" onclick="active=\\'stats\\';render()"><span class="ico">▥</span><span><b>STATISTICS</b><small>Season performance</small></span></button>'+
+    '<button class="fc27-action" onclick="active=\\'player\\';render()"><span class="ico">👤</span><span><b>MY PLAYER</b><small>Profile & level</small></span></button>'+
+    '<button class="fc27-action" onclick="active=\\'calendar\\';render()"><span class="ico">▦</span><span><b>SEASON CALENDAR</b><small>Daily schedule</small></span></button></div></div>'+
+    '<div class="fc27-lower"><section class="fc27-box"><div class="fc27-box-head"><h3>DAILY MATCH · مهام اليوم</h3><button class="fc27-link" onclick="active=\\'calendar\\';render()">عرض التقويم</button></div><div class="fc27-list">'+taskHtml+'</div><div class="fc27-daily-note"><b>رسالة اليوم ✦</b><br>'+esc(dailyBoost(selectedDate))+'</div></section>'+
+    '<section class="fc27-box"><div class="fc27-box-head"><h3>SEASON PROGRESS</h3><span>LIVE STATS</span></div><div class="task-row"><div><b>نتيجة اليوم</b><small>'+selectedDate+'</small></div><strong>'+ (r?score:'--') +' / 50</strong></div><div class="task-row"><div><b>نتيجة الأسبوع</b><small>آخر 7 أيام</small></div><strong>'+wscore+' / 350</strong></div><div class="task-row"><div><b>أيام تم تقييمها</b><small>تقدم الموسم</small></div><strong>'+evaluated+' / 365</strong></div><div class="task-row"><div><b>المهام المفتوحة</b><small>جاهزة للتنفيذ</small></div><strong>'+opened+'</strong></div><div class="fc27-overline" style="margin-top:16px">TODAY’S READING</div><div class="fc27-reading-title">'+esc(plan.title)+'</div><div class="fc27-reading-copy">'+plan.chapters.map(c=>esc(c.arabic)).join(' · ')+'<br>⏱ '+plan.minutes+' دقائق قراءة تقديرية</div><button class="fc27-link" style="margin-top:10px" onclick="active=\\'bible\\';render()">افتح خطة القراءة ←</button></section></div></div>';
+  };
+  const oldShell=renderShell;
+  renderShell=function(){
+    oldShell();
+    const brand=document.querySelector('.brand b');if(brand)brand.textContent='LIFE CHAMPIONSHIP';
+    const sub=document.querySelector('.brand small');if(sub)sub.textContent='FC27 CAREER MODE';
+    const title=document.querySelector('.top .eyebrow');if(title)title.textContent=active==='home'?'EA SPORTS FC27 · CAREER MODE':'PLAYER HUB · SEASON 2027';
+  };
+})();
+</script>
 </body></html>
