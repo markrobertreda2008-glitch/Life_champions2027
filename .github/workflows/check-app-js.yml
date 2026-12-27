@@ -30,5 +30,16 @@ jobs:
             checked++;
           }
           if (!checked) throw new Error('No inline JavaScript blocks were checked');
-          console.log(`Syntax OK: checked ${checked} inline JavaScript blocks.`);
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          if (!manifest.name || !Array.isArray(manifest.icons) || !manifest.start_url) throw new Error('Invalid PWA manifest');
+          for (const file of ['privacy.html', 'terms.html']) {
+            if (!fs.existsSync(file)) throw new Error(`Missing required legal page: ${file}`);
+          }
+          const app = html;
+          for (const marker of ['authPolicyCheck', 'sendPasswordResetEmail', 'LIFE_CHAMPIONSHIP_RESET_DATA', 'LIFE_CHAMPIONSHIP_DELETE_ACCOUNT']) {
+            if (!app.includes(marker)) throw new Error(`Missing release-readiness feature: ${marker}`);
+          }
+          const rules = fs.readFileSync('firestore.rules', 'utf8');
+          if (!rules.includes('request.auth.uid == userId') || !rules.includes('allow read, write: if false')) throw new Error('Firestore rules are missing owner-only access or default deny');
+          console.log(`Checks passed: ${checked} inline scripts, PWA manifest, privacy/terms pages, account controls, and Firestore rules.`);
           NODE
