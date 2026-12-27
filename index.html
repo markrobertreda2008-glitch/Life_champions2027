@@ -605,8 +605,21 @@ window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='h
 
 /* Arabic display names */
 (function(){const AR={"Basketball": "كرة سلة", "Running": "جري", "Cycling": "ركوب العجل", "Home Workouts": "تمارين في البيت", "Team Sports": "رياضات جماعية", "Football": "كرة قدم", "Swimming": "سباحة", "Walking": "مشي", "Tennis": "تنس", "Yoga": "يوجا", "Painting": "رسم بالألوان", "Video Editing": "مونتاج فيديو", "Music": "موسيقى", "Content Creation": "صناعة محتوى", "Drawing": "رسم", "Photography": "تصوير", "Writing": "كتابة", "Playing Instruments": "العزف", "Design": "تصميم", "Artificial Intelligence": "الذكاء الاصطناعي", "Game Development": "تطوير الألعاب", "Chess": "شطرنج", "Computer Skills": "مهارات الكمبيوتر", "Programming": "برمجة", "Website Development": "تطوير المواقع", "Video Games": "ألعاب فيديو", "Puzzles": "ألغاز", "Visiting Relatives": "زيارة الأقارب", "Helping Others": "مساعدة الآخرين", "Family Time": "وقت مع العيلة", "Meeting Friends": "مقابلة الأصحاب", "Social Activities": "أنشطة اجتماعية", "Prayer": "الصلاة", "Church Attendance": "حضور الكنيسة", "Meditation": "التأمل", "Bible Reading": "قراءة الكتاب المقدس", "Spiritual Study": "دراسة روحية", "Church Service": "الخدمة في الكنيسة", "Communication Skills": "مهارات التواصل", "Confidence": "الثقة بالنفس", "Volunteering": "التطوع", "Leadership": "القيادة", "Problem Solving": "حل المشكلات", "Travel": "السفر", "Trying New Hobbies": "تجربة هوايات جديدة", "Museums": "المتاحف", "Discovering New Places": "اكتشاف أماكن جديدة", "Nature Trips": "رحلات للطبيعة", "New Experiences": "تجارب جديدة", "Desk Organization": "ترتيب المكتب", "Room Organization": "ترتيب الأوضة", "Daily Planning": "تخطيط اليوم", "Time Management": "تنظيم الوقت", "Gardening": "الزراعة", "Cooking": "الطبخ", "Completing Daily Tasks": "إنجاز مهام اليوم", "Sports & Fitness": "الرياضة واللياقة", "Creativity & Arts": "الإبداع والفنون", "Technology & Gaming": "التكنولوجيا والألعاب", "Family & Social Life": "العيلة والحياة الاجتماعية", "Spiritual Life": "الحياة الروحية", "Personal Development": "تطوير الذات", "Adventure & Experiences": "المغامرة والتجارب", "Daily Life & Organization": "الحياة اليومية والتنظيم", "Explore a New Place": "استكشف مكان جديد", "Creative Session": "جلسة إبداع", "Fitness Challenge": "تحدي لياقة", "Learn a New Skill": "اتعلم مهارة جديدة", "Give Back": "رد الجميل", "Create a Personal Project": "اعمل مشروع شخصي", "Legend Journey": "رحلة أسطورية", "Masterpiece": "تحفة فنية", "Visit a place you have never explored before.": "زور مكان عمرك ما رحته.", "Spend focused time creating something original.": "خصص وقت تعمل فيه حاجة من ابتكارك.", "Plan a meaningful activity with your family.": "خطط لنشاط له معنى مع عيلتك.", "Complete a new, safe fitness activity suited to your ability.": "جرّب نشاط رياضي جديد وآمن يناسب قدرتك.", "Choose a skill and complete a focused learning session.": "اختار مهارة واتعلمها بتركيز.", "Make a helpful contribution to your community.": "قدّم مساعدة مفيدة لمجتمعك.", "Build and finish a small personal project.": "ابني مشروع صغير وخلّصه.", "Plan and complete a memorable, meaningful experience.": "خطط لتجربة مميزة ونفذها.", "Complete a major project that demonstrates sustained effort.": "خلّص مشروع كبير يبين استمرارك.", "Easy": "سهل", "Medium": "متوسط", "Hard": "صعب", "Legendary": "أسطوري"};
-function run(){const root=document.getElementById('root');if(!root||(state.profile?.language||'Arabic')!=='Arabic')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(Object.hasOwn(AR,k))n.nodeValue=n.nodeValue.replace(k,AR[k])}}
-new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
+function translateNode(node){
+  if(!node)return;
+  const translateText=n=>{const k=n.nodeValue.trim();if(Object.hasOwn(AR,k))n.nodeValue=n.nodeValue.replace(k,AR[k]);};
+  if(node.nodeType===Node.TEXT_NODE){translateText(node);return;}
+  if(node.nodeType!==Node.ELEMENT_NODE&&node.nodeType!==Node.DOCUMENT_FRAGMENT_NODE)return;
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let n;
+  while((n=walker.nextNode()))translateText(n);
+}
+const root=document.getElementById('root');
+if(root&&(state.profile?.language||'Arabic')==='Arabic')translateNode(root);
+if(root)new MutationObserver(records=>{
+  if((state.profile?.language||'Arabic')!=='Arabic')return;
+  for(const record of records)for(const node of record.addedNodes)translateNode(node);
+}).observe(root,{childList:true,subtree:true});
+})();
 /* Photo zoom + "English and Arabic" mode */
 (function(){
 const KEY='lc_mixed';
@@ -627,7 +640,12 @@ function run(){
 function pick(id){const s=document.getElementById(id);if(!s)return;set(s.value==='Mixed');if(s.value==='Mixed')s.value='Arabic'}
 const save0=saveSettings;saveSettings=function(){pick('setLanguage');save0();applyLanguage();render()};
 const finish0=finishSetup;finishSetup=function(){pick('startLanguage');finish0();run()};
-new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+const root=document.getElementById('root');
+if(root)new MutationObserver(records=>{
+  const relevant=records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches?.('.nav,#viewTitle,#setLanguage,#startLanguage')||node.querySelector?.('.nav,#viewTitle,#setLanguage,#startLanguage'))));
+  if(relevant)run();
+}).observe(root,{childList:true,subtree:true});
+run();
 document.addEventListener('click',e=>{
   const img=e.target.closest('img');
   if(!img||img.closest('.photo-zoom')||!state.profile?.avatar||img.getAttribute('src')!==state.profile.avatar)return;
@@ -645,7 +663,12 @@ function run(){
   put(document.querySelector('.nav [data-view="home"]')?.lastChild);
   if(active==='home')put(document.getElementById('viewTitle')?.firstChild);
 }
-new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+const root=document.getElementById('root');
+if(root)new MutationObserver(records=>{
+  const relevant=records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches?.('.nav,#viewTitle')||node.querySelector?.('.nav,#viewTitle'))));
+  if(relevant)run();
+}).observe(root,{childList:true,subtree:true});
+run();
 })();
 /* Legacy Claude sync disabled: Firebase owns authenticated cloud sync. */
 /* App icon for the installed desktop app */
