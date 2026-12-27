@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
           scripts = []
-          for attrs, code in re.findall(r"<script\\b([^>]*)>(.*?)</script>", html, re.I | re.S):
+          for attrs, code in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.I | re.S):
               if "src=" not in attrs.lower() and code.strip():
                   scripts.append(code)
           if not scripts:
