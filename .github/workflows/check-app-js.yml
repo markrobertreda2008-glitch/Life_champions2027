@@ -48,5 +48,3 @@ jobs:
       - name: Check worker tests
         run: |
           if [ -f backend/notifications-worker/package.json ]; then cd backend/notifications-worker && npm test --if-present; fi
-
-          NODE
