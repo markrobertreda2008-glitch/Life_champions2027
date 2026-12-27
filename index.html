@@ -1032,11 +1032,11 @@ async function pushCloud(uid){
  if(raw.length>900000){toast('بياناتك كبيرة جدًا للمزامنة الآمنة. صدّر نسخة احتياطية وتواصل مع الدعم.');return}
  const parts=raw.match(/[\s\S]{1,60000}/g)||['{}'];
  const rev=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
- const col=chunksRef(uid),old=lastRev;
+ const col=chunksRef(uid),oldMetaSnap=await col.doc('meta').get(),oldMeta=oldMetaSnap.exists?oldMetaSnap.data():null;
  for(let i=0;i<parts.length;i++) await col.doc(rev+'_'+i).set({s:parts[i]});
  await col.doc('meta').set({rev,n:parts.length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
  lastRev=rev;
- if(old&&old!==rev){const oldMeta=await col.doc('meta').get();/* old chunks are cleaned only after the new meta is committed */}
+ if(oldMeta&&oldMeta.rev!==rev){for(let i=0;i<(oldMeta.n||0);i++)await col.doc(oldMeta.rev+'_'+i).delete();}
 }
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushCloud(currentUid).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.')),1200)}
 function showApp(){gate.style.display='none';document.getElementById('root').style.visibility='visible'}
@@ -1049,6 +1049,7 @@ async function boot(user){
  const ownLocal=localStorage.getItem(STORE);
  state=load();
  const col=chunksRef(user.uid),metaSnap=await col.doc('meta').get();
+ cloudReady=true;
  if(metaSnap.exists){
   const meta=metaSnap.data();await pullCloud(user.uid,meta);
  }else if(!ownLocal && user.uid===ADMIN_UID && oldLocal){
