@@ -1023,6 +1023,7 @@ async function boot(user){
  unsub=col.doc('meta').onSnapshot(async snap=>{
   if(!snap.exists||!cloudReady)return;
   const meta=snap.data();if(meta.rev===lastRev)return;
+  if(localStorage.getItem(STORE+'_dirty')==='1'){schedulePush();return;}
   try{await pullCloud(user.uid,meta);render();toast('تم تحديث بياناتك من السحابة')}
   catch(e){toast('تعذر تحميل آخر نسخة من السحابة')}
  });
