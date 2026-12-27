@@ -191,7 +191,7 @@ function fetchBibleBook(bookName){
    .then(response=>{if(!response.ok)throw new Error('تعذر تحميل نص الكتاب ('+response.status+').');return response.json()})
    .then(data=>{if(!Array.isArray(data.chapters))throw new Error('صيغة نص الكتاب غير صحيحة.');return data});
   bibleBookLoads[file]=request;
-  request.finally(()=>{if(bibleBookLoads[file]===request)delete bibleBookLoads[file]});
+  request.then(()=>{if(bibleBookLoads[file]===request)delete bibleBookLoads[file]},()=>{if(bibleBookLoads[file]===request)delete bibleBookLoads[file]});
  }
  return bibleBookLoads[file];
 }
