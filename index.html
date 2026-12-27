@@ -629,64 +629,7 @@ function run(){
 }
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
-/* Sync between the player's own devices (private per-user documents) */
-(function(){
-const MK='lc_sync';
-let meta={};try{meta=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
-const keep=()=>{try{localStorage.setItem(MK,JSON.stringify(meta))}catch(e){}};
-let db,base,uid,ready=false,busy=false,timer,applying=false,latest=null;
-const doc=k=>db.doc(base+'/'+k);
-const save0=save;
-save=function(){const ok=save0();if(!applying){meta.dirty=(meta.dirty||0)+1;keep();clearTimeout(timer);timer=setTimeout(sync,1500)}return ok};
-const reset0=resetData;
-resetData=async function(){await reset0();if(!state.profile){meta.dirty=(meta.dirty||0)+1;keep();sync()}};
-async function push(){
-  const mark=meta.dirty,copy={...state,chapterCache:{}},text=JSON.stringify(copy),parts=text.match(/[\s\S]{1,60000}/g);
-  const rev=Date.now().toString(36)+Math.random().toString(36).slice(2,7),old=latest;
-  for(let i=0;i<parts.length;i++)await doc(rev+'_'+i).set({s:parts[i]});
-  await doc('meta').set({rev,n:parts.length});
-  latest={rev,n:parts.length};meta.rev=rev;meta.uid=uid;if(meta.dirty===mark)meta.dirty=0;keep();
-  if(old)for(let i=0;i<old.n;i++)await doc(old.rev+'_'+i).delete();
-}
-async function pull(r){
-  let text='';
-  for(let i=0;i<r.n;i++){const s=await doc(r.rev+'_'+i).get();if(!s.exists)throw Error('missing');text+=s.data().s}
-  const got=JSON.parse(text);applying=true;
-  try{
-    state={...got,chapterCache:state.chapterCache||{}};
-    localStorage.setItem(STORE,JSON.stringify(state));
-    meta={rev:r.rev,uid,dirty:0};keep();
-    const enter=document.getElementById('launchEnter');
-    if(enter&&state.profile){const sel=document.getElementById('launchLanguage');if(sel)sel.value=state.profile.language||'Arabic';enter.click()}
-    else{render();if(state.profile)applyLanguage()}
-    toast('تمت مزامنة بياناتك');
-  }finally{applying=false}
-}
-async function sync(){
-  if(!ready||busy)return;busy=true;
-  try{
-    const r=latest,mine=meta.uid===uid;
-    if(r&&!(mine&&meta.rev===r.rev)){
-      const conflict=state.profile&&(!meta.uid||(mine&&meta.dirty));
-      if(conflict&&await ask('فيه بيانات مختلفة محفوظة أونلاين. متابعة = استخدم البيانات الأونلاين، إلغاء = استخدم بيانات الجهاز ده وارفعها.')===false)await push();
-      else await pull(r);
-    }else if(state.profile&&(!r||meta.dirty)){
-      if(meta.uid&&!mine&&!await ask('ترفع البيانات الموجودة على الجهاز ده لحسابك؟'))return;
-      await push();
-    }else if(r&&meta.dirty)await push();
-  }catch(e){toast('المزامنة ما تمتش. بياناتك محفوظة على الجهاز.')}
-  finally{busy=false}
-}
-(async()=>{
-  if(!window.claude?.use)return;
-  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-  uid=await u?.id();
-  if(!d||!uid)return toast('المزامنة مش متاحة هنا. بياناتك على الجهاز ده بس.');
-  db=d;base='data/users/'+uid;
-  doc('meta').onSnapshot(s=>{if(s.metadata?.fromCache)return;latest=s.exists?{...s.data()}:null;ready=true;sync()},()=>toast('المزامنة ما تمتش. بياناتك محفوظة على الجهاز.'));
-  addEventListener('online',sync);
-})();
-})();
+/* Legacy Claude sync disabled: Firebase owns authenticated cloud sync. */
 /* App icon for the installed desktop app */
 function drawIcon(){
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
@@ -1039,7 +982,13 @@ async function pushCloud(uid){
  if(oldMeta&&oldMeta.rev!==rev){for(let i=0;i<(oldMeta.n||0);i++)await col.doc(oldMeta.rev+'_'+i).delete();}
 }
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushCloud(currentUid).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.')),1200)}
-function showApp(){gate.style.display='none';document.getElementById('root').style.visibility='visible'}
+function showApp(){
+ gate.style.display='none';document.getElementById('root').style.visibility='visible';
+ let bar=document.getElementById('firebaseUserBar');
+ if(!bar){bar=document.createElement('div');bar.id='firebaseUserBar';bar.style.cssText='position:fixed;z-index:15000;left:12px;bottom:12px;display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #31587b;border-radius:12px;background:#09182bf2;color:#d9edff;font:12px Tahoma,sans-serif;box-shadow:0 8px 30px #0008';document.body.appendChild(bar)}
+ bar.innerHTML='<span>حساب متصل'+(window.LIFE_CHAMPIONSHIP_ADMIN?' · إدارة':'')+'</span><button type="button" id="firebaseSignOut" style="border:1px solid #456b8c;border-radius:8px;padding:6px 9px;background:#173452;color:#fff;font-weight:700;cursor:pointer">تسجيل الخروج</button>';
+ document.getElementById('firebaseSignOut').onclick=()=>auth.signOut();
+}
 function showGate(){gate.style.display='grid';document.getElementById('root').style.visibility='hidden'}
 function mapAuthError(err){return err&&err.message?err.message:'تعذر الاتصال بخدمة الحسابات.'}
 async function boot(user){
