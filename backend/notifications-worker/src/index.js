@@ -149,7 +149,7 @@ async function sendPush(token, title, body, tag, accessToken) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = JSON.stringify(result);
-    if (response.status === 404 || detail.includes("UNREGISTERED") || detail.includes("INVALID_ARGUMENT")) {
+    if (response.status === 404 || detail.includes("UNREGISTERED")) {
       return { sent: false, expired: true };
     }
     throw new Error("FCM send failed (" + response.status + ")");
