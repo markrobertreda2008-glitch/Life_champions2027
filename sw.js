@@ -34,7 +34,7 @@ lifeMessaging.onBackgroundMessage(payload => {
   };
   return self.registration.showNotification(title, options);
 });
-const CACHE_NAME = 'life-championship-2027-v16';
+const CACHE_NAME = 'life-championship-2027-v17';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
