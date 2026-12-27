@@ -212,7 +212,7 @@ async function resetData(){
  try{
   if(typeof window.LIFE_CHAMPIONSHIP_RESET_DATA!=='function')throw Error('cloud reset unavailable');
   await window.LIFE_CHAMPIONSHIP_RESET_DATA();
-  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');localStorage.removeItem(CACHE_STORE);
+  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');localStorage.removeItem(CACHE_STORE);chapterCacheRaw=null;chapterCacheLoaded=true;
   state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};active='home';render();
   toast('تم حذف بيانات الموسم من الجهاز والسحابة.');
  }catch(e){toast('تعذر حذف البيانات السحابية. لم يتم مسح النسخة المحلية. حاول مرة أخرى.');}
@@ -1234,7 +1234,7 @@ window.LIFE_CHAMPIONSHIP_DELETE_ACCOUNT=async()=>{
   await user.reauthenticateWithCredential(credential);
   await deleteOwnCloudData(user.uid);
   await user.delete();
-  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');localStorage.removeItem(CACHE_STORE);
+  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');localStorage.removeItem(CACHE_STORE);chapterCacheRaw=null;chapterCacheLoaded=true;
   location.reload();
  }catch(e){
   alert(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'كلمة المرور غير صحيحة.':'تعذر حذف الحساب بالكامل. حاول تسجيل الدخول مرة أخرى ثم أعد المحاولة.');
