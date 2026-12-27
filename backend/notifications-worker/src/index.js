@@ -237,6 +237,10 @@ function timeToMinutes(value) {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
+function isWithinMinuteWindow(current, target, windowMinutes = 5) {
+  return target !== null && target !== undefined && current >= target && current < target + windowMinutes;
+}
+
 async function runScheduled(env, now = new Date()) {
   const accessToken = await getGoogleAccessToken(env);
   const pushDocuments = await listPushSubscriptions(accessToken);
@@ -258,8 +262,12 @@ async function runScheduled(env, now = new Date()) {
     const clock = clockInZone(now, timeZone);
     const minuteOfDay = clock.hour * 60 + clock.minute;
     const jobs = [];
+    const isMorningTime = isWithinMinuteWindow(minuteOfDay, 9 * 60);
+    const isDailyReminderTime = isWithinMinuteWindow(minuteOfDay, 23 * 60 + 55);
+    const readingReminderMinute = timeToMinutes(push.readingReminderTime);
+    const isReadingReminderTime = push.readingReminderEnabled === true && isWithinMinuteWindow(minuteOfDay, readingReminderMinute);
 
-    if (clock.hour === 9 && clock.minute === 0 && push.lastMorningDate !== clock.date) {
+    if (isMorningTime && push.lastMorningDate !== clock.date) {
       jobs.push({
         field: "lastMorningDate",
         title: "صباح جديد في LIFE CHAMPIONSHIP ☀️",
@@ -269,14 +277,14 @@ async function runScheduled(env, now = new Date()) {
     }
 
     let userState;
-    const needsState = (clock.hour === 23 && clock.minute === 55 && push.lastMidnightDate !== clock.date)
-      || (push.readingReminderEnabled === true && push.readingReminderTime === String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0") && push.lastReadingReminderDate !== clock.date);
+    const needsState = (isDailyReminderTime && push.lastMidnightDate !== clock.date)
+      || (isReadingReminderTime && push.lastReadingReminderDate !== clock.date);
     if (needsState) {
       if (!stateCache.has(uid)) stateCache.set(uid, await readUserState(uid, accessToken));
       userState = stateCache.get(uid);
     }
 
-    if (clock.hour === 23 && clock.minute === 55 && push.lastMidnightDate !== clock.date) {
+    if (isDailyReminderTime && push.lastMidnightDate !== clock.date) {
       if (userState && !userState.records?.[clock.date]) {
         jobs.push({
           field: "lastMidnightDate",
@@ -289,8 +297,7 @@ async function runScheduled(env, now = new Date()) {
       }
     }
 
-    const readingTime = String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0");
-    if (push.readingReminderEnabled === true && push.readingReminderTime === readingTime && push.lastReadingReminderDate !== clock.date) {
+    if (isReadingReminderTime && push.lastReadingReminderDate !== clock.date) {
       const day = readingDayNumber(clock.date);
       const readingDone = userState?.profile?.religion === 'muslim' ? userState?.quranReadingDone?.[day] : userState?.readingDone?.[day];
       if (userState && day && !readingDone) {
@@ -317,7 +324,7 @@ async function runScheduled(env, now = new Date()) {
         };
         for (const prayer of Object.keys(prayerLabels)) {
           const field = "lastPrayer" + prayer + "Date";
-          if (push[field] === clock.date || timeToMinutes(timings[prayer]) !== minuteOfDay) continue;
+          if (push[field] === clock.date || !isWithinMinuteWindow(minuteOfDay, timeToMinutes(timings[prayer]))) continue;
           jobs.push({
             field,
             title: "مواقيت الصلاة · " + prayerLabels[prayer][0] + " 🕌",
