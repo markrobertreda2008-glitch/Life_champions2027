@@ -1143,7 +1143,7 @@ window.LIFE_CHAMPIONSHIP_DELETE_ACCOUNT=async()=>{
   await user.reauthenticateWithCredential(credential);
   await deleteOwnCloudData(user.uid);
   await user.delete();
-  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');
+  localStorage.removeItem(STORE);localStorage.removeItem(STORE+'_dirty');localStorage.removeItem(STORE+'_ui');localStorage.removeItem(CACHE_STORE);
   location.reload();
  }catch(e){
   alert(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'كلمة المرور غير صحيحة.':'تعذر حذف الحساب بالكامل. حاول تسجيل الدخول مرة أخرى ثم أعد المحاولة.');
@@ -1233,7 +1233,7 @@ async function boot(user){
   }
  }else if(!ownLocal && user.uid===ADMIN_UID && oldLocal){
   const migrate=confirm('لقينا بيانات الموسم القديمة على الجهاز. هل تريد نقلها إلى حسابك السحابي؟ اختَر "موافق" لنقلها، أو "إلغاء" للاحتفاظ بها كنسخة محلية دون رفعها.');
-  if(migrate){try{state=JSON.parse(oldLocal);localStorage.setItem(STORE,JSON.stringify(state));await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
+  if(migrate){try{state=JSON.parse(oldLocal);persistChapterCache();persistMainState();await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
   else state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};
  }else if(ownLocal && state.profile){await pushCloud(user.uid)}
  cloudReady=true;
