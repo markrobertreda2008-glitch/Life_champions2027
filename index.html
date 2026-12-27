@@ -1027,7 +1027,7 @@ async function enableLifePush(){
   const messaging=firebase.messaging();
   const token=await messaging.getToken({vapidKey:LIFE_VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
   if(!token)throw Error('لم يتم إنشاء رمز الإشعارات. حاول مرة أخرى.');
-  await db.collection('users').doc(user.uid).collection('appData').doc('push').set({token,enabled:true,timezone:'Africa/Cairo',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('users').doc(user.uid).collection('appData').doc('push').set({token,enabled:true,timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   if(!window.__lifeForegroundPushBound){
    messaging.onMessage(payload=>{
     const title=payload?.data?.title||'LIFE CHAMPIONSHIP 2027';
