@@ -996,7 +996,7 @@ function getInstallPlatform(){
  if(/Windows/i.test(ua))return 'windows';
  return 'other';
 }
-async function installApp(){
+window.installApp=async function(){
  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){toast('التطبيق مثبت بالفعل على جهازك');return;}
  const platform=getInstallPlatform();
  // Safari on iOS intentionally has no webpage API for invoking Add to Home Screen.
