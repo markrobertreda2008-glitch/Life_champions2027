@@ -93,21 +93,29 @@ async function firestoreRequest(path, accessToken) {
   return body;
 }
 
-async function listUsers(accessToken) {
-  const users = [];
-  let pageToken = "";
-  do {
-    const query = new URLSearchParams({ pageSize: "1000" });
-    if (pageToken) query.set("pageToken", pageToken);
-    const response = await fetch(FIRESTORE_ROOT + "/users?" + query, {
-      headers: { authorization: "Bearer " + accessToken },
-    });
-    if (!response.ok) throw new Error("Could not list users (" + response.status + ")");
-    const data = await response.json();
-    users.push(...(data.documents || []));
-    pageToken = data.nextPageToken || "";
-  } while (pageToken);
-  return users;
+async function listPushSubscriptions(accessToken) {
+  const response = await fetch(FIRESTORE_ROOT + ":runQuery", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + accessToken,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "appData", allDescendants: true }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "enabled" },
+            op: "EQUAL",
+            value: { booleanValue: true },
+          },
+        },
+      },
+    }),
+  });
+  if (!response.ok) throw new Error("Could not query push subscriptions (" + response.status + ")");
+  const rows = await response.json();
+  return rows.map(row => row.document).filter(Boolean);
 }
 
 async function readUserState(uid, accessToken) {
@@ -178,15 +186,15 @@ async function runScheduled(env, now = new Date()) {
   if (!isMorning && !isDailyReminder) return { checked: 0, sent: 0 };
 
   const accessToken = await getGoogleAccessToken(env);
-  const users = await listUsers(accessToken);
+  const pushDocuments = await listPushSubscriptions(accessToken);
   let checked = 0;
   let sent = 0;
 
-  for (const userDocument of users) {
-    const uid = userDocument.name?.split("/").pop();
-    if (!uid) continue;
-    const pushDocument = await firestoreRequest("users/" + uid + "/appData/push", accessToken);
-    if (!pushDocument) continue;
+  for (const pushDocument of pushDocuments) {
+    const pathParts = (pushDocument.name || "").split("/");
+    const usersIndex = pathParts.indexOf("users");
+    const uid = usersIndex >= 0 ? pathParts[usersIndex + 1] : "";
+    if (!uid || pathParts[pathParts.length - 1] !== "push") continue;
     const push = fieldsOf(pushDocument);
     if (push.enabled !== true || typeof push.token !== "string" || !push.token) continue;
     checked++;
