@@ -34,7 +34,7 @@ lifeMessaging.onBackgroundMessage(payload => {
   };
   return self.registration.showNotification(title, options);
 });
-const CACHE_NAME = 'life-championship-2027-v10';
+const CACHE_NAME = 'life-championship-2027-v11';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
@@ -57,26 +57,29 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const staticCdn = url.href.startsWith('https://www.gstatic.com/firebasejs/') ||
+    url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (url.origin !== self.location.origin && !staticCdn) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
-        return response;
-      }).catch(() => caches.match('./index.html'))
-    );
+  const isPage = request.mode === 'navigate';
+  const cachedPromise = caches.open(CACHE_NAME)
+    .then(cache => cache.match(request, { ignoreSearch: isPage }));
+  const fromNetwork = () => fetch(request, isPage ? { cache: 'no-cache' } : undefined).then(async response => {
+    if (response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(isPage ? url.origin + url.pathname : request, response.clone());
+    }
+    return response;
+  });
+
+  if (isPage) {
+    // Show the saved page at once, refresh it in the background for next time.
+    const update = fromNetwork();
+    event.waitUntil(update.catch(() => {}));
+    event.respondWith(cachedPromise.then(cached =>
+      cached || update.catch(() => caches.match('./index.html'))));
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }))
-  );
+  event.respondWith(cachedPromise.then(cached => cached || fromNetwork()));
 });
