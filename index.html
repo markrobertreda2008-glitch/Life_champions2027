@@ -936,7 +936,7 @@ const ADMIN_UID="LWUnppZ4d3QXK96y9Z24hoPMVcK2";
 const gate=document.getElementById('firebaseGate'),form=document.getElementById('firebaseAuthForm');
 const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');
 const errorBox=document.getElementById('authError'),submit=document.getElementById('authSubmit');
-let mode='login',auth,db,currentUid=null,cloudReady=false,pushTimer=null,writing=false,lastRev=null,unsub=null;
+let mode='login',auth,db,currentUid=null,cloudReady=false,pushTimer=null,writing=false,lastRev=null,unsub=null,pushQueue=Promise.resolve();
 function error(message){errorBox.textContent=message||''}
 function setMode(next){mode=next;document.getElementById('authLoginTab').classList.toggle('alt',mode!=='login');document.getElementById('authSignupTab').classList.toggle('alt',mode!=='signup');submit.textContent=mode==='login'?'تسجيل الدخول':'إنشاء حساب';password.autocomplete=mode==='login'?'current-password':'new-password';error('')}
 document.getElementById('authLoginTab').addEventListener('click',()=>setMode('login'));
@@ -981,7 +981,7 @@ async function pushCloud(uid){
  lastRev=rev;
  if(oldMeta&&oldMeta.rev!==rev){for(let i=0;i<(oldMeta.n||0);i++)await col.doc(oldMeta.rev+'_'+i).delete();}
 }
-function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushCloud(currentUid).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.')),1200)}
+function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);const uid=currentUid;pushTimer=setTimeout(()=>{pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.'))},1200)}
 function showApp(){
  gate.style.display='none';document.getElementById('root').style.visibility='visible';
  let bar=document.getElementById('firebaseUserBar');
@@ -1024,7 +1024,7 @@ try{
  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
  auth=firebase.auth();db=firebase.firestore();
  auth.onAuthStateChanged(async user=>{
-  showGate();cloudReady=false;currentUid=null;
+  showGate();clearTimeout(pushTimer);cloudReady=false;currentUid=null;
   if(unsub){unsub();unsub=null}
   if(!user){state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};setMode('login');return}
   try{await boot(user)}catch(e){error('تم تسجيل الدخول لكن تعذر تحميل بيانات الحساب: '+mapAuthError(e));await auth.signOut()}
