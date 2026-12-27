@@ -72,7 +72,7 @@ const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}},active='home',selectedDate=seasonStartDate(),calendarMonth=dateObj(selectedDate).getMonth(),checkDraft={};
 function load(){try{let v=JSON.parse(localStorage.getItem(STORE));return v&&typeof v==='object'?{...v,missions:v.missions||{open:[],history:[]},xpSpent:Number(v.xpSpent||0),profile:v.profile||null,records:v.records||{},readingDone:v.readingDone||{},chapterCache:v.chapterCache||{},dayMode:v.dayMode||{},picks:v.picks||{},msgs:v.msgs||{},holidays:v.holidays||[],activityLog:v.activityLog||{}}:{profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}}}catch{return {profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}}}}
-function save(){try{const snapshot=JSON.stringify(state);localStorage.setItem(STORE,snapshot);return true}catch(e){const msg=(e&&(/quota/i.test(e.name||'')||/quota/i.test(e.message||'')))?'مساحة الحفظ ممتلئة. صدّر نسخة احتياطية لتأمين بياناتك.':'المتصفح منع الحفظ المحلي. افتح التطبيق في متصفح عادي واسمح بالتخزين.';toast(msg);return false}}
+function save(){try{const snapshot=JSON.stringify(state);localStorage.setItem(STORE,snapshot);if(STORE)localStorage.setItem(STORE+'_dirty','1');return true}catch(e){const msg=(e&&(/quota/i.test(e.name||'')||/quota/i.test(e.message||'')))?'مساحة الحفظ ممتلئة. صدّر نسخة احتياطية لتأمين بياناتك.':'المتصفح منع الحفظ المحلي. افتح التطبيق في متصفح عادي واسمح بالتخزين.';toast(msg);return false}}
 function seasonStartDate(){let n=new Date(),t=[n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-');return t<'2026-12-25'?'2027-01-01':t>'2027-12-31'?'2027-12-31':t}
 function toast(t){let e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function dateObj(s){return new Date(s+'T12:00:00')}function dayNo(s){return Math.max(1,Math.floor((dateObj(s)-new Date('2026-12-25T12:00:00'))/86400000)+1)}
@@ -966,7 +966,7 @@ async function pullCloud(uid,meta){
  let text='';
  for(let i=0;i<meta.n;i++){const snap=await chunksRef(uid).doc(meta.rev+'_'+i).get();if(!snap.exists)throw Error('Cloud data incomplete');text+=snap.data().s}
  const data=JSON.parse(text);writing=true;
- try{state={...data,chapterCache:state.chapterCache||{}};localStorage.setItem(STORE,JSON.stringify(state));lastRev=meta.rev}
+ try{state={...data,chapterCache:state.chapterCache||{}};localStorage.setItem(STORE,JSON.stringify(state));localStorage.setItem(STORE+'_dirty','0');lastRev=meta.rev}
  finally{writing=false}
 }
 async function pushCloud(uid){
@@ -978,7 +978,7 @@ async function pushCloud(uid){
  const col=chunksRef(uid),oldMetaSnap=await col.doc('meta').get(),oldMeta=oldMetaSnap.exists?oldMetaSnap.data():null;
  for(let i=0;i<parts.length;i++) await col.doc(rev+'_'+i).set({s:parts[i]});
  await col.doc('meta').set({rev,n:parts.length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
- lastRev=rev;
+ lastRev=rev;localStorage.setItem(STORE+'_dirty','0');
  if(oldMeta&&oldMeta.rev!==rev){for(let i=0;i<(oldMeta.n||0);i++)await col.doc(oldMeta.rev+'_'+i).delete();}
 }
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);const uid=currentUid;pushTimer=setTimeout(()=>{pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.'))},400)}
@@ -1008,7 +1008,9 @@ async function boot(user){
  const col=chunksRef(user.uid),metaSnap=await col.doc('meta').get();
  cloudReady=true;
  if(metaSnap.exists){
-  const meta=metaSnap.data();await pullCloud(user.uid,meta);
+  const meta=metaSnap.data();
+  if(ownLocal && localStorage.getItem(STORE+'_dirty')==='1'){await pushCloud(user.uid)}
+  else await pullCloud(user.uid,meta);
  }else if(!ownLocal && user.uid===ADMIN_UID && oldLocal){
   const migrate=confirm('لقينا بيانات الموسم القديمة على الجهاز. هل تريد نقلها إلى حسابك السحابي؟ اختَر "موافق" لنقلها، أو "إلغاء" للاحتفاظ بها كنسخة محلية دون رفعها.');
   if(migrate){try{state=JSON.parse(oldLocal);localStorage.setItem(STORE,JSON.stringify(state));await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
