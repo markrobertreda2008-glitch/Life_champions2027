@@ -1,0 +1,19 @@
+{
+  "name": "LIFE CHAMPIONSHIP 2027",
+  "short_name": "LIFE 2027",
+  "description": "Your life. Your career. Your season.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d18",
+  "theme_color": "#8fd0ff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
