@@ -634,10 +634,32 @@ function translateNode(node){
 }
 const root=document.getElementById('root');
 if(root&&(state.profile?.language||'Arabic')==='Arabic')translateNode(root);
-if(root)new MutationObserver(records=>{
+window.__lifeRootMutationCallbacks=window.__lifeRootMutationCallbacks||[];
+window.__lifeRegisterRootMutationCallback=function(callback){
+  const callbacks=window.__lifeRootMutationCallbacks;
+  callbacks.push(callback);
+  if(window.__lifeRootMutationObserver)return;
+  const target=document.getElementById('root');
+  if(!target)return;
+  let pendingRecords=[],scheduled=false;
+  const flush=()=>{
+    scheduled=false;
+    const batch=pendingRecords;
+    pendingRecords=[];
+    for(const fn of callbacks){try{fn(batch)}catch(error){console.error('LIFE UI observer callback failed',error)}}
+  };
+  window.__lifeRootMutationObserver=new MutationObserver(records=>{
+    pendingRecords.push(...records);
+    if(scheduled)return;
+    scheduled=true;
+    (window.requestAnimationFrame||((fn)=>setTimeout(fn,16)))(flush);
+  });
+  window.__lifeRootMutationObserver.observe(target,{childList:true,subtree:true});
+};
+if(root)window.__lifeRegisterRootMutationCallback(records=>{
   if((state.profile?.language||'Arabic')!=='Arabic')return;
   for(const record of records)for(const node of record.addedNodes)translateNode(node);
-}).observe(root,{childList:true,subtree:true});
+});
 })();
 /* Photo zoom + "English and Arabic" mode */
 (function(){
@@ -660,10 +682,10 @@ function pick(id){const s=document.getElementById(id);if(!s)return;set(s.value==
 const save0=saveSettings;saveSettings=function(){pick('setLanguage');save0();applyLanguage();render()};
 const finish0=finishSetup;finishSetup=function(){pick('startLanguage');finish0();run()};
 const root=document.getElementById('root');
-if(root)new MutationObserver(records=>{
+if(root)window.__lifeRegisterRootMutationCallback(records=>{
   const relevant=records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches?.('.nav,#viewTitle,#setLanguage,#startLanguage')||node.querySelector?.('.nav,#viewTitle,#setLanguage,#startLanguage'))));
   if(relevant)run();
-}).observe(root,{childList:true,subtree:true});
+});
 run();
 document.addEventListener('click',e=>{
   const img=e.target.closest('img');
@@ -683,10 +705,10 @@ function run(){
   if(active==='home')put(document.getElementById('viewTitle')?.firstChild);
 }
 const root=document.getElementById('root');
-if(root)new MutationObserver(records=>{
+if(root)window.__lifeRegisterRootMutationCallback(records=>{
   const relevant=records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches?.('.nav,#viewTitle')||node.querySelector?.('.nav,#viewTitle'))));
   if(relevant)run();
-}).observe(root,{childList:true,subtree:true});
+});
 run();
 })();
 /* Legacy Claude sync disabled: Firebase owns authenticated cloud sync. */
