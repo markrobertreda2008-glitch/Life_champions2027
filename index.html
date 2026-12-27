@@ -4,7 +4,7 @@
  <meta name="google-site-verification" content="aXPTr-8krMD1ayydxbwgd1z0A2_ZlRliXWQ6sIQRxTo" />
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>window.__lifeInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__lifeInstallPrompt=e;});</script>
-<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="LIFE CHAMPIONSHIP"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="LIFE CHAMPIONSHIP"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#080d18"><title>2027 LIFE CHAMPIONSHIP</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
@@ -989,52 +989,46 @@ function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout
 async function flushCloud(){if(!currentUid||!cloudReady)return;clearTimeout(pushTimer);const uid=currentUid;pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>{});try{await pushQueue}catch(e){}}
 function signOutFromSettings(){if(!auth)return;flushCloud().finally(()=>auth.signOut());}
 window.addEventListener('appinstalled',()=>{window.__lifeInstallPrompt=null;toast('تم تثبيت LIFE CHAMPIONSHIP على جهازك');});
+function getInstallPlatform(){
+ const ua=navigator.userAgent||'';
+ if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';
+ if(/Android/i.test(ua))return 'android';
+ if(/Windows/i.test(ua))return 'windows';
+ return 'other';
+}
 async function installApp(){
  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){toast('التطبيق مثبت بالفعل على جهازك');return;}
+ const platform=getInstallPlatform();
+ // Safari on iOS intentionally has no webpage API for invoking Add to Home Screen.
+ if(platform==='ios'){showInstallGuide('ios');return;}
  const promptEvent=window.__lifeInstallPrompt||null;
  if(promptEvent){
   try{
    await promptEvent.prompt();
    const choice=await promptEvent.userChoice;
    window.__lifeInstallPrompt=null;
-   if(choice&&choice.outcome==='accepted')toast('تم قبول التثبيت. أكمل التأكيد في نافذة المتصفح.');
-   else toast('تم إلغاء التثبيت. يمكنك المحاولة مرة أخرى من زر التثبيت.');
-  }catch(e){window.__lifeInstallPrompt=null;showInstallGuide();}
+   if(choice&&choice.outcome==='accepted')toast('تم قبول التثبيت. أكمل التأكيد إذا طلب المتصفح ذلك.');
+   else toast('تم إلغاء التثبيت. يمكنك المحاولة مرة أخرى من قائمة المتصفح.');
+  }catch(e){window.__lifeInstallPrompt=null;showInstallGuide(platform);}
   return;
  }
- // iOS Safari does not expose a webpage API for opening its Share/Add to Home Screen sheet.
- // Other browsers only expose the native prompt when their installability checks have passed.
- showInstallGuide();
+ // Chromium exposes this prompt only after its own PWA installability checks pass.
+ showInstallGuide(platform);
 }
-function showInstallGuide(){
+function showInstallGuide(platform='all'){
  const old=document.getElementById('installGuideOverlay');if(old)old.remove();
  const overlay=document.createElement('div');overlay.id='installGuideOverlay';overlay.className='welcome-overlay';overlay.style.zIndex='15000';
- overlay.innerHTML=`
-  <article class="welcome-letter" style="max-width:760px;width:100%">
-   <h2 style="margin-top:0">📲 تثبيت LIFE CHAMPIONSHIP</h2>
-   <p>اختار نوع جهازك واتبع الخطوات. التثبيت بيضيف التطبيق إلى الشاشة الرئيسية أو قائمة التطبيقات، ومش محتاج تنزّل ملف APK أو EXE.</p>
-   <section class="panel" style="margin:12px 0">
-    <h3>🍎 iPhone</h3>
-    <ol><li>افتح رابط التطبيق في متصفح <b>Safari</b>.</li><li>اضغط مشاركة <b>Share</b>.</li><li>اختار <b>Add to Home Screen</b> / إضافة إلى الشاشة الرئيسية.</li><li>اضغط <b>Add</b> / إضافة.</li></ol>
-   </section>
-   <section class="panel" style="margin:12px 0">
-    <h3>🤖 Android</h3>
-    <ol><li>افتح الرابط في متصفح <b>Chrome</b>.</li><li>اضغط قائمة <b>⋮</b>.</li><li>اختار <b>Install app</b> أو <b>Add to Home screen</b>.</li><li>أكد التثبيت إذا ظهرت رسالة تأكيد.</li></ol>
-   </section>
-   <section class="panel" style="margin:12px 0">
-    <h3>🖥️ Windows</h3>
-    <ol><li>افتح الرابط في <b>Google Chrome</b> أو <b>Microsoft Edge</b>.</li><li>من قائمة المتصفح افتح <b>Install app</b> أو <b>Apps → Install this site as an app</b> في Edge.</li><li>اضغط <b>Install</b> / تثبيت.</li></ol>
-   </section>
-   <p class="notice">لو خيار التثبيت مش ظاهر، افتح الرابط مباشرة من المتصفح المحدد، وتأكد إن اتصال الإنترنت شغال.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-    <button class="btn" type="button" id="installGuideNow">محاولة التثبيت الآن</button>
-    <button class="btn secondary" type="button" id="installGuideClose">إغلاق</button>
-   </div>
-  </article>`;
+ const sections={
+  ios:`<section class="panel" style="margin:12px 0"><h3>🍎 Apple — iPhone و iPad</h3><ol><li>افتح رابط التطبيق في <b>Safari</b> نفسه، وليس متصفحاً داخل تطبيق آخر.</li><li>اضغط زر <b>Share / مشاركة</b>.</li><li>اختر <b>Add to Home Screen / إضافة إلى الشاشة الرئيسية</b>.</li><li>اضغط <b>Add / إضافة</b>. ستظهر أيقونة التطبيق على الشاشة الرئيسية.</li></ol><p class="notice">Apple لا تسمح للموقع بفتح نافذة «إضافة إلى الشاشة الرئيسية» تلقائياً؛ تأكيد الخطوة الأخيرة لازم يتم من Safari.</p></section>`,
+  android:`<section class="panel" style="margin:12px 0"><h3>🤖 Android</h3><ol><li>افتح رابط التطبيق في <b>Chrome</b>.</li><li>إذا ظهرت نافذة التثبيت الأصلية، اضغط <b>Install</b>.</li><li>إذا لم تظهر، افتح قائمة <b>⋮</b> ثم <b>Install app</b> أو <b>Add to Home screen</b>.</li></ol></section>`,
+  windows:`<section class="panel" style="margin:12px 0"><h3>🖥️ Windows</h3><ol><li>افتح الرابط في <b>Microsoft Edge</b> أو <b>Google Chrome</b>.</li><li>في Edge: افتح القائمة ثم <b>Apps → Install this site as an app</b>.</li><li>في Chrome: اضغط أيقونة التثبيت بجوار شريط العنوان أو افتح القائمة واختر <b>Install page as app</b>.</li><li>اضغط <b>Install</b>.</li></ol></section>`,
+  other:`<section class="panel" style="margin:12px 0"><h3>📲 تثبيت التطبيق</h3><p>افتح الرابط في متصفح حديث وابحث في قائمة المتصفح عن <b>Install app</b> أو <b>Add to Home Screen</b>.</p></section>`
+ };
+ const content=platform==='all'?sections.ios+sections.android+sections.windows:sections[platform]||sections.other;
+ overlay.innerHTML=`<article class="welcome-letter" style="max-width:760px;width:100%"><h2 style="margin-top:0">📲 تثبيت LIFE CHAMPIONSHIP</h2><p>التطبيق واحد على Apple وAndroid وWindows. اختر الخطوات الخاصة بجهازك:</p>${content}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn secondary" type="button" id="installGuideClose">إغلاق</button></div></article>`;
  document.body.appendChild(overlay);
  overlay.querySelector('#installGuideClose').addEventListener('click',()=>overlay.remove());
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
- overlay.querySelector('#installGuideNow').addEventListener('click',()=>{overlay.remove();installApp()});
 }
 function showApp(){gate.style.display='none';document.getElementById('root').style.visibility='visible';}
 function showGate(){gate.style.display='grid';document.getElementById('root').style.visibility='hidden'}
