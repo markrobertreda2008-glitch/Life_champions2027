@@ -357,7 +357,7 @@ async function runScheduled(env, now = new Date()) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     if (origin && origin !== APP_ORIGIN) return json({ error: "Origin not allowed" }, 403);
@@ -373,7 +373,7 @@ export default {
       });
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ status: "ok", notifications: "scheduled", timezone: "Africa/Cairo" });
+      return json({ status: "ok", notifications: env.FIREBASE_SERVICE_ACCOUNT_JSON ? "configured" : "not_configured", timezone: "Africa/Cairo" });
     }
     return json({ error: "Not found" }, 404);
   },
