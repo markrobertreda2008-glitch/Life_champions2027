@@ -203,9 +203,22 @@ async function fetchPrayerTimes(latitude, longitude, date, method, cache) {
   url.searchParams.set("latitude", String(latitude));
   url.searchParams.set("longitude", String(longitude));
   url.searchParams.set("method", String(method || 5));
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Prayer times service unavailable (" + response.status + ")");
-  const payload = await response.json();
+  let payload;
+  const cacheKey = new Request(url.toString(), { method: "GET" });
+  if (typeof caches !== "undefined" && caches.default) {
+    const cached = await caches.default.match(cacheKey);
+    if (cached) payload = await cached.json();
+  }
+  if (!payload) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Prayer times service unavailable (" + response.status + ")");
+    const body = await response.text();
+    payload = JSON.parse(body);
+    if (typeof caches !== "undefined" && caches.default) {
+      const cachedResponse = new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } });
+      await caches.default.put(cacheKey, cachedResponse);
+    }
+  }
   const timings = payload?.data?.timings;
   if (!timings) throw new Error("Prayer times response is invalid");
   const result = {
