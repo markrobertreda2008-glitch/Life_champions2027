@@ -678,4 +678,85 @@ function drawIcon(){
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.textContent='📲 ثبّت التطبيق';b.style.cssText='position:fixed;top:8px;left:8px;z-index:9999;border:0;border-radius:12px;padding:10px 14px;background:#c6f36a;color:#101827;font-weight:900';b.onclick=()=>{b.remove();e.prompt()};document.body.appendChild(b)});
 </script>
+
+<style id="fc27-career-skin">
+:root{--lime:#8ed8ff;--blue:#3aa7ff;--gold:#d7e7f5;--line:#263d59;--panel:#0b1728}
+body{background:#050b16;color:#f5f8ff}
+.app{grid-template-columns:248px minmax(0,1fr);background:radial-gradient(ellipse at 50% -25%,#234b78 0,transparent 42%),linear-gradient(180deg,#050b16,#081323 70%,#050b16)}
+.sidebar{background:linear-gradient(180deg,#071323f5,#09182bf2);border-left:1px solid #29496c;box-shadow:12px 0 45px #0006}
+.logo{background:linear-gradient(145deg,#eaf7ff,#64baff);color:#061326;box-shadow:0 0 28px #4caeff55}
+.brand b{letter-spacing:1px}.brand small{color:#8db9e0}
+.nav button{border:1px solid transparent;border-radius:12px;transition:.2s}
+.nav button.active,.nav button:hover{background:linear-gradient(100deg,#15395d,#10253e);border-color:#3974a5;color:#d9f0ff;box-shadow:inset 3px 0 #65bdff}
+.season{background:linear-gradient(145deg,#102b49,#09192c);border-color:#31587b}
+.main{max-width:1600px}
+.top{padding:10px 0 18px;border-bottom:1px solid #203752}
+.eyebrow{color:#79c8ff;letter-spacing:2.2px}
+.profile-pill,.date-pill{background:#0c1a2d;border-color:#294665;color:#d6e8fa}
+.hero{min-height:310px;padding:clamp(24px,4vw,48px);border-radius:22px;border:1px solid #4c83ad;isolation:isolate;overflow:hidden;
+background:
+radial-gradient(ellipse at 50% 0%,#d7efff44 0,transparent 28%),
+radial-gradient(ellipse at 12% 12%,#75caffaa 0,transparent 13%),
+radial-gradient(ellipse at 88% 12%,#75caff99 0,transparent 13%),
+linear-gradient(180deg,#163a5d 0%,#0d2946 42%,#0a1d32 65%,#071426 100%);
+box-shadow:0 24px 65px #0008,inset 0 0 65px #5bb5ff18}
+.hero:before{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-48%;height:78%;transform:perspective(340px) rotateX(34deg);transform-origin:top;
+background:repeating-linear-gradient(90deg,transparent 0 16.3%,#b7e5ff18 16.4% 16.7%),repeating-linear-gradient(0deg,#0e563d 0 48px,#126347 49px 96px);border:2px solid #b8e4ff55;box-shadow:0 -10px 60px #55b8ff20}
+.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#04101bdc 0%,#06162999 55%,#06162930 100%),radial-gradient(ellipse at 50% 100%,transparent 0 22%,#d2efff18 22.2% 22.5%,transparent 22.7%);pointer-events:none}
+.hero-copy{max-width:690px}.hero h2{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-1px;text-shadow:0 5px 22px #0008}
+.hero p{font-size:15px;color:#d0e4f6;max-width:550px}
+.hero .btn{background:linear-gradient(100deg,#eaf7ff,#73c6ff);color:#071426;box-shadow:0 8px 28px #56baff55;border-radius:9px;padding:12px 20px}
+.hero-score .score-ring{border-color:#8dd5ff;background:#07172bd9;box-shadow:0 0 35px #5bbaff44}
+.hero-score .score-ring b{color:#e9f7ff}
+.stat,.panel{background:linear-gradient(145deg,#10223a,#0a1729);border-color:#294461;box-shadow:0 12px 28px #0002}
+.stat strong{color:#e9f5ff}.stat em{color:#8fd2ff}
+.bar{background:#1a3450}.bar i{background:linear-gradient(90deg,#348bd0,#a7e2ff)}
+.btn{background:linear-gradient(100deg,#e7f5ff,#79caff);color:#061426}
+.btn.secondary{background:#153452;color:#e6f4ff;border-color:#3d6b91}
+.btn.ghost{border-color:#355675;color:#d6e9f8}
+.tag{background:#183653;color:#c8e7ff}
+.report{background:#102945;color:#dcefff}
+.fc27-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.fc27-metric{position:relative;overflow:hidden;padding:17px 18px;border:1px solid #31587b;border-radius:14px;background:linear-gradient(145deg,#102d4b,#0a192b);box-shadow:0 10px 28px #0003}
+.fc27-metric:after{content:"";position:absolute;width:90px;height:90px;right:-35px;top:-42px;border-radius:50%;background:#65bdff13}
+.fc27-metric small{display:block;color:#9dbbd6;font-size:11px;letter-spacing:1px}
+.fc27-metric strong{display:block;font-size:27px;line-height:1.4;color:#f2f9ff;direction:ltr;text-align:right}
+.fc27-metric em{font-style:normal;color:#83cfff;font-size:10px}
+.fc27-career{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0 20px}
+.fc27-tile{min-height:92px;display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #2c4e6d;border-radius:14px;background:linear-gradient(145deg,#112b47,#0a192b);color:#edf7ff;text-align:right;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.fc27-tile:hover{transform:translateY(-3px);border-color:#80cfff;background:linear-gradient(145deg,#173d60,#0c2037)}
+.fc27-tile .symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#1b4568;color:#a9ddff;font-size:21px;flex:none}
+.fc27-tile b{display:block;font-size:13px}.fc27-tile small{display:block;color:#9dbbd6;font-size:10px;margin-top:2px}
+.fc27-section-label{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:#9bcff2;font-size:11px;font-weight:900;letter-spacing:2px}
+.fc27-section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#315777,transparent)}
+@media(max-width:950px){.fc27-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.fc27-career{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:280px}}
+@media(max-width:540px){.fc27-hud{gap:8px}.fc27-metric{padding:12px}.fc27-metric strong{font-size:22px}.fc27-career{gap:8px}.fc27-tile{padding:11px;min-height:78px}.fc27-tile .symbol{width:36px;height:36px}.hero{min-height:300px}}
+</style>
+<script id="fc27-career-home">
+(function(){
+ const previousHomeView=homeView;
+ homeView=function(){
+   const original=previousHomeView();
+   const totals=typeof lcTotals==='function'?lcTotals():{points:0,xp:0};
+   const level=typeof lcLevel==='function'?lcLevel(totals.points):{name:'ROOKIE'};
+   const profile=state.profile||{};
+   const safeName=typeof esc==='function'?esc(profile.name||'PLAYER'):(profile.name||'PLAYER');
+   const hud=`<div class="fc27-section-label">PLAYER CAREER · SEASON 2027</div>
+   <div class="fc27-hud">
+    <div class="fc27-metric"><small>CAREER POINTS</small><strong>${Number(totals.points||0).toLocaleString('en-US')}</strong><em>PERMANENT SCORE</em></div>
+    <div class="fc27-metric"><small>AVAILABLE XP</small><strong>${Number(totals.xp||0).toLocaleString('en-US')} XP</strong><em>REWARDS CURRENCY</em></div>
+    <div class="fc27-metric"><small>PLAYER LEVEL</small><strong>${level.name||'ROOKIE'}</strong><em>CAREER PROGRESS</em></div>
+    <div class="fc27-metric"><small>PLAYER</small><strong style="font-size:20px;direction:rtl">${safeName}</strong><em>YOUR SEASON. YOUR GAME.</em></div>
+   </div>
+   <div class="fc27-section-label">CAREER HUB · QUICK ACCESS</div>
+   <div class="fc27-career">
+    <button class="fc27-tile" onclick="active='missions';render()"><span class="symbol">⚽</span><span><b>MISSIONS</b><small>Daily objectives</small></span></button>
+    <button class="fc27-tile" onclick="active='stats';render()"><span class="symbol">▥</span><span><b>STATISTICS</b><small>Track your progress</small></span></button>
+    <button class="fc27-tile" onclick="active='activities';render()"><span class="symbol">🏆</span><span><b>TROPHY ROOM</b><small>Achievements & rewards</small></span></button>
+    <button class="fc27-tile" onclick="active='settings';render()"><span class="symbol">👤</span><span><b>MY PROFILE</b><small>Player settings</small></span></button>
+   </div>`;
+   return original.replace('</div>\n<div class="report"', '</div>'+hud+'\n<div class="report"');
+ };
+})();
+</script>
 </body></html>
