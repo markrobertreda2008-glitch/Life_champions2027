@@ -142,7 +142,7 @@ async function sendPush(token, title, body, tag, accessToken) {
       message: {
         token,
         data: { title, body, tag, url: APP_URL },
-        webpush: { headers: { TTL: "3600" }, fcm_options: { link: APP_URL } },
+        webpush: { headers: { TTL: "3600" } },
       },
     }),
   });
