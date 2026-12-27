@@ -13,7 +13,7 @@ assert.doesNotMatch(html, /function toggleRead\(n\)\{[^}]*render\(\);loadChapter
 assert.doesNotMatch(html, /window\.LC_TOGGLE_QURAN_READ=function\(n\)\{[^}]*render\(\);lcLoadQuranPages\(n\)/, 'Quran reading toggle must not reload pages after render');
 assert.match(html, /function ensureChapterCache\(/, 'scripture cache must remain deferred');
 assert.match(html, /LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS/, 'notification opt-in must remain available');
-assert.match(html, /function installApp\(/, 'PWA install flow must remain available');
+assert.match(html, /window\.installApp=async function\(/, 'PWA install flow must remain available');
 
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');
