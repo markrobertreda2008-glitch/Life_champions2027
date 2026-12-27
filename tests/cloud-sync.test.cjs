@@ -17,9 +17,9 @@ const readCloudPayload = sandbox.readCloudPayload;
   assert.deepEqual(JSON.parse(JSON.stringify(ordered)), { a: 1, b: 2 });
 
   let started = 0;
-  await readCloudPayload({ rev: 'r2', n: 3 }, async () => {
+  await readCloudPayload({ rev: 'r2', n: 3 }, async id => {
     started++;
-    return { exists: true, data: { s: '{}' } };
+    return { exists: true, data: { s: id.endsWith('_0') ? '{}' : '' } };
   });
   assert.equal(started, 3, 'all chunk reads should be scheduled');
 
