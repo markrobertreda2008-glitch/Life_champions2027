@@ -1062,7 +1062,7 @@ async function boot(user){
   try{await pullCloud(user.uid,meta);render();toast('تم تحديث بياناتك من السحابة')}
   catch(e){toast('تعذر تحميل آخر نسخة من السحابة')}
  });
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(selectedDate)||selectedDate<'2026-12-25'||selectedDate>'2027-12-31')selectedDate=seasonStartDate();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)||selectedDate<'2026-12-25'||selectedDate>'2027-12-31')selectedDate=seasonStartDate();
  calendarMonth=dateObj(selectedDate).getMonth();
  render();
  if(active==='bible')loadChapters(readNo(selectedDate));
