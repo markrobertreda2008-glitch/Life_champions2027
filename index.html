@@ -1037,12 +1037,10 @@ background:repeating-linear-gradient(90deg,transparent 0 19.7%,#d8f1ff24 19.8% 2
 </style>
 
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<!-- Firebase SDKs load asynchronously after the login interface is ready. -->
 
 <script id="firebase-auth-and-sync">
-(function(){
+(async function(){
 'use strict';
 const firebaseConfig={
  apiKey:"AIzaSyCSzea0-OOY77WOnspq7HmVyBQTDq9Tre8",
@@ -1330,6 +1328,29 @@ async function boot(user){
  render();
  if(active==='bible')loadChapters(readNo(selectedDate));
  showApp();
+}
+async function loadFirebaseCore(){
+ const sources=[
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'
+ ];
+ for(const src of sources){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src=src;
+   script.async=true;
+   script.onload=resolve;
+   script.onerror=()=>reject(new Error('تعذر تحميل خدمات الحسابات. تحقق من اتصال الإنترنت.'));
+   document.head.appendChild(script);
+  });
+ }
+}
+try{
+ await loadFirebaseCore();
+}catch(loadError){
+ error(loadError.message||'تعذر تحميل خدمات الحسابات.');
+ return;
 }
 try{
  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
