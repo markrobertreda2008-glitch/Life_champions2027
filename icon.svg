@@ -14,7 +14,7 @@
  <g fill="#eaffff" opacity=".9"><path d="M40 150h5v24h-5zM52 142h5v32h-5zM64 148h5v26h-5zM443 148h5v26h-5zM455 140h5v34h-5zM467 150h5v24h-5z"/></g>
  <path d="M0 392h512v120H0z" fill="#07140d"/>
  <path d="M0 420Q256 380 512 420M0 460Q256 420 512 460" fill="none" stroke="#4cff00" stroke-opacity=".25" stroke-width="2"/>
- <text x="256" y="82" text-anchor="middle" fill="#f5f8fa" font-family="Arial,sans-serif" font-size="31" font-weight="900" letter-spacing="8">FC27 STYLE</text>
+ <text x="256" y="82" text-anchor="middle" fill="#f5f8fa" font-family="Arial,sans-serif" font-size="31" font-weight="900" letter-spacing="8">MARK</text>
  <path d="M84 115 428 115" stroke="url(#lime)" stroke-width="5"/>
  <text x="256" y="250" text-anchor="middle" fill="url(#silver)" stroke="#111820" stroke-width="5" paint-order="stroke" font-family="Arial,sans-serif" font-size="112" font-style="italic" font-weight="1000" letter-spacing="-7">LIFE</text>
  <text x="256" y="307" text-anchor="middle" fill="#f7fafc" font-family="Arial,sans-serif" font-size="35" font-style="italic" font-weight="900" letter-spacing="1">CHAMPIONSHIP</text>
