@@ -1034,11 +1034,20 @@ async function boot(user){
 try{
  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
  auth=firebase.auth();db=firebase.firestore();
- auth.onAuthStateChanged(async user=>{
-  showGate();clearTimeout(pushTimer);cloudReady=false;currentUid=null;
-  if(unsub){unsub();unsub=null}
-  if(!user){state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};setMode('login');return}
-  try{await boot(user)}catch(e){error('تم تسجيل الدخول لكن تعذر تحميل بيانات الحساب: '+mapAuthError(e));await auth.signOut()}
+ // Keep the signed-in session across browser restarts and installed-PWA launches.
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>{
+  auth.onAuthStateChanged(async user=>{
+   showGate();clearTimeout(pushTimer);cloudReady=false;currentUid=null;
+   if(unsub){unsub();unsub=null}
+   if(!user){state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};setMode('login');return}
+   try{await boot(user)}
+   catch(e){
+    // A temporary Firestore/network error must not sign the user out.
+    error('حسابك ما زال مسجّلًا. تعذر تحميل البيانات مؤقتًا: '+mapAuthError(e)+' حدّث الصفحة للمحاولة مرة أخرى.');
+   }
+  });
+ }).catch(e=>{
+  error('تعذر حفظ جلسة تسجيل الدخول على هذا المتصفح: '+mapAuthError(e));
  });
 }catch(e){error('تعذر تشغيل Firebase. تأكد من إعدادات المشروع والاتصال بالإنترنت.')}
 window.LIFE_CHAMPIONSHIP_SIGN_OUT=()=>signOutFromSettings();
