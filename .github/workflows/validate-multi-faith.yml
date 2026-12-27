@@ -1,0 +1,39 @@
+name: Validate LIFE CHAMPIONSHIP
+
+on:
+  push:
+    branches:
+      - feature/multi-faith-reading-prayer-notifications
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test notification worker
+        working-directory: backend/notifications-worker
+        run: npm test
+      - name: Check worker syntax
+        run: node --check backend/notifications-worker/src/index.js
+      - name: Check inline application scripts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = []
+          for attrs, code in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.I | re.S):
+              if "src=" not in attrs.lower() and code.strip():
+                  scripts.append(code)
+          if not scripts:
+              raise SystemExit("No inline scripts found")
+          for i, code in enumerate(scripts):
+              Path(f"/tmp/lc-inline-{i}.js").write_text(code, encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline scripts")
+          PY
+          for file in /tmp/lc-inline-*.js; do node --check "$file"; done
