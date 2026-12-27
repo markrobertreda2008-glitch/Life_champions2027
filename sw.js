@@ -5,7 +5,7 @@ self.addEventListener('notificationclick', event => {
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
-      if ('focus' in client) { await client.focus(); return; }
+      if ('focus' in client) {\n        if ('navigate' in client) await client.navigate(new URL(target, self.location.href).href);\n        await client.focus();\n        return;\n      }
     }
     if (self.clients.openWindow) await self.clients.openWindow(target);
   })());
