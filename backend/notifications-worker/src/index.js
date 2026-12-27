@@ -165,12 +165,17 @@ async function sendPush(token, title, body, tag, accessToken) {
   return { sent: true, expired: false };
 }
 
-function cairoClock(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo",
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(now);
+function clockInZone(now = new Date(), timeZone = "Africa/Cairo") {
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(now);
+  } catch {
+    return clockInZone(now, "Africa/Cairo");
+  }
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
   return {
     date: values.year + "-" + values.month + "-" + values.day,
@@ -179,14 +184,51 @@ function cairoClock(now = new Date()) {
   };
 }
 
-async function runScheduled(env, now = new Date()) {
-  const clock = cairoClock(now);
-  const isMorning = clock.hour === 9 && clock.minute === 0;
-  const isDailyReminder = clock.hour === 23 && clock.minute === 55;
-  if (!isMorning && !isDailyReminder) return { checked: 0, sent: 0 };
+function cairoClock(now = new Date()) {
+  return clockInZone(now, "Africa/Cairo");
+}
 
+function readingDayNumber(date) {
+  const current = Date.parse(date + "T00:00:00Z");
+  const start = Date.parse("2027-01-01T00:00:00Z");
+  const day = Math.floor((current - start) / 86400000) + 1;
+  return day >= 1 && day <= 365 ? day : null;
+}
+
+async function fetchPrayerTimes(latitude, longitude, date, method, cache) {
+  const key = [Number(latitude).toFixed(3), Number(longitude).toFixed(3), date, method].join("|");
+  if (cache.has(key)) return cache.get(key);
+  const formattedDate = date.split("-").reverse().join("-");
+  const url = new URL("https://api.aladhan.com/v1/timings/" + formattedDate);
+  url.searchParams.set("latitude", String(latitude));
+  url.searchParams.set("longitude", String(longitude));
+  url.searchParams.set("method", String(method || 5));
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Prayer times service unavailable (" + response.status + ")");
+  const payload = await response.json();
+  const timings = payload?.data?.timings;
+  if (!timings) throw new Error("Prayer times response is invalid");
+  const result = {
+    Fajr: timings.Fajr,
+    Dhuhr: timings.Dhuhr,
+    Asr: timings.Asr,
+    Maghrib: timings.Maghrib,
+    Isha: timings.Isha,
+  };
+  cache.set(key, result);
+  return result;
+}
+
+function timeToMinutes(value) {
+  const match = String(value || "").match(/^(\d{1,2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+async function runScheduled(env, now = new Date()) {
   const accessToken = await getGoogleAccessToken(env);
   const pushDocuments = await listPushSubscriptions(accessToken);
+  const prayerCache = new Map();
+  const stateCache = new Map();
   let checked = 0;
   let sent = 0;
 
@@ -199,34 +241,96 @@ async function runScheduled(env, now = new Date()) {
     if (push.enabled !== true || typeof push.token !== "string" || !push.token) continue;
     checked++;
 
-    const alreadySent = isMorning ? push.lastMorningDate === clock.date : push.lastMidnightDate === clock.date;
-    if (alreadySent) continue;
+    const timeZone = typeof push.timezone === "string" && push.timezone ? push.timezone : "Africa/Cairo";
+    const clock = clockInZone(now, timeZone);
+    const minuteOfDay = clock.hour * 60 + clock.minute;
+    const jobs = [];
 
-    if (isDailyReminder) {
-      const state = await readUserState(uid, accessToken);
-      if (state?.records?.[clock.date]) {
+    if (clock.hour === 9 && clock.minute === 0 && push.lastMorningDate !== clock.date) {
+      jobs.push({
+        field: "lastMorningDate",
+        title: "صباح جديد في LIFE CHAMPIONSHIP ☀️",
+        body: "ابدأ يومك بخطوة صغيرة. افتح التطبيق وحدد هدفك لليوم.",
+        tag: "life-morning",
+      });
+    }
+
+    let userState;
+    const needsState = (clock.hour === 23 && clock.minute === 55 && push.lastMidnightDate !== clock.date)
+      || (push.readingReminderEnabled === true && push.readingReminderTime === String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0") && push.lastReadingReminderDate !== clock.date);
+    if (needsState) {
+      if (!stateCache.has(uid)) stateCache.set(uid, await readUserState(uid, accessToken));
+      userState = stateCache.get(uid);
+    }
+
+    if (clock.hour === 23 && clock.minute === 55 && push.lastMidnightDate !== clock.date) {
+      if (userState && !userState.records?.[clock.date]) {
+        jobs.push({
+          field: "lastMidnightDate",
+          title: "تذكير تقييم اليوم 🌙",
+          body: "لسه ما سجلتش تقييم النهارده. افتح التطبيق وسجّل يومك قبل ما يخلص.",
+          tag: "life-daily-evaluation",
+        });
+      } else {
         await updatePushSchedule(uid, accessToken, "lastMidnightDate", clock.date);
-        continue;
       }
     }
 
-    const message = isMorning
-      ? ["صباح جديد في LIFE CHAMPIONSHIP ☀️", "ابدأ يومك بخطوة صغيرة. افتح التطبيق وحدد هدفك لليوم."]
-      : ["تذكير تقييم اليوم 🌙", "لسه ما سجلتش تقييم النهارده. افتح التطبيق وسجّل يومك قبل ما يخلص."];
-    const result = await sendPush(push.token, message[0], message[1], isMorning ? "life-morning" : "life-daily-evaluation", accessToken);
-
-    if (result.expired) {
-      const url = new URL(FIRESTORE_ROOT + "/users/" + uid + "/appData/push");
-      url.searchParams.set("updateMask.fieldPaths", "enabled");
-      await fetch(url, {
-        method: "PATCH",
-        headers: { authorization: "Bearer " + accessToken, "content-type": "application/json" },
-        body: JSON.stringify({ fields: { enabled: { booleanValue: false } } }),
-      });
-      continue;
+    const readingTime = String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0");
+    if (push.readingReminderEnabled === true && push.readingReminderTime === readingTime && push.lastReadingReminderDate !== clock.date) {
+      const day = readingDayNumber(clock.date);
+      if (userState && day && !userState.readingDone?.[day]) {
+        jobs.push({
+          field: "lastReadingReminderDate",
+          title: "وقت القراءة اليومية 📖",
+          body: "خصص دقائق لقراءة وردك اليومي في خطة القراءة.",
+          tag: "life-reading-reminder",
+        });
+      } else {
+        await updatePushSchedule(uid, accessToken, "lastReadingReminderDate", clock.date);
+      }
     }
-    await updatePushSchedule(uid, accessToken, isMorning ? "lastMorningDate" : "lastMidnightDate", clock.date);
-    sent++;
+
+    if (push.prayerNotificationsEnabled === true && Number.isFinite(Number(push.latitude)) && Number.isFinite(Number(push.longitude))) {
+      try {
+        const timings = await fetchPrayerTimes(push.latitude, push.longitude, clock.date, push.prayerMethod || 5, prayerCache);
+        const prayerLabels = {
+          Fajr: ["صلاة الفجر", "حان وقت صلاة الفجر."],
+          Dhuhr: ["صلاة الظهر", "حان وقت صلاة الظهر."],
+          Asr: ["صلاة العصر", "حان وقت صلاة العصر."],
+          Maghrib: ["صلاة المغرب", "حان وقت صلاة المغرب."],
+          Isha: ["صلاة العشاء", "حان وقت صلاة العشاء."],
+        };
+        for (const prayer of Object.keys(prayerLabels)) {
+          const field = "lastPrayer" + prayer + "Date";
+          if (push[field] === clock.date || timeToMinutes(timings[prayer]) !== minuteOfDay) continue;
+          jobs.push({
+            field,
+            title: "مواقيت الصلاة · " + prayerLabels[prayer][0] + " 🕌",
+            body: prayerLabels[prayer][1],
+            tag: "life-prayer-" + prayer.toLowerCase(),
+          });
+        }
+      } catch (error) {
+        console.warn("Prayer time lookup failed for one subscription:", error?.message || "unknown error");
+      }
+    }
+
+    for (const job of jobs) {
+      const result = await sendPush(push.token, job.title, job.body, job.tag, accessToken);
+      if (result.expired) {
+        const url = new URL(FIRESTORE_ROOT + "/users/" + uid + "/appData/push");
+        url.searchParams.set("updateMask.fieldPaths", "enabled");
+        await fetch(url, {
+          method: "PATCH",
+          headers: { authorization: "Bearer " + accessToken, "content-type": "application/json" },
+          body: JSON.stringify({ fields: { enabled: { booleanValue: false } } }),
+        });
+        break;
+      }
+      await updatePushSchedule(uid, accessToken, job.field, clock.date);
+      sent++;
+    }
   }
   return { checked, sent };
 }
@@ -259,4 +363,4 @@ export default {
   },
 };
 
-export { cairoClock, runScheduled };
+export { cairoClock, clockInZone, readingDayNumber, runScheduled };
