@@ -644,7 +644,7 @@ function drawIcon(){
 (async()=>{try{const d=await window.claude?.use?.('desktop');await d?.app?.dock?.setIcon(drawIcon())}catch(e){}})();
 </script><script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.createElement('button');b.textContent='📲 ثبّت التطبيق';b.style.cssText='position:fixed;top:8px;left:8px;z-index:9999;border:0;border-radius:12px;padding:10px 14px;background:#c6f36a;color:#101827;font-weight:900';b.onclick=()=>{b.remove();e.prompt()};document.body.appendChild(b)});
+// Install prompt is handled once by installApp() in Settings.
 </script>
 
 <style id="fc27-career-skin">
