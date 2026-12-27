@@ -961,7 +961,7 @@ background:repeating-linear-gradient(90deg,transparent 0 19.7%,#d8f1ff24 19.8% 2
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+
 <script id="firebase-auth-and-sync">
 (function(){
 'use strict';
@@ -1034,15 +1034,30 @@ async function pushCloud(uid){
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);const uid=currentUid;pushTimer=setTimeout(()=>{pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.'))},400)}
 async function flushCloud(){if(!currentUid||!cloudReady)return;clearTimeout(pushTimer);const uid=currentUid;pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>{});try{await pushQueue}catch(e){}}
 const LIFE_VAPID_PUBLIC_KEY="BNhXLvmtMJXbjHzAe_21s_3ApxyRuYfLU4GYx-tU9ZPgvToBiqhLCydvlSHGdWg_dJmT5UHMo8Thk7Jc0PkDGbM";
+let lifeMessagingLoadPromise=null;
+function loadFirebaseMessaging(){
+ if(typeof firebase!=='undefined'&&typeof firebase.messaging==='function')return Promise.resolve();
+ if(lifeMessagingLoadPromise)return lifeMessagingLoadPromise;
+ lifeMessagingLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js';
+  script.async=true;
+  script.onload=()=>typeof firebase!=='undefined'&&typeof firebase.messaging==='function'?resolve():reject(Error('تعذر تجهيز مكتبة الإشعارات.'));
+  script.onerror=()=>reject(Error('تعذر تحميل مكتبة الإشعارات. تحقق من الاتصال بالإنترنت.'));
+  document.head.appendChild(script);
+ }).catch(error=>{lifeMessagingLoadPromise=null;throw error});
+ return lifeMessagingLoadPromise;
+}
 async function enableLifePush(){
  const status=document.getElementById('pushStatus');
  const setStatus=t=>{if(status)status.textContent=t};
  try{
   const user=auth?.currentUser;
   if(!user||!db)throw Error('سجّل الدخول أولًا.');
-  if(!('serviceWorker' in navigator)||!('Notification' in window)||!firebase.messaging)throw Error('المتصفح الحالي لا يدعم إشعارات الويب.');
+  if(!('serviceWorker' in navigator)||!('Notification' in window))throw Error('المتصفح الحالي لا يدعم إشعارات الويب.');
   if(!window.isSecureContext)throw Error('الإشعارات تحتاج اتصال HTTPS.');
   setStatus('جاري تجهيز الإشعارات…');
+  await loadFirebaseMessaging();
   const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
   await navigator.serviceWorker.ready;
   const permission=await Notification.requestPermission();
@@ -1071,7 +1086,7 @@ async function disableLifePush(){
  try{
   const user=auth?.currentUser;
   if(!user||!db)throw Error('سجّل الدخول أولًا.');
-  if(firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
+  if(typeof firebase.messaging==='function'){try{await firebase.messaging().deleteToken()}catch(e){}}
   await db.collection('users').doc(user.uid).collection('appData').doc('push').set({token:firebase.firestore.FieldValue.delete(),enabled:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   if(status)status.textContent='تم إيقاف الإشعارات لهذا الحساب على هذا الجهاز.';
   if(typeof toast==='function')toast('تم إيقاف الإشعارات');
