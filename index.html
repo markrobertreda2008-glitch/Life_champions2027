@@ -755,7 +755,7 @@ background:repeating-linear-gradient(90deg,transparent 0 16.3%,#b7e5ff18 16.4% 1
     <button class="fc27-tile" onclick="active='activities';render()"><span class="symbol">🏆</span><span><b>TROPHY ROOM</b><small>Achievements & rewards</small></span></button>
     <button class="fc27-tile" onclick="active='settings';render()"><span class="symbol">👤</span><span><b>MY PROFILE</b><small>Player settings</small></span></button>
    </div>`;
-   return original.replace('</div>\n<div class="report"', '</div>'+hud+'\n<div class="report"');
+   return original.replace('<div class="report" style="margin:16px 0 0;border-right-color:var(--gold)">', hud+'<div class="report" style="margin:16px 0 0;border-right-color:var(--gold)">');
  };
 })();
 </script>
