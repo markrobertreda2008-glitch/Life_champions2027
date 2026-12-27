@@ -16,7 +16,7 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
 
-    if (origin && origin !== APP_ORIGIN + "/Life_champions2027") {
+    if (origin && origin !== APP_ORIGIN) {
       return json({ error: "Origin not allowed" }, 403);
     }
 
@@ -24,7 +24,7 @@ export default {
       return new Response(null, {
         status: 204,
         headers: {
-          "access-control-allow-origin": APP_ORIGIN + "/Life_champions2027",
+          "access-control-allow-origin": APP_ORIGIN,
           "access-control-allow-methods": "GET, POST, OPTIONS",
           "access-control-allow-headers": "authorization, content-type",
           "vary": "Origin",
