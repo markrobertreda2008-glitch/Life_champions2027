@@ -19,7 +19,7 @@ Do not commit the service-account JSON or private key to GitHub, and never send 
 
 The service account needs permission to:
 - send Firebase Cloud Messaging messages;
-- read the `users` collection and each user's `appData` documents;
+- query the `appData` collection group for opted-in push documents, then read each selected user's `appData` state chunks;
 - update the notification schedule fields in each user's `appData/push` document.
 
 ## Deploy
