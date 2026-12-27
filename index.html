@@ -1051,12 +1051,25 @@ async function boot(user){
  const oldLocal=localStorage.getItem('lifeChampionship2027_v1');
  const ownLocal=localStorage.getItem(STORE);
  state=load();
+ // Returning users get their saved local screen immediately; cloud refresh continues in the background.
+ const hasLocalProfile=!!(ownLocal&&state.profile);
+ if(hasLocalProfile){
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(selectedDate)||selectedDate<'2026-12-25'||selectedDate>'2027-12-31')selectedDate=seasonStartDate();
+  calendarMonth=dateObj(selectedDate).getMonth();
+  render();
+  showApp();
+ }
  const col=chunksRef(user.uid),metaSnap=await col.doc('meta').get();
  cloudReady=true;
  if(metaSnap.exists){
   const meta=metaSnap.data();
-  if(ownLocal && localStorage.getItem(STORE+'_dirty')==='1'){await pushCloud(user.uid)}
-  else await pullCloud(user.uid,meta);
+  if(localStorage.getItem(STORE+'_dirty')==='1'){await pushCloud(user.uid)}
+  else if(!hasLocalProfile){await pullCloud(user.uid,meta)}
+  else {
+   // A user may have edited while the cloud request was in flight. Never replace dirty local data.
+   if(localStorage.getItem(STORE+'_dirty')==='1')await pushCloud(user.uid);
+   else await pullCloud(user.uid,meta);
+  }
  }else if(!ownLocal && user.uid===ADMIN_UID && oldLocal){
   const migrate=confirm('لقينا بيانات الموسم القديمة على الجهاز. هل تريد نقلها إلى حسابك السحابي؟ اختَر "موافق" لنقلها، أو "إلغاء" للاحتفاظ بها كنسخة محلية دون رفعها.');
   if(migrate){try{state=JSON.parse(oldLocal);localStorage.setItem(STORE,JSON.stringify(state));await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
