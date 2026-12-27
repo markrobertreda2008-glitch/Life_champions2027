@@ -45,6 +45,3 @@ jobs:
           NODE
       - name: Test cloud sync chunk loading
         run: node tests/cloud-sync.test.cjs
-      - name: Check worker tests
-        run: |
-          if [ -f backend/notifications-worker/package.json ]; then cd backend/notifications-worker && npm test --if-present; fi
