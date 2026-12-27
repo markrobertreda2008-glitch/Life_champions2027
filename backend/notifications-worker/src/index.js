@@ -279,7 +279,8 @@ async function runScheduled(env, now = new Date()) {
     const readingTime = String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0");
     if (push.readingReminderEnabled === true && push.readingReminderTime === readingTime && push.lastReadingReminderDate !== clock.date) {
       const day = readingDayNumber(clock.date);
-      if (userState && day && !userState.readingDone?.[day]) {
+      const readingDone = userState?.profile?.religion === 'muslim' ? userState?.quranReadingDone?.[day] : userState?.readingDone?.[day];
+      if (userState && day && !readingDone) {
         jobs.push({
           field: "lastReadingReminderDate",
           title: "وقت القراءة اليومية 📖",
