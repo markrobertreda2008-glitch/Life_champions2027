@@ -1450,4 +1450,20 @@ window.addEventListener('pagehide',()=>{flushCloud();});
   };
 })();
 
-</script></body></html>
+</script>
+<style id="lc-mobile-performance">
+/* Reduce paint/compositing work on touch devices without changing app features. */
+@media (max-width: 950px) {
+  html { scroll-behavior: auto !important; }
+  body { background: #080d18 !important; }
+  .sidebar, .sidebar .nav button.active { box-shadow: none !important; }
+  .hero, .fc27-stat, .fc27-box, .panel, .stat, .month-card,
+  .reading-card, .onboard, .welcome-letter {
+    box-shadow: none !important;
+  }
+  .fc27-action, .nav button, .logo {
+    transition: none !important;
+  }
+  .fc27-action:hover, .logo:hover { transform: none !important; }
+}
+</style></body></html>
