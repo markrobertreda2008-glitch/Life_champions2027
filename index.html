@@ -372,7 +372,21 @@ function appMonths(){let l=state.profile?.language||'Arabic';return ({Arabic:MON
 function appDays(){let l=state.profile?.language||'Arabic';return ({Arabic:DAYS,English:['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],Spanish:['Sáb','Dom','Lun','Mar','Mié','Jue','Vie'],Italian:['Sab','Dom','Lun','Mar','Mer','Gio','Ven'],French:['Sam','Dim','Lun','Mar','Mer','Jeu','Ven']})[l]}
 function appTranslateText(value){let l=state.profile?.language||'Arabic';if(l==='Arabic')return value;let out=value;const dict=APP_I18N[l]||{};for(const [a,b] of Object.entries(dict).sort((x,y)=>y[0].length-x[0].length))out=out.split(a).join(b);for(const m of LC_MISSIONS){let pair=APP_MISSION_I18N[m.id]?.[l];if(pair){out=out.split(m.name).join(pair[0]);out=out.split(m.desc).join(pair[1])}}for(const [a,v] of Object.entries(APP_ACTIVITY)){let b=v[{English:0,Spanish:1,Italian:2,French:3}[l]];out=out.split(a).join(b)}for(const [a,v] of Object.entries(APP_GROUPS)){out=out.split(a).join(v[l]||a)}return out}
 function appTranslateDOM(root=document.getElementById('root')){if(!root)return;let l=state.profile?.language||'Arabic';if(l==='Arabic')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement?.closest('script,style'))continue;let v=appTranslateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}root.querySelectorAll('input[placeholder],textarea[placeholder],button[title],.logo[title]').forEach(el=>{for(const a of ['placeholder','title'])if(el.hasAttribute(a)){let v=appTranslateText(el.getAttribute(a));el.setAttribute(a,v)}})}
-const _appRenderFinal=render;render=function(){_appRenderFinal();appTranslateDOM();};
+const _appRenderFinal=render;
+render=function(){
+  _appRenderFinal();
+  // Only translate the regions rebuilt by a normal page navigation.
+  // Scanning the entire app shell after every render made every page change
+  // do unnecessary work proportional to the whole document size.
+  if(state.profile && document.getElementById('viewContent')){
+    appTranslateDOM(document.getElementById('viewContent'));
+    appTranslateDOM(document.querySelector('.nav'));
+    appTranslateDOM(document.querySelector('.top'));
+    appTranslateDOM(document.querySelector('.quick'));
+  }else{
+    appTranslateDOM();
+  }
+};
 const _appApplyFinal=applyLanguage;applyLanguage=function(){_appApplyFinal();appTranslateDOM();};
 if(state.profile){applyLanguage();appTranslateDOM();}
 
