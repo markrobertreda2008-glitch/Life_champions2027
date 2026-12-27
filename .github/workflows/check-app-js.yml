@@ -43,3 +43,10 @@ jobs:
           if (!rules.includes('request.auth.uid == userId') || !rules.includes('allow read, write: if false')) throw new Error('Firestore rules are missing owner-only access or default deny');
           console.log(`Checks passed: ${checked} inline scripts, PWA manifest, privacy/terms pages, account controls, and Firestore rules.`);
           NODE
+      - name: Test cloud sync chunk loading
+        run: node tests/cloud-sync.test.cjs
+      - name: Check worker tests
+        run: |
+          if [ -f backend/notifications-worker/package.json ]; then cd backend/notifications-worker && npm test --if-present; fi
+
+          NODE
