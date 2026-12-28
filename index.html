@@ -1485,4 +1485,31 @@ window.addEventListener('pagehide',()=>{flushCloud();});
   .main{padding-left:max(11px,env(safe-area-inset-left));padding-right:max(11px,env(safe-area-inset-right))}
   .form-grid,.two{grid-template-columns:minmax(0,1fr)!important}
 }
-</style></body></html>
+</style>
+<style id="android-vertical-scroll-fix">
+/* Android Chrome: keep the document itself as the vertical scroll surface. */
+@media (max-width: 950px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body {
+    position: relative !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #root, .app, .main, #viewContent {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  .sidebar, .sidebar .nav {
+    touch-action: pan-y !important;
+  }
+}
+</style>
+</body></html>
