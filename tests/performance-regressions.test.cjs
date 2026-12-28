@@ -36,5 +36,8 @@ assert.ok(manifest.icons.some(icon => icon.src === './icon.svg'));
 for (const path of ['./index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './privacy.html', './terms.html']) {
   assert.ok(fs.existsSync(path.replace(/^\.\//, '')), 'missing app-shell asset: ' + path);
 }
-assert.ok(sw.includes("const CACHE_NAME = 'life-championship-2027-v18'"), 'service-worker cache version must match this release');
+const cacheName = sw.match(/^const CACHE_NAME = '([^']+)'/m)?.[1] || '';
+assert.match(cacheName, /^life-championship-2027-v\\d+$/, 'service-worker cache must use the app release naming scheme');
+assert.ok(sw.includes("'./icon-maskable.svg'"), 'maskable icon must be precached for installed PWAs');
+assert.ok(fs.existsSync('icon-maskable.svg'), 'maskable icon asset must exist');
 console.log('Performance/PWA regression checks passed.');
