@@ -26,7 +26,9 @@ const bookFiles = vm.runInNewContext('(' + html.slice(mapStart, mapEnd) + ')');
 const missingBooks = [...new Set(plan.flatMap(day => day.chapters.map(chapter => chapter.book)))].filter(book => !bookFiles[book]);
 assert.deepEqual(missingBooks, [], 'every book in the 365-day plan must map to a text file');
 
-assert.ok(html.includes('LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS'), 'notification opt-in must remain available');
+assert.ok(!html.includes('LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS'), 'notification activation must stay removed');
+assert.ok(!html.includes('firebase-messaging-compat'), 'Firebase Messaging must not load in the app page');
+assert.ok(!sw.includes('firebase-messaging'), 'service worker must not load push messaging');
 assert.ok(html.includes('window.installApp=async function('), 'PWA install flow must remain available');
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');
@@ -34,5 +36,5 @@ assert.ok(manifest.icons.some(icon => icon.src === './icon.svg'));
 for (const path of ['./index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './privacy.html', './terms.html']) {
   assert.ok(fs.existsSync(path.replace(/^\.\//, '')), 'missing app-shell asset: ' + path);
 }
-assert.ok(sw.includes("const CACHE_NAME = 'life-championship-2027-v17'"), 'service-worker cache version must be bumped with this release');
+assert.ok(sw.includes("const CACHE_NAME = 'life-championship-2027-v18'"), 'service-worker cache version must match this release');
 console.log('Performance/PWA regression checks passed.');
