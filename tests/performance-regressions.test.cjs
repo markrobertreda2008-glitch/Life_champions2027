@@ -47,7 +47,7 @@ for (const path of ['./index.html', './manifest.webmanifest', './icon.svg', './a
   assert.ok(fs.existsSync(path.replace(/^\.\//, '')), 'missing app-shell asset: ' + path);
 }
 const cacheName = sw.match(/^const CACHE_NAME = '([^']+)'/m)?.[1] || '';
-assert.match(cacheName, /^life-championship-2027-v\\d+$/, 'service-worker cache must use the app release naming scheme');
+assert.match(cacheName, /^life-championship-2027-v[0-9]+$/, 'service-worker cache must use the app release naming scheme');
 assert.ok(sw.includes("'./icon-maskable.svg'"), 'maskable icon must be precached for installed PWAs');
 assert.ok(fs.existsSync('icon-maskable.svg'), 'maskable icon asset must exist');
 console.log('Performance/PWA regression checks passed.');
