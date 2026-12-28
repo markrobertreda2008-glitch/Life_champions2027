@@ -241,7 +241,7 @@ function toggleRead(n){if(state.readingDone[n])delete state.readingDone[n];else 
 function statsView(){let recs=Object.entries(state.records),total=recs.reduce((a,[,r])=>a+calcScore(r),0),avg=recs.length?Math.round(total/recs.length):0,best=recs.reduce((b,[d,r])=>!b||calcScore(r)>b.score?{date:d,score:calcScore(r)}:b,null),weeks=[];for(let i=0;i<53;i++){let d=new Date(2027,0,1+i*7);if(d.getFullYear()>2027)break;let s=iso(d),dates=weekDates(s);weeks.push({n:i+1,score:dates.reduce((a,x)=>a+calcScore(getRecord(x)),0)})}let maxWeek=weeks.reduce((b,w)=>Math.max(b,w.score),0);weeks.sort((a,b)=>b.score-a.score);return `<div class="grid"><div class="stat"><small>إجمالي النقاط</small><strong>${total}</strong><em>من ${recs.length*50} ممكنة</em></div><div class="stat"><small>متوسط اليوم</small><strong>${avg} / 50</strong><em>${avg>=40?'ممتاز':avg>=25?'جيد':'بداية المشوار'}</em></div><div class="stat"><small>أفضل نتيجة</small><strong>${best?best.score+'/50':'--'}</strong><em>${best?best.date:'لم يتم تسجيل نتائج'}</em></div><div class="stat"><small>معدل إكمال خطة القراءة</small><strong>${Object.keys(state.readingDone).length}/365</strong><em>خطة القراءة الدينية</em></div></div><div class="two"><div class="panel"><h3>نتائج آخر 7 أيام</h3>${weekDates(selectedDate).map(d=>`<div class="task-row"><span>${new Intl.DateTimeFormat(appLocale(),{weekday:'long',day:'numeric',month:'short'}).format(dateObj(d))}</span><div style="width:50%"><div class="bar"><i style="width:${calcScore(getRecord(d))*2}%"></i></div></div><b>${getRecord(d)?calcScore(getRecord(d)):'--'} / 50</b></div>`).join('')}</div><div class="panel"><h3>أفضل الأسابيع</h3>${weeks.slice(0,10).map(w=>`<div class="task-row"><span>الأسبوع ${w.n}</span><div style="width:45%"><div class="bar"><i style="width:${w.score/350*100}%"></i></div></div><b>${w.score}/350</b></div>`).join('')}</div></div>`}
 function settingsView(){let p=state.profile;return `<div class="panel" style="max-width:800px"><div class="section-head"><h3>بيانات اللاعب</h3><span>PLAYER PROFILE</span></div><div class="form-grid"><div class="field"><label>الاسم</label><input id="setName" value="${esc(p.name)}"></div><div class="field"><label>السن</label><input id="setAge" type="number" value="${p.age}"></div></div><div class="field"><label>البريد الإلكتروني المرتبط بالملف</label><input id="setEmail" type="email" value="${esc(p.email||'')}"><small class="notice">تغيير البريد هنا يحدّث بيانات الملف المحلي فقط، ولا ينقل ملكية الحساب أو يفعّل تسجيل الدخول السحابي.</small></div><div class="field"><label>نوع النظام</label><select id="setRole"><option value="student" ${p.role==='student'?'selected':''}>طالب</option><option value="employee" ${p.role==='employee'?'selected':''}>موظف</option><option value="other" ${p.role==='other'?'selected':''}>غير عامل</option></select></div><div class="field"><label>الديانة (اختياري)</label><select id="setReligion"><option value="unspecified" ${!p.religion||p.religion==='unspecified'?'selected':''}>أفضل عدم التحديد</option><option value="muslim" ${p.religion==='muslim'?'selected':''}>مسلم</option><option value="christian" ${p.religion==='christian'?'selected':''}>مسيحي</option></select><small class="notice">يُستخدم الاختيار لتخصيص خطة القراءة والتنبيهات فقط.</small></div><div class="field"><label>المواد / المهام / الأهداف (افصل بينهم بفاصلة)</label><input id="setItems" value="${esc(p.items.join('، '))}"></div><div class="field"><label>يوم الكنيسة</label><select id="setChurch">${WEEK_NAMES.map((d,i)=>`<option value="${i}" ${i===(p.church??5)?'selected':''}>${d}</option>`).join('')}</select></div><div class="field"><button type="button" class="btn secondary" onclick="showGoals()">🎯 عدّل أهداف 2027</button></div><div class="field"><label>الدور أو المسمى</label><input id="setPosition" value="${esc(p.position||'')}"></div><div class="field"><label>مواعيد الدراسة أو العمل</label><input id="setWork" value="${esc(p.worktime)}"></div><div class="form-grid"><div class="field"><label>بداية الفترة</label><input id="setRoutineStart" type="time" value="${esc(p.routineStart||'')}"></div><div class="field"><label>نهاية الفترة</label><input id="setRoutineEnd" type="time" value="${esc(p.routineEnd||'')}"></div></div><div class="field"><label>معايير التقييم الخمسة (للموظف وغير العامل)</label><input id="setCriteria" value="${esc((p.criteria||[]).join('، '))}"></div><div class="field"><label>المواعيد الثابتة (كل موعد في سطر)</label><textarea id="setFixed">${esc(p.fixed)}</textarea></div><div class="field" id="setStudentScheduleFields" style="${p.role==='student'?'':'display:none'}"><label>جدول المواد الأسبوعي</label><div class="form-grid">${[['sat','السبت'],['sun','الأحد'],['mon','الاثنين'],['tue','الثلاثاء'],['wed','الأربعاء'],['thu','الخميس'],['fri','الجمعة · أضعف مادة']].map(([k,l])=>`<div class="field"><label>${l}</label><input id="set_day_${k}" value="${esc(getStudentSchedule(p)[k]||'')}"></div>`).join('')}</div><p class="notice">اكتب مادة واحدة لكل يوم. الجمعة مخصصة للمادة الأضعف عندك.</p></div><div class="form-grid"><div class="field"><label>ميعاد الاستيقاظ</label><input id="setWake" type="time" value="${esc(p.wake)}"></div><div class="field"><label>ميعاد النوم</label><input id="setSleep" type="time" value="${esc(p.sleep)}"></div></div><button class="btn" onclick="saveSettings()">حفظ التعديلات</button><hr style="border-color:var(--line);margin:24px 0"><h3>البيانات والخصوصية</h3><p class="notice">بيانات حسابك مرتبطة بتسجيل الدخول، وتتم مزامنتها مع السحابة. احتفظ بكلمة المرور لنفسك، واستخدم تسجيل الخروج إذا كنت على جهاز مشترك.</p><button class="btn secondary" onclick="exportData()">تصدير نسخة احتياطية</button> <button class="btn ghost" onclick="importData()">استيراد نسخة احتياطية</button> <button class="btn danger" onclick="resetData()">مسح كل بيانات الموسم</button>
 <p class="notice"><a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></p>
-<hr style="border-color:var(--line);margin:24px 0"><h3>التطبيق والحساب</h3><p class="notice">يمكنك تثبيت التطبيق مباشرة من المتصفح إذا كان جهازك يدعم التثبيت.</p><button class="btn secondary" type="button" id="installAppButton" onclick="if(typeof window.installApp==='function'){window.installApp()}else{alert('تعذر تشغيل أداة التثبيت. حدّث الصفحة وحاول مرة أخرى.')}">📲 تثبيت التطبيق على الجهاز</button><div class="field" style="margin-top:14px"><h3>الإشعارات</h3><p class="notice">فعّل الإشعارات لاستقبال رسالة صباحية الساعة 9:00 وتذكير منتصف الليل عند عدم تسجيل تقييم اليوم. يمكنك إيقافها في أي وقت.</p><button class="btn secondary" type="button" onclick="window.LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS?.()">🔔 تفعيل الإشعارات</button> <button class="btn ghost" type="button" onclick="window.LIFE_CHAMPIONSHIP_DISABLE_NOTIFICATIONS?.()">إيقاف الإشعارات</button><small id="pushStatus" class="notice" style="display:block;margin-top:8px">لم يتم إعداد الإشعارات على هذا الجهاز بعد.</small></div><button class="btn danger" type="button" style="margin-inline-start:8px" onclick="signOutFromSettings()">تسجيل الخروج</button>
+<hr style="border-color:var(--line);margin:24px 0"><h3>التطبيق والحساب</h3><p class="notice">يمكنك تثبيت التطبيق مباشرة من المتصفح إذا كان جهازك يدعم التثبيت.</p><button class="btn secondary" type="button" id="installAppButton" onclick="if(typeof window.installApp==='function'){window.installApp()}else{alert('تعذر تشغيل أداة التثبيت. حدّث الصفحة وحاول مرة أخرى.')}">📲 تثبيت التطبيق على الجهاز</button><button class="btn danger" type="button" style="margin-inline-start:8px" onclick="signOutFromSettings()">تسجيل الخروج</button>
 <button class="btn danger" type="button" style="margin-top:10px" onclick="window.LIFE_CHAMPIONSHIP_DELETE_ACCOUNT?.()">حذف الحساب نهائيًا</button></div>`}
 function saveSettings(){let p=state.profile;p.name=$('#setName').value.trim();p.email=$('#setEmail').value.trim().toLowerCase();p.age=Number($('#setAge').value);p.role=$('#setRole').value;p.religion=$('#setReligion')?.value||p.religion||'unspecified';p.items=$('#setItems').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);p.mainthing=p.items[0]||'';p.position=$('#setPosition').value;p.church=Number($('#setChurch').value);p.criteria=$('#setCriteria').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);p.worktime=$('#setWork').value;p.routineStart=$('#setRoutineStart').value;p.routineEnd=$('#setRoutineEnd').value;p.fixed=$('#setFixed').value;p.studentSchedule={sat:$('#set_day_sat')?.value.trim()||'',sun:$('#set_day_sun')?.value.trim()||'',mon:$('#set_day_mon')?.value.trim()||'',tue:$('#set_day_tue')?.value.trim()||'',wed:$('#set_day_wed')?.value.trim()||'',thu:$('#set_day_thu')?.value.trim()||'',fri:$('#set_day_fri')?.value.trim()||''};p.wake=$('#setWake').value;p.sleep=$('#setSleep').value;save();render();toast('تم حفظ بياناتك')}
 function ask(t){return new Promise(ok=>{const o=document.createElement('div');o.className='welcome-overlay';o.style.zIndex=9999;o.innerHTML='<article class="welcome-letter"><p></p><button class="btn">متابعة</button> <button class="btn secondary">إلغاء</button></article>';o.querySelector('p').textContent=t;const [y,n]=o.querySelectorAll('button');y.onclick=()=>{o.remove();ok(true)};n.onclick=()=>{o.remove();ok(false)};document.body.appendChild(o)})}
@@ -1212,69 +1212,6 @@ async function pushCloud(uid){
 }
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);const uid=currentUid;pushTimer=setTimeout(()=>{pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.'))},400)}
 async function flushCloud(){if(!currentUid||!cloudReady)return;clearTimeout(pushTimer);const uid=currentUid;pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>{});try{await pushQueue}catch(e){}}
-const LIFE_VAPID_PUBLIC_KEY="BNhXLvmtMJXbjHzAe_21s_3ApxyRuYfLU4GYx-tU9ZPgvToBiqhLCydvlSHGdWg_dJmT5UHMo8Thk7Jc0PkDGbM";
-let lifeMessagingLoadPromise=null;
-function loadFirebaseMessaging(){
- if(typeof firebase!=='undefined'&&typeof firebase.messaging==='function')return Promise.resolve();
- if(lifeMessagingLoadPromise)return lifeMessagingLoadPromise;
- lifeMessagingLoadPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js';
-  script.async=true;
-  script.onload=()=>typeof firebase!=='undefined'&&typeof firebase.messaging==='function'?resolve():reject(Error('تعذر تجهيز مكتبة الإشعارات.'));
-  script.onerror=()=>reject(Error('تعذر تحميل مكتبة الإشعارات. تحقق من الاتصال بالإنترنت.'));
-  document.head.appendChild(script);
- }).catch(error=>{lifeMessagingLoadPromise=null;throw error});
- return lifeMessagingLoadPromise;
-}
-async function enableLifePush(){
- const status=document.getElementById('pushStatus');
- const setStatus=t=>{if(status)status.textContent=t};
- try{
-  const user=auth?.currentUser;
-  if(!user||!db)throw Error('سجّل الدخول أولًا.');
-  if(!('serviceWorker' in navigator)||!('Notification' in window))throw Error('المتصفح الحالي لا يدعم إشعارات الويب.');
-  if(!window.isSecureContext)throw Error('الإشعارات تحتاج اتصال HTTPS.');
-  setStatus('جاري تجهيز الإشعارات…');
-  await loadFirebaseMessaging();
-  const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-  await navigator.serviceWorker.ready;
-  const permission=await Notification.requestPermission();
-  if(permission!=='granted')throw Error('لم يتم السماح بالإشعارات. يمكنك تغيير الإذن من إعدادات المتصفح.');
-  const messaging=firebase.messaging();
-  const token=await messaging.getToken({vapidKey:LIFE_VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
-  if(!token)throw Error('لم يتم إنشاء رمز الإشعارات. حاول مرة أخرى.');
-  await db.collection('users').doc(user.uid).collection('appData').doc('push').set({token,enabled:true,timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  if(!window.__lifeForegroundPushBound){
-   messaging.onMessage(payload=>{
-    const title=payload?.data?.title||'LIFE CHAMPIONSHIP 2027';
-    const body=payload?.data?.body||'عندك رسالة جديدة في التطبيق.';
-    if(typeof toast==='function')toast(title+' — '+body);
-   });
-   window.__lifeForegroundPushBound=true;
-  }
-  setStatus('الإشعارات مفعّلة على هذا الجهاز. إرسال الرسائل المجدولة يحتاج تفعيل الخادم.');
-  if(typeof toast==='function')toast('تم تفعيل الإشعارات على هذا الجهاز');
- }catch(e){
-  setStatus(e?.message||'تعذر تفعيل الإشعارات.');
-  if(typeof toast==='function')toast(e?.message||'تعذر تفعيل الإشعارات');
- }
-}
-async function disableLifePush(){
- const status=document.getElementById('pushStatus');
- try{
-  const user=auth?.currentUser;
-  if(!user||!db)throw Error('سجّل الدخول أولًا.');
-  if(typeof firebase.messaging==='function'){try{await firebase.messaging().deleteToken()}catch(e){}}
-  await db.collection('users').doc(user.uid).collection('appData').doc('push').set({token:firebase.firestore.FieldValue.delete(),enabled:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  if(status)status.textContent='تم إيقاف الإشعارات لهذا الحساب على هذا الجهاز.';
-  if(typeof toast==='function')toast('تم إيقاف الإشعارات');
- }catch(e){
-  if(status)status.textContent=e?.message||'تعذر إيقاف الإشعارات.';
- }
-}
-window.LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS=enableLifePush;
-window.LIFE_CHAMPIONSHIP_DISABLE_NOTIFICATIONS=disableLifePush;
 function signOutFromSettings(){if(!auth)return;flushCloud().finally(()=>auth.signOut());}
 async function deleteOwnCloudData(uid){
  const col=chunksRef(uid),snap=await col.get();
@@ -1322,8 +1259,9 @@ window.installApp=async function(){
  let platform='other';
  try{
   platform=getInstallPlatform();
-  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){
-   showInstallGuide(platform);
+  const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(installed){
+   if(typeof toast==='function')toast('التطبيق مثبت بالفعل على هذا الجهاز.');
    return;
   }
   const promptEvent=window.__lifeInstallPrompt||null;
@@ -1334,17 +1272,17 @@ window.installApp=async function(){
   await promptEvent.prompt();
   const choice=await promptEvent.userChoice;
   window.__lifeInstallPrompt=null;
-  if(choice&&choice.outcome==='accepted'){
-   toast('تم قبول التثبيت. أكمل التأكيد إذا طلب المتصفح ذلك.');
+  if(choice?.outcome==='accepted'){
+   if(typeof toast==='function')toast('تم قبول التثبيت. انتظر اكتمال تثبيت التطبيق.');
   }else{
-   toast('لم يكتمل التثبيت. يمكنك المحاولة مرة أخرى من قائمة المتصفح.');
+   if(typeof toast==='function')toast('لم يتم التثبيت. يمكنك المحاولة مرة أخرى من قائمة المتصفح.');
    showInstallGuide(platform);
   }
  }catch(error){
   console.error('Install flow error:',error);
   window.__lifeInstallPrompt=null;
   try{showInstallGuide(platform)}catch(guideError){
-   alert('تعذر فتح نافذة التثبيت. افتح قائمة المتصفح واختر Install app أو Add to Home Screen.');
+   alert('افتح قائمة المتصفح واختر Install app أو Add to Home Screen.');
   }
  }
 }
@@ -1494,16 +1432,9 @@ window.addEventListener('pagehide',()=>{flushCloud();});
     }
   }
   const _lcSettingsView=settingsView;
-  settingsView=function(){
-    let html=_lcSettingsView();
-    const reading='<hr style="border-color:var(--line);margin:24px 0"><h3>القراءة والتنبيهات الدينية</h3><div class="field"><label style="display:flex;gap:10px;align-items:center"><input id="lcReadingReminderEnabled" type="checkbox" style="width:auto" '+(state.profile?.readingReminderEnabled?'checked':'')+'> تذكير يومي بموعد القراءة</label><div class="field"><label>وقت التذكير</label><input id="lcReadingReminderTime" type="time" value="'+esc(state.profile?.readingReminderTime||'19:00')+'"></div><button class="btn secondary" type="button" onclick="LC_SAVE_READING_REMINDER()">حفظ تذكير القراءة</button><small class="notice">يصل التذكير في الوقت الذي تختاره، بعد تفعيل إشعارات التطبيق.</small></div>';
-    const prayer=lcReligion()==='muslim'?'<div class="panel" style="margin-top:14px"><h3>تنبيهات مواقيت الصلاة</h3><p class="notice">يستخدم التطبيق موقع جهازك بعد موافقتك فقط لحساب المواقيت المحلية. لن يطلب الموقع قبل ضغط زر التفعيل.</p><button class="btn" type="button" onclick="LC_ENABLE_PRAYER_ALERTS()">📍 السماح بالموقع وتفعيل تنبيهات الصلاة</button> <button class="btn ghost" type="button" onclick="LC_DISABLE_PRAYER_ALERTS()">إيقاف تنبيهات الصلاة وحذف الموقع المحفوظ</button><small id="lcPrayerStatus" class="notice" style="display:block;margin-top:8px">'+(state.profile?.prayerNotificationsEnabled?'تنبيهات الصلاة مفعّلة على هذا الحساب.':'تنبيهات الصلاة غير مفعّلة.')+'</small></div>':'';
-    const anchor='<hr style="border-color:var(--line);margin:24px 0"><h3>البيانات والخصوصية</h3>';
-    if(html.includes(anchor))html=html.replace(anchor,reading+prayer+anchor);
-    return html;
-  };
+  settingsView=function(){return _lcSettingsView();};
   const _lcSaveSettings=saveSettings;
-  saveSettings=function(){const previousReligion=lcReligion(),religion=document.getElementById('setReligion')?.value;_lcSaveSettings();if(religion){state.profile.religion=religion;save();render();if(previousReligion==='muslim'&&religion!=='muslim')window.LC_DISABLE_PRAYER_ALERTS?.();}};
+  saveSettings=function(){_lcSaveSettings();};
   const _lcRenderView=renderView;
   renderView=function(){_lcRenderView();if(active==='bible'){if(lcReligion()==='muslim')lcLoadQuranPages(readNo(selectedDate));else if(lcReligion()==='christian')loadChapters(readNo(selectedDate));}};
   bibleView=function(){if(lcReligion()==='muslim')return lcQuranView();if(lcReligion()==='christian')return _lcOriginalBibleView();return lcChooseReligionView();};
