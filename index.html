@@ -1190,6 +1190,8 @@ async function pullCloud(uid,meta){
   return {exists:snap.exists,data:snap.exists?snap.data():null};
  });
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid cloud data');
+ // A local edit may happen while Firestore chunks are downloading; never overwrite it.
+ if(localStorage.getItem(STORE+'_dirty')==='1'){schedulePush();return;}
  writing=true;
  try{state={...data,chapterCache:state.chapterCache||{}};persistMainState();localStorage.setItem(STORE+'_dirty','0');localStorage.setItem(STORE+'_rev',meta.rev);lastRev=meta.rev}
  finally{writing=false}
