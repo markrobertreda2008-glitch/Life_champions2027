@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>LIFE CHAMPIONSHIP 2027</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101923"/><stop offset=".55" stop-color="#05090f"/><stop offset="1" stop-color="#13251d"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b7ff38"/><stop offset="1" stop-color="#28d600"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#aab5c0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="226" fill="none" stroke="#7bff00" stroke-opacity=".12" stroke-width="3"/>
+  <circle cx="256" cy="256" r="194" fill="none" stroke="#7bff00" stroke-opacity=".22" stroke-width="2"/>
+  <path d="M90 145h332M90 367h332" stroke="url(#lime)" stroke-width="5" stroke-linecap="round"/>
+  <text x="256" y="119" text-anchor="middle" fill="#f5f8fa" font-family="Arial,sans-serif" font-size="27" font-weight="900" letter-spacing="7">MARK</text>
+  <text x="256" y="258" text-anchor="middle" fill="url(#silver)" font-family="Arial,sans-serif" font-size="104" font-style="italic" font-weight="900" letter-spacing="-5">LIFE</text>
+  <text x="256" y="310" text-anchor="middle" fill="#f7fafc" font-family="Arial,sans-serif" font-size="27" font-weight="900" letter-spacing="1">CHAMPIONSHIP</text>
+  <text x="256" y="433" text-anchor="middle" fill="url(#lime)" font-family="Arial,sans-serif" font-size="66" font-style="italic" font-weight="900" letter-spacing="2">2027</text>
+</svg>
