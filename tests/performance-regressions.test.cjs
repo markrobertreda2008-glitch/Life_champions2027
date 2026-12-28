@@ -55,3 +55,7 @@ assert.match(cacheName, /^life-championship-2027-v[0-9]+$/, 'service-worker cach
 assert.ok(sw.includes("'./icon-maskable.svg'"), 'maskable icon must be precached for installed PWAs');
 assert.ok(fs.existsSync('icon-maskable.svg'), 'maskable icon asset must exist');
 console.log('Performance/PWA regression checks passed.');
+
+assert.ok(html.includes('ANDROID VERTICAL SCROLL FIX'), 'Android vertical scroll compatibility fix must remain present');
+assert.ok(html.includes('overflow-x:clip!important') || html.includes('overflow-x: clip !important'), 'mobile document must avoid hidden-overflow scroll-container behavior');
+assert.ok(html.includes('touch-action:pan-y pinch-zoom!important') || html.includes('touch-action: pan-y pinch-zoom !important'), 'mobile document must allow native vertical touch scrolling');
