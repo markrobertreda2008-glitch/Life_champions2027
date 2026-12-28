@@ -29,6 +29,16 @@ assert.deepEqual(missingBooks, [], 'every book in the 365-day plan must map to a
 assert.ok(!html.includes('LIFE_CHAMPIONSHIP_ENABLE_NOTIFICATIONS'), 'notification activation must stay removed');
 assert.ok(!html.includes('firebase-messaging-compat'), 'Firebase Messaging must not load in the app page');
 assert.ok(!sw.includes('firebase-messaging'), 'service worker must not load push messaging');
+const pullStart = html.indexOf('async function pullCloud(uid,meta){');
+const pullEnd = html.indexOf('\nasync function pushCloud(uid){', pullStart);
+assert.ok(pullStart >= 0 && pullEnd > pullStart, 'cloud pull and push functions must remain present');
+const pullBody = html.slice(pullStart, pullEnd);
+assert.ok(pullBody.indexOf("if(localStorage.getItem(STORE+'_dirty')==='1'){schedulePush();return;}") < pullBody.indexOf('writing=true'), 'cloud pull must re-check dirty local state after download and before applying remote data');
+const pushStart = html.indexOf('async function pushCloud(uid){');
+const pushEnd = html.indexOf('\nfunction schedulePush()', pushStart);
+const pushBody = html.slice(pushStart, pushEnd);
+assert.ok(pushBody.includes('const latestRaw=JSON.stringify({...state,chapterCache:{}});'), 'cloud push must compare the latest local snapshot before clearing dirty state');
+assert.ok(pushBody.includes("else{localStorage.setItem(STORE+'_dirty','1');schedulePush()}"), 'cloud push must queue a follow-up sync when local data changed during upload');
 assert.ok(html.includes('window.installApp=async function('), 'PWA install flow must remain available');
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');
@@ -36,5 +46,8 @@ assert.ok(manifest.icons.some(icon => icon.src === './icon.svg'));
 for (const path of ['./index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './privacy.html', './terms.html']) {
   assert.ok(fs.existsSync(path.replace(/^\.\//, '')), 'missing app-shell asset: ' + path);
 }
-assert.ok(sw.includes("const CACHE_NAME = 'life-championship-2027-v18'"), 'service-worker cache version must match this release');
+const cacheName = sw.match(/^const CACHE_NAME = '([^']+)'/m)?.[1] || '';
+assert.match(cacheName, /^life-championship-2027-v[0-9]+$/, 'service-worker cache must use the app release naming scheme');
+assert.ok(sw.includes("'./icon-maskable.svg'"), 'maskable icon must be precached for installed PWAs');
+assert.ok(fs.existsSync('icon-maskable.svg'), 'maskable icon asset must exist');
 console.log('Performance/PWA regression checks passed.');

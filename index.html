@@ -1190,6 +1190,8 @@ async function pullCloud(uid,meta){
   return {exists:snap.exists,data:snap.exists?snap.data():null};
  });
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid cloud data');
+ // A local edit may happen while Firestore chunks are downloading; never overwrite it.
+ if(localStorage.getItem(STORE+'_dirty')==='1'){schedulePush();return;}
  writing=true;
  try{state={...data,chapterCache:state.chapterCache||{}};persistMainState();localStorage.setItem(STORE+'_dirty','0');localStorage.setItem(STORE+'_rev',meta.rev);lastRev=meta.rev}
  finally{writing=false}
@@ -1204,7 +1206,11 @@ async function pushCloud(uid){
  await Promise.all(parts.map((part,i)=>col.doc(rev+'_'+i).set({s:part})));
  // Publish the new revision only after every chunk has been stored successfully.
  await col.doc('meta').set({rev,n:parts.length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
- lastRev=rev;localStorage.setItem(STORE+'_dirty','0');localStorage.setItem(STORE+'_rev',rev);
+ lastRev=rev;localStorage.setItem(STORE+'_rev',rev);
+ // Keep edits made during an in-flight upload; never mark a newer local state as synced.
+ const latestRaw=JSON.stringify({...state,chapterCache:{}});
+ if(latestRaw===raw){localStorage.setItem(STORE+'_dirty','0')}
+ else{localStorage.setItem(STORE+'_dirty','1');schedulePush()}
  // Old chunks are cleanup-only; a failed deletion must not invalidate the committed revision.
  if(oldMeta&&oldMeta.rev!==rev&&Number.isInteger(oldMeta.n)&&oldMeta.n>0&&oldMeta.n<=20){
   await Promise.allSettled(Array.from({length:oldMeta.n},(_,i)=>col.doc(oldMeta.rev+'_'+i).delete()));
