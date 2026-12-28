@@ -1439,32 +1439,7 @@ window.addEventListener('pagehide',()=>{flushCloud();});
   renderView=function(){_lcRenderView();if(active==='bible'){if(lcReligion()==='muslim')lcLoadQuranPages(readNo(selectedDate));else if(lcReligion()==='christian')loadChapters(readNo(selectedDate));}};
   bibleView=function(){if(lcReligion()==='muslim')return lcQuranView();if(lcReligion()==='christian')return _lcOriginalBibleView();return lcChooseReligionView();};
   window.LC_TOGGLE_QURAN_READ=function(n){state.quranReadingDone=state.quranReadingDone||{};if(state.quranReadingDone[n])delete state.quranReadingDone[n];else state.quranReadingDone[n]=true;save();render()};
-  async function lcPushRef(){const user=auth?.currentUser;if(!user||!db)throw Error('سجّل الدخول أولًا.');return db.collection('users').doc(user.uid).collection('appData').doc('push');}
-  async function lcEnsurePush(ref){let snap=await ref.get();if(!snap.exists||snap.data()?.enabled!==true||!snap.data()?.token){await enableLifePush();snap=await ref.get();}if(!snap.exists||snap.data()?.enabled!==true||!snap.data()?.token)throw Error('فعّل إشعارات التطبيق أولًا واسمح بها من المتصفح.');}
-  window.LC_SAVE_READING_REMINDER=async function(){
-    const enabled=!!document.getElementById('lcReadingReminderEnabled')?.checked,time=document.getElementById('lcReadingReminderTime')?.value||'19:00';
-    if(!/^\d{2}:\d{2}$/.test(time)){toast('اختار وقتًا صحيحًا للتذكير.');return;}
-    try{const ref=await lcPushRef();if(enabled)await lcEnsurePush(ref);const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo';await ref.set({readingReminderEnabled:enabled,readingReminderTime:time,timezone,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});state.profile.readingReminderEnabled=enabled;state.profile.readingReminderTime=time;save();toast(enabled?'تم تفعيل تذكير القراءة.':'تم إيقاف تذكير القراءة.');render();}
-    catch(e){toast(e?.message||'تعذر حفظ تذكير القراءة.');}
-  };
-  window.LC_ENABLE_PRAYER_ALERTS=async function(){
-    const status=document.getElementById('lcPrayerStatus'),setStatus=t=>{if(status)status.textContent=t;};
-    if(lcReligion()!=='muslim'){setStatus('ميزة مواقيت الصلاة متاحة عند اختيار مسلم في بيانات اللاعب.');return;}
-    try{
-      const ref=await lcPushRef();await lcEnsurePush(ref);
-      if(!navigator.geolocation)throw Error('المتصفح لا يدعم تحديد الموقع.');
-      setStatus('في انتظار موافقتك على مشاركة الموقع لحساب مواقيت الصلاة…');
-      const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:900000}));
-      const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo';
-      await ref.set({prayerNotificationsEnabled:true,latitude:position.coords.latitude,longitude:position.coords.longitude,timezone,prayerMethod:5,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-      state.profile.prayerNotificationsEnabled=true;save();setStatus('تم تفعيل تنبيهات الصلاة باستخدام موقع جهازك المسموح به.');toast('تم تفعيل تنبيهات مواقيت الصلاة.');
-    }catch(e){const message=e?.code===1?'لم تسمح بمشاركة الموقع. لم يتم حفظ موقعك.':e?.message||'تعذر تفعيل تنبيهات الصلاة.';setStatus(message);toast(message);}
-  };
-  window.LC_DISABLE_PRAYER_ALERTS=async function(){
-    const status=document.getElementById('lcPrayerStatus');
-    try{const ref=await lcPushRef();await ref.set({prayerNotificationsEnabled:false,latitude:firebase.firestore.FieldValue.delete(),longitude:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});state.profile.prayerNotificationsEnabled=false;save();if(status)status.textContent='تم إيقاف تنبيهات الصلاة وحذف إحداثيات الموقع المحفوظة.';toast('تم إيقاف تنبيهات الصلاة وحذف الموقع.');}
-    catch(e){if(status)status.textContent=e?.message||'تعذر إيقاف تنبيهات الصلاة.';}
-  };
+
 })();
 
 </script>
