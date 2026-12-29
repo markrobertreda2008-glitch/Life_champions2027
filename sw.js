@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-championship-2027-beta-v2';
+const CACHE_NAME = 'life-championship-2027-beta-v3';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
@@ -37,11 +37,10 @@ self.addEventListener('fetch', event => {
   });
 
   if (isPage) {
-    // Show the saved page at once, refresh it in the background for next time.
-    const update = fromNetwork();
-    event.waitUntil(update.catch(() => {}));
-    event.respondWith(cachedPromise.then(cached =>
-      cached || update.catch(() => caches.match('./index.html'))));
+    // Prefer the newest deployed page; use the cache only when offline.
+    event.respondWith(fromNetwork().catch(() =>
+      cachedPromise.then(cached => cached || caches.match('./index.html'))
+    ));
     return;
   }
 
