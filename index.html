@@ -897,10 +897,10 @@ document.addEventListener('click',e=>{
       const messaging=firebase.messaging();
       const token=await messaging.getToken({vapidKey:LR_VAPID_KEY,serviceWorkerRegistration:registration});
       if(!token)return fail('Firebase لم يُرجع FCM token');
-      let deviceId=localStorage.getItem('lr_device_id_'+currentUid);
+      let deviceId=localStorage.getItem('lr_device_id_'+ctx.uid);
       if(!deviceId){
         deviceId='device_'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2));
-        localStorage.setItem('lr_device_id_'+currentUid,deviceId);
+        localStorage.setItem('lr_device_id_'+ctx.uid,deviceId);
       }
       await ctx.db.collection('users').doc(ctx.uid).collection('appData').doc(deviceId).set({
         kind:'pushDevice',token,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
