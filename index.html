@@ -1312,7 +1312,7 @@ function mapAuthError(err){return err&&err.message?err.message:'تعذر الا�
 async function boot(user){
  currentUid=user.uid;window.LIFE_CHAMPIONSHIP_AUTH_EMAIL=user.email||'';
  STORE=localKey(user.uid);CACHE_STORE=STORE+'_chapter_cache';
- try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings'].includes(ui.active))active=ui.active;}catch(e){}
+ try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(ui.active))active=ui.active;}catch(e){}
  const oldLocal=localStorage.getItem('lifeChampionship2027_v1');
  const ownLocal=localStorage.getItem(STORE);
  state=load();
