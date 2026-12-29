@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, firebase-integration-preview]
+    branches: [main, firebase-integration-preview, beta]
 
 jobs:
   syntax:
