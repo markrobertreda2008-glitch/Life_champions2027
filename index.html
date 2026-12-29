@@ -820,6 +820,104 @@ document.addEventListener('click',e=>{
   o.appendChild(big);o.onclick=()=>o.remove();document.body.appendChild(o);
 });
 })();
+
+/* LIFE REMINDERS — Beta v2: in-app scheduling + audible alert */
+(function(){
+  state.reminders=Array.isArray(state.reminders)?state.reminders:[];
+  let reminderAudio=null, soundReady=false;
+  const escR=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad=n=>String(n).padStart(2,'0');
+  const localDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const atDate=r=>{const [y,m,d]=String(r.date||'').split('-').map(Number),[h,mi]=String(r.time||'').split(':').map(Number);return new Date(y,m-1,d,h,mi,0,0)};
+  function unlockSound(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!reminderAudio)reminderAudio=new AC();
+      if(reminderAudio.state==='suspended')reminderAudio.resume();
+      soundReady=true;return true;
+    }catch(e){return false}
+  }
+  function playReminderSound(){
+    if(!soundReady||!reminderAudio)return;
+    try{
+      const ctx=reminderAudio,now=ctx.currentTime;
+      [0,0.24,0.48].forEach((offset,i)=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type='sine';osc.frequency.value=i===1?880:660;
+        gain.gain.setValueAtTime(0.0001,now+offset);
+        gain.gain.exponentialRampToValueAtTime(0.18,now+offset+0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.19);
+        osc.connect(gain);gain.connect(ctx.destination);
+        osc.start(now+offset);osc.stop(now+offset+0.21);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',unlockSound,{once:true,passive:true});
+  document.addEventListener('keydown',unlockSound,{once:true});
+  function due(r,now){
+    if(r.done||r.paused||r.firedAt)return false;
+    const at=atDate(r);if(!Number.isFinite(at.getTime()))return false;
+    if(r.repeat==='once')return at<=now;
+    if(now<at)return false;
+    const day=localDay(now);
+    if(r.lastFired===day)return false;
+    if(r.repeat==='daily')return true;
+    if(r.repeat==='weekly')return now.getDay()===at.getDay();
+    return false;
+  }
+  function notify(r){
+    playReminderSound();
+    if('Notification' in window&&Notification.permission==='granted'){
+      try{new Notification('LIFE REMINDERS',{body:r.title,tag:'life-reminder-'+r.id,icon:'./icon.svg',renotify:true});}catch(e){}
+    }
+    if(navigator.vibrate)try{navigator.vibrate([180,80,180]);}catch(e){}
+    const box=document.createElement('div');box.className='report';
+    box.style.cssText='position:fixed;z-index:99999;left:16px;right:16px;bottom:18px;background:#172842;border:1px solid var(--lime);padding:16px;border-radius:16px;box-shadow:0 10px 40px #0009';
+    box.innerHTML='<b>⏰ تذكير من LIFE REMINDERS</b><p>'+escR(r.title)+'</p><button class="btn secondary" type="button">تم</button>';
+    box.querySelector('button').onclick=()=>box.remove();document.body.appendChild(box);setTimeout(()=>box.remove(),15000);
+    if(r.repeat==='once'){r.done=true;r.firedAt=Date.now();}else r.lastFired=localDay(new Date());
+    save();
+  }
+  function check(){const now=new Date();(state.reminders||[]).forEach(r=>{if(due(r,now))notify(r)});}
+  setInterval(check,5000);
+  window.LR_ADD=async function(){
+    const title=document.getElementById('lrTitle')?.value.trim(),date=document.getElementById('lrDate')?.value,time=document.getElementById('lrTime')?.value,repeat=document.getElementById('lrRepeat')?.value||'once';
+    if(!title||!date||!time){toast('اكتب عنوان التذكير وحدد التاريخ والوقت');return;}
+    if(atDate({date,time})<=new Date()){toast('اختار موعدًا في المستقبل');return;}
+    if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام؛ سيظهر التنبيه داخل التطبيق');}
+    else if(Notification.permission==='default'){
+      try{const p=await Notification.requestPermission();if(p!=='granted')toast('اسمح بالإشعارات من إعدادات المتصفح لتظهر كإشعار على الجهاز');}
+      catch(e){toast('تعذر طلب إذن الإشعارات');}
+    }
+    unlockSound();
+    state.reminders.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,7),title,date,time,repeat,done:false,paused:false,createdAt:Date.now()});
+    save();render();toast('تم حفظ التذكير');
+  };
+  window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();render();};
+  window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();render();};
+  window.LR_DONE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.done=!r.done;if(!r.done){delete r.firedAt;delete r.lastFired;}save();render();};
+  window.LR_PERMISSION=async function(){
+    unlockSound();
+    if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام');return;}
+    try{const p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل إشعارات الجهاز':'لم يتم السماح بالإشعارات');}
+    catch(e){toast('تعذر تفعيل الإشعارات');}
+  };
+  window.LR_TEST_SOUND=function(){if(!unlockSound()){toast('المتصفح لا يدعم تشغيل الصوت');return;}playReminderSound();toast('تم اختبار صوت التذكير');};
+  function view(){
+    const items=(state.reminders||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    const list=items.length?items.map(r=>'<div class="panel" style="margin-top:12px"><div class="section-head"><h3>'+escR(r.title)+'</h3><span>'+(r.done?'مكتمل':r.paused?'متوقف':'نشط')+'</span></div><p class="muted">📅 '+escR(r.date)+' · ⏰ '+escR(r.time)+' · '+({once:'مرة واحدة',daily:'يوميًا',weekly:'أسبوعيًا'}[r.repeat]||'مرة واحدة')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="LR_TOGGLE(\''+r.id+'\')">'+(r.paused?'استئناف':'إيقاف مؤقت')+'</button><button class="btn secondary" onclick="LR_DONE(\''+r.id+'\')">'+(r.done?'إعادة فتح':'تم')+'</button><button class="btn ghost" onclick="LR_DELETE(\''+r.id+'\')">حذف</button></div></div>').join(''):'<div class="panel" style="margin-top:14px;text-align:center"><h3>لسه مفيش تذكيرات</h3><p class="muted">أضف أول تذكير ونظّم مواعيدك.</p></div>';
+    const now=new Date(),d=localDay(now);
+    return '<div class="hero"><div class="hero-copy"><div class="eyebrow">LIFE INTELLIGENCE · BETA</div><h2>مواعيدك المهمة<br>مش هتتفوت بسهولة.</h2><p>أنشئ تذكيرًا وحدد موعده، واختر إذا كان مرة واحدة أو متكررًا.</p></div><div class="hero-score"><div class="score-ring"><b>⏰</b></div><span>LIFE REMINDERS</span></div></div><div class="panel" style="margin-top:16px"><div class="section-head"><h3>تذكير جديد</h3><span>NEW REMINDER</span></div><div class="field"><label>عنوان التذكير</label><input id="lrTitle" maxlength="100" placeholder="مثال: موعد مهم أو مراجعة درس"></div><div class="form-grid"><div class="field"><label>التاريخ</label><input id="lrDate" type="date" min="'+d+'" value="'+d+'"></div><div class="field"><label>الوقت</label><input id="lrTime" type="time"></div><div class="field"><label>التكرار</label><select id="lrRepeat"><option value="once">مرة واحدة</option><option value="daily">كل يوم</option><option value="weekly">كل أسبوع</option></select></div></div><button class="btn" onclick="LR_ADD()">+ حفظ التذكير</button><button class="btn secondary" style="margin-right:8px" onclick="LR_PERMISSION()">تفعيل إشعارات الجهاز</button><button class="btn secondary" style="margin-right:8px" onclick="LR_TEST_SOUND()">اختبار الصوت</button><p class="notice" style="margin-top:12px">الصوت والتنبيه داخل التطبيق يعملان أثناء تشغيله. إذا كان التطبيق مغلقًا تمامًا، فلن نضمن وصول التذكير حتى نجهّز خدمة إشعارات خلفية مستقلة. صوت إشعار النظام يعتمد على إعدادات جهازك.</p></div><div class="section-head" style="margin-top:22px"><h3>تذكيراتي</h3><span>'+items.length+' تذكير</span></div>'+list;
+  }
+  const oldTitle=viewTitle;viewTitle=function(){return active==='reminders'?'LIFE REMINDERS':oldTitle();};
+  const oldShell=renderShell;renderShell=function(){oldShell();const nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="reminders"]')){const b=document.createElement('button');b.dataset.view='reminders';b.innerHTML='<span class="ico">⏰</span>LIFE REMINDERS';b.onclick=()=>{active='reminders';render()};nav.appendChild(b);}};
+  const oldRender=renderView;renderView=function(){if(active==='reminders'){$('#viewContent').innerHTML=view();return;}oldRender();};
+  const oldLoad=load;load=function(){const v=oldLoad();v.reminders=Array.isArray(v.reminders)?v.reminders:[];return v;};
+  const oldPersist=persistMainState;persistMainState=function(){state.reminders=Array.isArray(state.reminders)?state.reminders:[];oldPersist();};
+  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(active))active='home';
+})();
+
 /* Home page carries the player's name */
 (function(){
 function run(){
@@ -1327,7 +1425,7 @@ function mapAuthError(err){return err&&err.message?err.message:'تعذر الا�
 async function boot(user){
  currentUid=user.uid;window.LIFE_CHAMPIONSHIP_AUTH_EMAIL=user.email||'';
  STORE=localKey(user.uid);CACHE_STORE=STORE+'_chapter_cache';
- try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings'].includes(ui.active))active=ui.active;}catch(e){}
+ try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(ui.active))active=ui.active;}catch(e){}
  const oldLocal=localStorage.getItem('lifeChampionship2027_v1');
  const ownLocal=localStorage.getItem(STORE);
  state=load();
