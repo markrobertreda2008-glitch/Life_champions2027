@@ -1137,7 +1137,6 @@ const firebaseConfig={
  appId:"1:312722971571:web:399bbcee334ba406cf49c6",
  measurementId:"G-W4RWZHMR9"
 };
-const ADMIN_UID="LWUnppZ4d3QXK96y9Z24hoPMVcK2";
 const gate=document.getElementById('firebaseGate'),form=document.getElementById('firebaseAuthForm');
 const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');
 const errorBox=document.getElementById('authError'),submit=document.getElementById('authSubmit');
@@ -1337,10 +1336,6 @@ async function boot(user){
    if(localStorage.getItem(STORE+'_dirty')==='1')await pushCloud(user.uid);
    else await pullCloud(user.uid,meta);
   }
- }else if(!ownLocal && user.uid===ADMIN_UID && oldLocal){
-  const migrate=confirm('لقينا بيانات الموسم القديمة على الجهاز. هل تريد نقلها إلى حسابك السحابي؟ اختَر "موافق" لنقلها، أو "إلغاء" للاحتفاظ بها كنسخة محلية دون رفعها.');
-  if(migrate){try{state=JSON.parse(oldLocal);persistChapterCache();persistMainState();await pushCloud(user.uid)}catch(e){throw Error('لم نتمكن من نقل النسخة القديمة. احتفظ بملف النسخة الاحتياطية وحاول مرة أخرى.')}}
-  else state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};
  }else if(ownLocal && state.profile){await pushCloud(user.uid)}
  cloudReady=true;
  const originalSave=save;
