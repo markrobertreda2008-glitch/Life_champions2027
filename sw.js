@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-championship-2027-v21';
+const CACHE_NAME = 'life-championship-2027-beta-v1';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
