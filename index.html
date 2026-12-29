@@ -856,6 +856,38 @@ document.addEventListener('click',e=>{
   }
   document.addEventListener('pointerdown',()=>{unlockSound();},{once:true,passive:true});
   document.addEventListener('keydown',()=>{unlockSound();},{once:true});
+  const LR_VAPID_KEY='BKbB7vjlaY0iyWWbMpXFQFieeiEa5EE3DK3EovhHcemW2psvIeYTkEvJXVgF4I1mUuyb9iQlshAN0Xe50LDmQ-E';
+  async function syncReminderCloud(){
+    try{
+      if(!db||!currentUid||!cloudReady)return false;
+      await db.collection('users').doc(currentUid).collection('appData').doc('reminders').set({
+        kind:'reminders',items:(state.reminders||[]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      return true;
+    }catch(e){console.warn('LIFE REMINDERS cloud mirror failed',e);return false}
+  }
+  window.LR_SYNC_REMINDERS=syncReminderCloud;
+  async function setupPush(){
+    try{
+      if(!currentUid||!db||!('Notification' in window)||Notification.permission!=='granted')return false;
+      if(!firebase.messaging||!(await firebase.messaging.isSupported()))return false;
+      const registration=await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      const messaging=firebase.messaging();
+      const token=await messaging.getToken({vapidKey:LR_VAPID_KEY,serviceWorkerRegistration:registration});
+      if(!token)return false;
+      let deviceId=localStorage.getItem('lr_device_id_'+currentUid);
+      if(!deviceId){deviceId='device_'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2));localStorage.setItem('lr_device_id_'+currentUid,deviceId)}
+      await db.collection('users').doc(currentUid).collection('appData').doc(deviceId).set({
+        kind:'pushDevice',token,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
+        platform:/Android/i.test(navigator.userAgent)?'android':/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web',
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      await syncReminderCloud();
+      return true;
+    }catch(e){console.warn('LIFE REMINDERS push setup failed',e);return false}
+  }
+  window.LR_SETUP_PUSH=setupPush;
   function due(r,now){
     if(r.done||r.paused||r.firedAt)return false;
     const at=atDate(r);if(!Number.isFinite(at.getTime()))return false;
@@ -893,15 +925,15 @@ document.addEventListener('click',e=>{
     }
     unlockSound();
     state.reminders.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,7),title,date,time,repeat,done:false,paused:false,createdAt:Date.now()});
-    save();render();toast('تم حفظ التذكير');
+    save();syncReminderCloud();if(Notification.permission==='granted')setupPush();render();toast('تم حفظ التذكير');
   };
-  window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();render();};
-  window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();render();};
-  window.LR_DONE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.done=!r.done;if(!r.done){delete r.firedAt;delete r.lastFired;}save();render();};
+  window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();syncReminderCloud();render();};
+  window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();syncReminderCloud();render();};
+  window.LR_DONE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.done=!r.done;if(!r.done){delete r.firedAt;delete r.lastFired;}save();syncReminderCloud();render();};
   window.LR_PERMISSION=async function(){
     unlockSound();
     if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام');return;}
-    try{const p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل إشعارات الجهاز':'لم يتم السماح بالإشعارات');}
+    try{const p=await Notification.requestPermission();if(p==='granted'){const ok=await setupPush();toast(ok?'تم تفعيل إشعارات الجهاز والتذكيرات بالخلفية':'تم السماح بالإشعارات، لكن تعذر تسجيل هذا الجهاز بعد.');}else toast('لم يتم السماح بالإشعارات');}
     catch(e){toast('تعذر تفعيل الإشعارات');}
   };
   window.LR_TEST_SOUND=async function(){const ok=await unlockSound();if(!ok){toast('تعذر تشغيل الصوت. تأكد أن صوت الجهاز والمتصفح غير مكتومين، وجرّب الضغط مرة أخرى.');return;}playReminderSound();toast('تم تشغيل صوت الاختبار');};
@@ -1466,12 +1498,14 @@ async function boot(user){
  calendarMonth=dateObj(selectedDate).getMonth();
  render();
  showApp();
+ setTimeout(()=>{try{window.LR_SYNC_REMINDERS?.();window.LR_SETUP_PUSH?.(user)}catch(e){}},1200);
 }
 async function loadFirebaseCore(){
  const sources=[
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
-  'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js',
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'
  ];
  for(const src of sources){
   await new Promise((resolve,reject)=>{
