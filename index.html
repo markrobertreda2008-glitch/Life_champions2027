@@ -877,24 +877,43 @@ document.addEventListener('click',e=>{
   }
   window.LR_SYNC_REMINDERS=syncReminderCloud;
   async function setupPush(){
+    const fail=(message,error)=>{
+      window.LR_PUSH_ERROR=message||'تعذر تسجيل جهاز الإشعارات';
+      if(error)console.error('LIFE REMINDERS push setup failed',error);
+      else console.warn('LIFE REMINDERS push setup:',window.LR_PUSH_ERROR);
+      return false;
+    };
     try{
-      if(!currentUid||!db||!('Notification' in window)||Notification.permission!=='granted')return false;
-      if(!firebase.messaging||!(await firebase.messaging.isSupported()))return false;
-      const registration=await navigator.serviceWorker.register('sw.js');
+      if(!currentUid||!db||!cloudReady)return fail('جلسة Firebase لم تكتمل بعد');
+      if(!('Notification' in window))return fail('هذا المتصفح لا يدعم إشعارات النظام');
+      if(Notification.permission!=='granted')return fail('إذن الإشعارات غير مسموح');
+      if(!('serviceWorker' in navigator))return fail('المتصفح لا يدعم Service Worker');
+      if(!firebase.messaging)return fail('Firebase Messaging غير محمّل');
+      if(!(await firebase.messaging.isSupported()))return fail('FCM غير مدعوم على هذا المتصفح أو وضع التصفح');
+      const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
       await navigator.serviceWorker.ready;
       const messaging=firebase.messaging();
       const token=await messaging.getToken({vapidKey:LR_VAPID_KEY,serviceWorkerRegistration:registration});
-      if(!token)return false;
+      if(!token)return fail('Firebase لم يُرجع FCM token');
       let deviceId=localStorage.getItem('lr_device_id_'+currentUid);
-      if(!deviceId){deviceId='device_'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2));localStorage.setItem('lr_device_id_'+currentUid,deviceId)}
+      if(!deviceId){
+        deviceId='device_'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2));
+        localStorage.setItem('lr_device_id_'+currentUid,deviceId);
+      }
       await db.collection('users').doc(currentUid).collection('appData').doc(deviceId).set({
         kind:'pushDevice',token,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
         platform:/Android/i.test(navigator.userAgent)?'android':/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web',
         updatedAt:firebase.firestore.FieldValue.serverTimestamp()
       },{merge:true});
-      await syncReminderCloud();
+      const remindersSaved=await syncReminderCloud();
+      if(!remindersSaved)return fail('تم تسجيل الجهاز، لكن مزامنة التذكيرات فشلت: '+(window.LR_REMINDER_CLOUD_ERROR||'خطأ غير معروف'));
+      window.LR_PUSH_ERROR='';
+      window.LR_PUSH_READY_AT=new Date().toISOString();
       return true;
-    }catch(e){console.warn('LIFE REMINDERS push setup failed',e);return false}
+    }catch(e){
+      const detail=(e&&((e.code?e.code+': ':'')+e.message))||String(e);
+      return fail(detail,e);
+    }
   }
   window.LR_SETUP_PUSH=setupPush;
   function due(r,now){
@@ -934,7 +953,7 @@ document.addEventListener('click',e=>{
     }
     unlockSound();
     state.reminders.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,7),title,date,time,repeat,done:false,paused:false,createdAt:Date.now()});
-    save();const cloudSaved=await syncReminderCloud();if(Notification.permission==='granted')await setupPush();render();toast(cloudSaved?'تم حفظ التذكير ومزامنته سحابيًا':'تم حفظ التذكير على الجهاز، لكن فشلت المزامنة السحابية: '+(window.LR_REMINDER_CLOUD_ERROR||'تحقق من الاتصال'));
+    save();const cloudSaved=await syncReminderCloud();let pushReady=false;if(Notification.permission==='granted')pushReady=await setupPush();render();toast(!cloudSaved?'تم حفظ التذكير على الجهاز، لكن فشلت المزامنة السحابية: '+(window.LR_REMINDER_CLOUD_ERROR||'تحقق من الاتصال'):Notification.permission==='granted'&&!pushReady?'تمت مزامنة التذكير، لكن تسجيل إشعارات الخلفية فشل: '+(window.LR_PUSH_ERROR||'تحقق من إعدادات المتصفح'):'تم حفظ التذكير ومزامنته سحابيًا');
   };
   window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();syncReminderCloud();render();};
   window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();syncReminderCloud();render();};
@@ -942,8 +961,17 @@ document.addEventListener('click',e=>{
   window.LR_PERMISSION=async function(){
     unlockSound();
     if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام');return;}
-    try{const p=await Notification.requestPermission();if(p==='granted'){const ok=await setupPush();toast(ok?'تم تفعيل إشعارات الجهاز والتذكيرات بالخلفية':'تم السماح بالإشعارات، لكن تعذر تسجيل هذا الجهاز بعد.');}else toast('لم يتم السماح بالإشعارات');}
-    catch(e){toast('تعذر تفعيل الإشعارات');}
+    try{
+      const p=await Notification.requestPermission();
+      if(p==='granted'){
+        const ok=await setupPush();
+        toast(ok?'تم تسجيل الجهاز لمزامنة إشعارات الخلفية':'تعذر تسجيل الجهاز: '+(window.LR_PUSH_ERROR||'تحقق من إعدادات المتصفح'));
+      }else toast('لم يتم السماح بالإشعارات');
+    }catch(e){
+      window.LR_PUSH_ERROR=(e&&e.message)||String(e);
+      console.error('LIFE REMINDERS permission failed',e);
+      toast('تعذر تفعيل الإشعارات: '+window.LR_PUSH_ERROR);
+    }
   };
   window.LR_TEST_SOUND=async function(){const ok=await unlockSound();if(!ok){toast('تعذر تشغيل الصوت. تأكد أن صوت الجهاز والمتصفح غير مكتومين، وجرّب الضغط مرة أخرى.');return;}playReminderSound();toast('تم تشغيل صوت الاختبار');};
   function view(){
