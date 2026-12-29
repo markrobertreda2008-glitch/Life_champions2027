@@ -1148,6 +1148,7 @@ document.getElementById('authSignupTab').addEventListener('click',()=>setMode('s
 form.addEventListener('submit',async e=>{
  e.preventDefault();error('');submit.disabled=true;
  try{
+  if(!auth){error('خدمات الحسابات لسه بتجهز. انتظر ثواني ثم حاول مرة أخرى.');return;}
   if(mode==='signup'){
    if(!document.getElementById('authPolicyCheck')?.checked){error('لازم تقرأ سياسة الخصوصية وشروط الاستخدام وتؤكد موافقة ولي أمرك إذا كنت دون 18 سنة.');return;}
    await auth.createUserWithEmailAndPassword(email.value.trim(),password.value);
@@ -1161,7 +1162,11 @@ form.addEventListener('submit',async e=>{
    'auth/wrong-password':'كلمة المرور غير صحيحة.',
    'auth/invalid-credential':'بيانات الدخول غير صحيحة.',
    'auth/too-many-requests':'محاولات كتير. استنى شوية وجرب تاني.',
-   'auth/network-request-failed':'في مشكلة اتصال بالإنترنت. جرّب تاني.'
+   'auth/network-request-failed':'في مشكلة اتصال بالإنترنت. جرّب تاني.',
+   'auth/operation-not-allowed':'تسجيل البريد وكلمة المرور غير مفعّل في Firebase Authentication لمشروع Beta.',
+   'auth/unauthorized-domain':'نطاق نسخة Beta غير مضاف إلى Authorized domains في Firebase Authentication.',
+   'auth/app-not-authorized':'تطبيق Beta غير مصرح له باستخدام Firebase Authentication. راجع إعدادات التطبيق والنطاق.',
+   'auth/configuration-not-found':'إعدادات Firebase Authentication لمشروع Beta غير مكتملة.'
   };
   const fallback=mode==='signup'?'تعذر إنشاء الحساب':'تعذر تسجيل الدخول';
   const detail=String(err?.message||'').replace(/^Firebase: /,'').slice(0,180);
