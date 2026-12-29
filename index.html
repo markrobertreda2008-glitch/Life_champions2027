@@ -859,12 +859,21 @@ document.addEventListener('click',e=>{
   const LR_VAPID_KEY='BKbB7vjlaY0iyWWbMpXFQFieeiEa5EE3DK3EovhHcemW2psvIeYTkEvJXVgF4I1mUuyb9iQlshAN0Xe50LDmQ-E';
   async function syncReminderCloud(){
     try{
-      if(!db||!currentUid||!cloudReady)return false;
+      if(!db||!currentUid||!cloudReady){
+        window.LR_REMINDER_CLOUD_ERROR='Firebase/session is not ready';
+        return false;
+      }
       await db.collection('users').doc(currentUid).collection('appData').doc('reminders').set({
         kind:'reminders',items:(state.reminders||[]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
       },{merge:true});
+      window.LR_REMINDER_CLOUD_ERROR='';
+      window.LR_REMINDER_CLOUD_SYNCED_AT=new Date().toISOString();
       return true;
-    }catch(e){console.warn('LIFE REMINDERS cloud mirror failed',e);return false}
+    }catch(e){
+      window.LR_REMINDER_CLOUD_ERROR=(e&& (e.code||e.message))||String(e);
+      console.error('LIFE REMINDERS cloud mirror failed',e);
+      return false;
+    }
   }
   window.LR_SYNC_REMINDERS=syncReminderCloud;
   async function setupPush(){
@@ -925,7 +934,7 @@ document.addEventListener('click',e=>{
     }
     unlockSound();
     state.reminders.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,7),title,date,time,repeat,done:false,paused:false,createdAt:Date.now()});
-    save();syncReminderCloud();if(Notification.permission==='granted')setupPush();render();toast('تم حفظ التذكير');
+    save();const cloudSaved=await syncReminderCloud();if(Notification.permission==='granted')await setupPush();render();toast(cloudSaved?'تم حفظ التذكير ومزامنته سحابيًا':'تم حفظ التذكير على الجهاز، لكن فشلت المزامنة السحابية: '+(window.LR_REMINDER_CLOUD_ERROR||'تحقق من الاتصال'));
   };
   window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();syncReminderCloud();render();};
   window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();syncReminderCloud();render();};
