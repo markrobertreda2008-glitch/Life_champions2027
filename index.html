@@ -859,11 +859,12 @@ document.addEventListener('click',e=>{
   const LR_VAPID_KEY='BKbB7vjlaY0iyWWbMpXFQFieeiEa5EE3DK3EovhHcemW2psvIeYTkEvJXVgF4I1mUuyb9iQlshAN0Xe50LDmQ-E';
   async function syncReminderCloud(){
     try{
-      if(!db||!currentUid||!cloudReady){
+      const ctx=window.LR_FIREBASE_CONTEXT?.();
+      if(!ctx?.db||!ctx.uid||!ctx.ready){
         window.LR_REMINDER_CLOUD_ERROR='Firebase/session is not ready';
         return false;
       }
-      await db.collection('users').doc(currentUid).collection('appData').doc('reminders').set({
+      await ctx.db.collection('users').doc(ctx.uid).collection('appData').doc('reminders').set({
         kind:'reminders',items:(state.reminders||[]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
       },{merge:true});
       window.LR_REMINDER_CLOUD_ERROR='';
@@ -884,7 +885,8 @@ document.addEventListener('click',e=>{
       return false;
     };
     try{
-      if(!currentUid||!db||!cloudReady)return fail('جلسة Firebase لم تكتمل بعد');
+      const ctx=window.LR_FIREBASE_CONTEXT?.();
+      if(!ctx?.uid||!ctx.db||!ctx.ready)return fail('جلسة Firebase لم تكتمل بعد');
       if(!('Notification' in window))return fail('هذا المتصفح لا يدعم إشعارات النظام');
       if(Notification.permission!=='granted')return fail('إذن الإشعارات غير مسموح');
       if(!('serviceWorker' in navigator))return fail('المتصفح لا يدعم Service Worker');
@@ -900,7 +902,7 @@ document.addEventListener('click',e=>{
         deviceId='device_'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2));
         localStorage.setItem('lr_device_id_'+currentUid,deviceId);
       }
-      await db.collection('users').doc(currentUid).collection('appData').doc(deviceId).set({
+      await ctx.db.collection('users').doc(ctx.uid).collection('appData').doc(deviceId).set({
         kind:'pushDevice',token,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
         platform:/Android/i.test(navigator.userAgent)?'android':/iPhone|iPad/i.test(navigator.userAgent)?'ios':'web',
         updatedAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -1309,6 +1311,7 @@ const gate=document.getElementById('firebaseGate'),form=document.getElementById(
 const email=document.getElementById('authEmail'),password=document.getElementById('authPassword');
 const errorBox=document.getElementById('authError'),submit=document.getElementById('authSubmit');
 let mode='login',auth,db,currentUid=null,cloudReady=false,pushTimer=null,writing=false,lastRev=null,unsub=null,pushQueue=Promise.resolve();
+window.LR_FIREBASE_CONTEXT=()=>({db,uid:currentUid,ready:!!(db&&currentUid&&cloudReady)});
 function error(message){errorBox.textContent=message||''}
 function setMode(next){mode=next;document.getElementById('authLoginTab').classList.toggle('alt',mode!=='login');document.getElementById('authSignupTab').classList.toggle('alt',mode!=='signup');submit.textContent=mode==='login'?'تسجيل الدخول':'إنشاء حساب';password.autocomplete=mode==='login'?'current-password':'new-password';error('')}
 document.getElementById('authLoginTab').addEventListener('click',()=>setMode('login'));
