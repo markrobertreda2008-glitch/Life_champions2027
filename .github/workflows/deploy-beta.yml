@@ -1,0 +1,58 @@
+name: Deploy LIFE CHAMPIONSHIP Beta
+
+on:
+  push:
+    branches: [beta]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: life-championship-beta-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Beta branch only
+        uses: actions/checkout@v4
+        with:
+          ref: beta
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate Beta files
+        run: |
+          node --check sw.js
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const blocks = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (const [i, m] of blocks.entries()) {
+            if (/\\bsrc\\s*=/.test(m[1] || '') || !(m[2] || '').trim()) continue;
+            new vm.Script(m[2], {filename: `index.html:inline-${i+1}`});
+            checked++;
+          }
+          if (!checked) throw new Error('No inline scripts checked');
+          const cfg = html.match(/projectId\\s*:\\s*["']([^"']+)["']/);
+          if (!cfg || cfg[1] !== 'life-championship-2027-beta') {
+            throw new Error('Refusing deployment: app is not configured for the Beta Firebase project');
+          }
+          if (html.includes('life-chmapions-2027')) {
+            throw new Error('Refusing deployment: production Firebase project reference found');
+          }
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+          if (!manifest.name.includes('BETA')) throw new Error('Beta PWA name missing');
+          console.log(`Validated ${checked} inline scripts and Beta Firebase isolation.`);
+          NODE
+      - name: Deploy Beta to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name=life-championship-2027-beta --branch=beta
