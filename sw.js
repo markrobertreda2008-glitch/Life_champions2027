@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-championship-2027-beta-v5';
+const CACHE_NAME = 'life-championship-2027-beta-v6';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
@@ -45,4 +45,31 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(cachedPromise.then(cached => cached || fromNetwork()));
+});
+
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) {
+    try { payload = { body: event.data ? event.data.text() : '' }; } catch (_) {}
+  }
+  const data = payload.data || payload;
+  const title = data.title || 'LIFE REMINDERS';
+  const options = {
+    body: data.body || 'عندك تذكير جديد',
+    icon: './icon.svg',
+    badge: './icon.svg',
+    tag: data.tag || 'life-reminder',
+    renotify: true,
+    data: { url: './' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const client of list) {
+      if ('focus' in client) return client.focus();
+    }
+    return clients.openWindow('./');
+  }));
 });
