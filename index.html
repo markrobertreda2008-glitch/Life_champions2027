@@ -829,14 +829,15 @@ document.addEventListener('click',e=>{
   const pad=n=>String(n).padStart(2,'0');
   const localDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const atDate=r=>{const [y,m,d]=String(r.date||'').split('-').map(Number),[h,mi]=String(r.time||'').split(':').map(Number);return new Date(y,m-1,d,h,mi,0,0)};
-  function unlockSound(){
+  async function unlockSound(){
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return false;
       if(!reminderAudio)reminderAudio=new AC();
-      if(reminderAudio.state==='suspended')reminderAudio.resume();
-      soundReady=true;return true;
-    }catch(e){return false}
+      if(reminderAudio.state!=='running')await reminderAudio.resume();
+      soundReady=reminderAudio.state==='running';
+      return soundReady;
+    }catch(e){soundReady=false;return false}
   }
   function playReminderSound(){
     if(!soundReady||!reminderAudio)return;
@@ -853,8 +854,8 @@ document.addEventListener('click',e=>{
       });
     }catch(e){}
   }
-  document.addEventListener('pointerdown',unlockSound,{once:true,passive:true});
-  document.addEventListener('keydown',unlockSound,{once:true});
+  document.addEventListener('pointerdown',()=>{unlockSound();},{once:true,passive:true});
+  document.addEventListener('keydown',()=>{unlockSound();},{once:true});
   function due(r,now){
     if(r.done||r.paused||r.firedAt)return false;
     const at=atDate(r);if(!Number.isFinite(at.getTime()))return false;
@@ -903,7 +904,7 @@ document.addEventListener('click',e=>{
     try{const p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل إشعارات الجهاز':'لم يتم السماح بالإشعارات');}
     catch(e){toast('تعذر تفعيل الإشعارات');}
   };
-  window.LR_TEST_SOUND=function(){if(!unlockSound()){toast('المتصفح لا يدعم تشغيل الصوت');return;}playReminderSound();toast('تم اختبار صوت التذكير');};
+  window.LR_TEST_SOUND=async function(){const ok=await unlockSound();if(!ok){toast('تعذر تشغيل الصوت. تأكد أن صوت الجهاز والمتصفح غير مكتومين، وجرّب الضغط مرة أخرى.');return;}playReminderSound();toast('تم تشغيل صوت الاختبار');};
   function view(){
     const items=(state.reminders||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     const list=items.length?items.map(r=>'<div class="panel" style="margin-top:12px"><div class="section-head"><h3>'+escR(r.title)+'</h3><span>'+(r.done?'مكتمل':r.paused?'متوقف':'نشط')+'</span></div><p class="muted">📅 '+escR(r.date)+' · ⏰ '+escR(r.time)+' · '+({once:'مرة واحدة',daily:'يوميًا',weekly:'أسبوعيًا'}[r.repeat]||'مرة واحدة')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="LR_TOGGLE(\''+r.id+'\')">'+(r.paused?'استئناف':'إيقاف مؤقت')+'</button><button class="btn secondary" onclick="LR_DONE(\''+r.id+'\')">'+(r.done?'إعادة فتح':'تم')+'</button><button class="btn ghost" onclick="LR_DELETE(\''+r.id+'\')">حذف</button></div></div>').join(''):'<div class="panel" style="margin-top:14px;text-align:center"><h3>لسه مفيش تذكيرات</h3><p class="muted">أضف أول تذكير ونظّم مواعيدك.</p></div>';
