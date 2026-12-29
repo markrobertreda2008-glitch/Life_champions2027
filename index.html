@@ -1163,7 +1163,9 @@ form.addEventListener('submit',async e=>{
    'auth/too-many-requests':'محاولات كتير. استنى شوية وجرب تاني.',
    'auth/network-request-failed':'في مشكلة اتصال بالإنترنت. جرّب تاني.'
   };
-  error(map[err.code]||'حصلت مشكلة أثناء تسجيل الدخول. راجع إعدادات Firebase وحاول مرة أخرى.');
+  const fallback=mode==='signup'?'تعذر إنشاء الحساب':'تعذر تسجيل الدخول';
+  const detail=String(err?.message||'').replace(/^Firebase: /,'').slice(0,180);
+  error(map[err.code]||(fallback+' ('+(err?.code||'unknown')+'). '+(detail||'راجع إعدادات Firebase وحاول مرة أخرى.')));
  }finally{submit.disabled=false}
 });
 document.getElementById('authResetPassword').addEventListener('click',async()=>{
