@@ -1224,7 +1224,15 @@ async function pushCloud(uid){
 }
 function schedulePush(){if(!currentUid||!cloudReady||writing)return;clearTimeout(pushTimer);const uid=currentUid;pushTimer=setTimeout(()=>{pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>toast('تعذر حفظ آخر تعديل على السحابة. بيانات الجهاز ما زالت محفوظة.'))},400)}
 async function flushCloud(){if(!currentUid||!cloudReady)return;clearTimeout(pushTimer);const uid=currentUid;pushQueue=pushQueue.then(()=>currentUid===uid?pushCloud(uid):undefined).catch(()=>{});try{await pushQueue}catch(e){}}
-function signOutFromSettings(){if(!auth)return;flushCloud().finally(()=>auth.signOut());}
+async function signOutFromSettings(){
+  if(!auth){error('خدمة تسجيل الدخول غير جاهزة. حدّث الصفحة وحاول مرة أخرى.');return;}
+  try{
+    clearTimeout(pushTimer);
+    await auth.signOut();
+  }catch(e){
+    error('تعذر تسجيل الخروج: '+mapAuthError(e));
+  }
+}
 async function deleteOwnCloudData(uid){
  const col=chunksRef(uid),snap=await col.get();
  for(let i=0;i<snap.docs.length;i+=400){
@@ -1319,7 +1327,7 @@ function mapAuthError(err){return err&&err.message?err.message:'تعذر الا�
 async function boot(user){
  currentUid=user.uid;window.LIFE_CHAMPIONSHIP_AUTH_EMAIL=user.email||'';
  STORE=localKey(user.uid);CACHE_STORE=STORE+'_chapter_cache';
- try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(ui.active))active=ui.active;}catch(e){}
+ try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings'].includes(ui.active))active=ui.active;}catch(e){}
  const oldLocal=localStorage.getItem('lifeChampionship2027_v1');
  const ownLocal=localStorage.getItem(STORE);
  state=load();
@@ -1402,7 +1410,10 @@ try{
   error('تعذر حفظ جلسة تسجيل الدخول على هذا المتصفح: '+mapAuthError(e));
  });
 }catch(e){error('تعذر تشغيل Firebase. تأكد من إعدادات المشروع والاتصال بالإنترنت.')}
-window.LIFE_CHAMPIONSHIP_SIGN_OUT=()=>signOutFromSettings();
+window.LIFE_CHAMPIONSHIP_SIGN_OUT=async()=>{
+  try{await signOutFromSettings();}
+  catch(e){error('تعذر تسجيل الخروج: '+mapAuthError(e));}
+};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloud();});
 window.addEventListener('pagehide',()=>{flushCloud();});
 })();
@@ -1450,64 +1461,7 @@ window.addEventListener('pagehide',()=>{flushCloud();});
 
 })();
 
-/* LIFE REMINDERS — Beta v1 */
-(function(){
-  state.reminders=Array.isArray(state.reminders)?state.reminders:[];
-  const escR=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function dateTime(r){return new Date(r.date+'T'+r.time+':00');}
-  function reminderDue(r,now){
-    if(r.done||r.paused)return false;
-    const at=dateTime(r); if(!Number.isFinite(at.getTime()))return false;
-    if(r.repeat==='once')return !r.firedAt&&at<=now;
-    const sameDay=now.getHours()===at.getHours()&&now.getMinutes()===at.getMinutes()&&now.getSeconds()<35;
-    if(!sameDay)return false;
-    const key=now.toISOString().slice(0,10);
-    if(r.lastFired===key)return false;
-    if(r.repeat==='daily')return now>=at;
-    if(r.repeat==='weekly')return now>=at&&now.getDay()===at.getDay();
-    return false;
-  }
-  function notify(r){
-    const title='LIFE REMINDERS';
-    if('Notification' in window && Notification.permission==='granted'){
-      try{new Notification(title,{body:r.title,tag:'life-reminder-'+r.id,icon:'./icon.svg'});}catch(e){}
-    }
-    if(navigator.vibrate)navigator.vibrate([180,80,180]);
-    const box=document.createElement('div');box.className='report';box.style.cssText='position:fixed;z-index:99999;left:16px;right:16px;bottom:18px;background:#172842;border:1px solid var(--lime);padding:16px;border-radius:16px;box-shadow:0 10px 40px #0009';
-    box.innerHTML='<b>⏰ تذكير من LIFE REMINDERS</b><p>'+escR(r.title)+'</p><button class="btn secondary" type="button">تم</button>';
-    box.querySelector('button').onclick=()=>box.remove();document.body.appendChild(box);setTimeout(()=>box.remove(),12000);
-    if(r.repeat==='once'){r.done=true;r.firedAt=Date.now();}else r.lastFired=new Date().toISOString().slice(0,10);
-    save();
-  }
-  function check(){const now=new Date();state.reminders.forEach(r=>{if(reminderDue(r,now))notify(r)});}
-  setInterval(check,15000);
-  window.LR_ADD=async function(){
-    const title=document.getElementById('lrTitle')?.value.trim(),date=document.getElementById('lrDate')?.value,time=document.getElementById('lrTime')?.value,repeat=document.getElementById('lrRepeat')?.value||'once';
-    if(!title||!date||!time){toast('اكتب عنوان التذكير وحدد التاريخ والوقت');return;}
-    if(new Date(date+'T'+time+':00')<=new Date()){toast('اختار موعدًا في المستقبل');return;}
-    if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام؛ ستظهر التنبيهات داخل التطبيق');}
-    else if(Notification.permission==='default'){const p=await Notification.requestPermission();if(p!=='granted')toast('الإشعارات غير مفعّلة؛ سيظل التذكير ظاهرًا داخل التطبيق أثناء فتحه');}
-    state.reminders.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,7),title,date,time,repeat,done:false,paused:false,createdAt:Date.now()});
-    save();render();toast('تم حفظ التذكير');
-  };
-  window.LR_TOGGLE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;save();render();};
-  window.LR_DELETE=function(id){state.reminders=state.reminders.filter(x=>x.id!==id);save();render();};
-  window.LR_DONE=function(id){const r=state.reminders.find(x=>x.id===id);if(!r)return;r.done=!r.done;save();render();};
-  window.LR_PERMISSION=async function(){if(!('Notification' in window)){toast('المتصفح لا يدعم إشعارات النظام');return;}const p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل إشعارات المتصفح':'لم يتم تفعيل الإشعارات');};
-  function view(){
-    const items=state.reminders.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-    const list=items.length?items.map(r=>'<div class="panel" style="margin-top:12px"><div class="section-head"><h3>'+escR(r.title)+'</h3><span>'+(r.done?'مكتمل':r.paused?'متوقف':'نشط')+'</span></div><p class="muted">📅 '+escR(r.date)+' · ⏰ '+escR(r.time)+' · '+({once:'مرة واحدة',daily:'يوميًا',weekly:'أسبوعيًا'}[r.repeat]||'مرة واحدة')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="LR_TOGGLE(\''+r.id+'\')">'+(r.paused?'استئناف':'إيقاف مؤقت')+'</button><button class="btn secondary" onclick="LR_DONE(\''+r.id+'\')">'+(r.done?'إعادة فتح':'تم')+'</button><button class="btn ghost" onclick="LR_DELETE(\''+r.id+'\')">حذف</button></div></div>').join(''):'<div class="panel" style="margin-top:14px;text-align:center"><h3>لسه مفيش تذكيرات</h3><p class="muted">أضف أول تذكير ونظّم مواعيدك.</p></div>';
-    const now=new Date(),d=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-    return '<div class="hero"><div class="hero-copy"><div class="eyebrow">LIFE INTELLIGENCE · BETA</div><h2>مواعيدك المهمة<br>مش هتتفوت بسهولة.</h2><p>أنشئ تذكيرًا وحدد موعده، واختر إذا كان مرة واحدة أو متكررًا.</p></div><div class="hero-score"><div class="score-ring"><b>⏰</b></div><span>LIFE REMINDERS</span></div></div><div class="panel" style="margin-top:16px"><div class="section-head"><h3>تذكير جديد</h3><span>NEW REMINDER</span></div><div class="field"><label>عنوان التذكير</label><input id="lrTitle" maxlength="100" placeholder="مثال: موعد مهم أو مراجعة درس"></div><div class="form-grid"><div class="field"><label>التاريخ</label><input id="lrDate" type="date" min="'+d+'" value="'+d+'"></div><div class="field"><label>الوقت</label><input id="lrTime" type="time"></div><div class="field"><label>التكرار</label><select id="lrRepeat"><option value="once">مرة واحدة</option><option value="daily">كل يوم</option><option value="weekly">كل أسبوع</option></select></div></div><button class="btn" onclick="LR_ADD()">+ حفظ التذكير</button><button class="btn secondary" style="margin-right:8px" onclick="LR_PERMISSION()">تفعيل إشعارات المتصفح</button><p class="notice" style="margin-top:12px">تنبيه تجريبي: الإشعار يعمل أثناء فتح التطبيق. لا نضمن وصول تنبيه في الخلفية أو بعد إغلاق التطبيق؛ ده يحتاج خدمة إشعارات خلفية منفصلة.</p></div><div class="section-head" style="margin-top:22px"><h3>تذكيراتي</h3><span>'+items.length+' تذكير</span></div>'+list;
-  }
-  const oldTitle=viewTitle;viewTitle=function(){return active==='reminders'?'LIFE REMINDERS':oldTitle();};
-  const oldShell=renderShell;renderShell=function(){oldShell();const nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="reminders"]')){const b=document.createElement('button');b.dataset.view='reminders';b.innerHTML='<span class="ico">⏰</span>LIFE REMINDERS';b.onclick=()=>{active='reminders';render()};nav.appendChild(b);}};
-  const oldRender=renderView;renderView=function(){if(active==='reminders'){$('#viewContent').innerHTML=view();return;}oldRender();};
-  const oldLoad=load;load=function(){const v=oldLoad();v.reminders=Array.isArray(v.reminders)?v.reminders:[];return v;};
-  const oldBoot=window.__lifeBootNoop;
-  const oldPersist=persistMainState;persistMainState=function(){state.reminders=Array.isArray(state.reminders)?state.reminders:[];oldPersist();};
-  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(active))active='home';
-})();
+
 
 </script>
 <style id="lc-mobile-performance">
