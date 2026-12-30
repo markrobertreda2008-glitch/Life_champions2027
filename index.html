@@ -1659,83 +1659,18 @@ window.addEventListener('pagehide',()=>{flushCloud();});
 
 
 
-<style id="lc-final-mobile-design">
-/* One mobile navigation system: the fixed bottom bar only. */
-@media (max-width:950px){
-  #root .app>.sidebar,
-  #root .app .sidebar{display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;max-height:0!important;overflow:hidden!important}
-  #lcBottomNav{display:grid!important;min-height:68px!important;align-items:center!important;padding-top:9px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important;background:rgba(8,15,27,.98)!important;border-top:1px solid #29425e!important;box-shadow:0 -8px 28px rgba(0,0,0,.22)!important}
-  #lcBottomNav button{min-height:48px!important;border-radius:13px!important;font-family:inherit!important}
-  #lcBottomNav button span{font-size:21px!important}
-  #lcBottomNav button small{font-size:10px!important;font-weight:700!important}
-  #lcBottomNav button.active{background:linear-gradient(145deg,#183651,#10263b)!important;color:#9bd8ff!important;outline:1px solid #315a7a!important}
-  .main{padding:18px 13px calc(105px + env(safe-area-inset-bottom))!important}
-  .top{align-items:center!important;gap:10px!important;margin-bottom:18px!important;padding-bottom:14px!important;border-bottom:1px solid #20344d!important}
-  .top h1{font-size:clamp(23px,6vw,30px)!important;line-height:1.3!important}
-  .eyebrow{font-size:10px!important;letter-spacing:1.5px!important}
-  .top-right{gap:7px!important;flex-wrap:wrap!important;justify-content:flex-start!important}
-  .profile-pill{padding:7px 9px!important;font-size:11px!important}
-  .quick{gap:8px!important;margin:12px 0 18px!important}
-  .quick>*{min-width:0!important}
-  .hero{border-radius:20px!important;padding:20px 17px!important;gap:16px!important}
-  .panel,.stat,.reading-card,.month-card{border-radius:17px!important}
-  .grid{gap:10px!important;margin:14px 0!important}
-  .stat,.panel{padding:15px!important}
-  #viewContent{padding-bottom:10px!important}
-}
-@media(max-width:540px){
-  .main{padding-left:12px!important;padding-right:12px!important}
-  .top{flex-wrap:wrap!important}
-  .top>div:first-child{width:100%!important}
-  .top-right{width:100%!important}
-  .profile-pill{max-width:100%!important}
-  .hero h2{font-size:clamp(25px,7vw,34px)!important}
-  .hero p{font-size:14px!important;line-height:1.9!important}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .stat strong{font-size:21px!important}
-  #lcBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-}
 </style>
-<style id="lc-single-navigation-fix">
-@media(max-width:950px){
-#lcBottomNav{display:none!important}
-.sidebar{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;z-index:9990!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#0c1b2df7,#06111ffb)!important;border-top:1px solid #477397!important}
-.sidebar .nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(48px,auto)!important;gap:5px!important;width:100%!important;overflow:visible!important}
-.sidebar .nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;min-height:47px!important;padding:4px 2px!important;font-size:10px!important;line-height:1.2!important;white-space:normal!important;text-align:center!important}
-.sidebar .nav .ico{font-size:17px!important;line-height:1.1!important}
-.brand,.season{display:none!important}
-.main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
-}
 </style>
 
-<style id="lc-mobile-one-bar-final">
-@media(max-width:950px){
-  #root .app>.sidebar{display:none!important}
-  #lcMobilePrimaryNav{display:grid!important;position:fixed!important;z-index:99999!important;left:0!important;right:0!important;bottom:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;background:#081321!important;border-top:1px solid #365675!important;box-shadow:0 -8px 26px #0009!important}
-  #lcMobilePrimaryNav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:4px 1px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#a9bfd3!important;font:600 10px/1.2 inherit!important}
-  #lcMobilePrimaryNav button.active{background:#173650!important;border-color:#477da3!important;color:#d9f1ff!important}
-  #lcMobilePrimaryNav .lc-ico{font-size:19px!important;line-height:1!important}
-  .main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
-}
-@media(min-width:951px){#lcMobilePrimaryNav{display:none!important}}
 </style>
-<script id="lc-mobile-one-bar-final-script">
-(function(){
- const items=[['home','⌂','الرئيسية'],['checkin','✓','تقييم اليوم'],['notifications','♧','الإشعارات'],['plan','▤','خطة يومي'],['bible','✧','القراءة']];
- function mount(){
-   document.querySelectorAll('#lcBottomNav,.mobile-bottom-nav,.bottom-nav').forEach(n=>n.remove());
-   document.querySelectorAll('#root .app>.sidebar').forEach(n=>{n.style.setProperty('display','none','important')});
-   let bar=document.getElementById('lcMobilePrimaryNav');
-   if(!bar){bar=document.createElement('nav');bar.id='lcMobilePrimaryNav';bar.setAttribute('aria-label','التنقل الرئيسي');document.body.appendChild(bar);}
-   bar.innerHTML=items.map(([view,ico,label])=>'<button type="button" data-lc-mobile-view="'+view+'"><span class="lc-ico">'+ico+'</span><span>'+label+'</span></button>').join('');
-   function sync(){bar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lcMobileView===active));}
-   bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.lcMobileView;render();sync();}));
-   sync();
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- const root=document.getElementById('root');
- if(root&&window.__lifeRegisterRootMutationCallback)window.__lifeRegisterRootMutationCallback(()=>mount());
- window.addEventListener('resize',mount,{passive:true});
-})();
 </script>
+<style id="lc-mobile-single-original-nav">
+@media(max-width:950px){
+  .app>.sidebar,.app .sidebar{display:block!important;visibility:visible!important;pointer-events:auto!important}
+  .sidebar{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:none!important;z-index:50!important}
+  .sidebar .nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:4px!important;width:100%!important;overflow:visible!important}
+  .sidebar .nav button{min-width:0!important;width:100%!important;white-space:normal!important;font-size:10px!important}
+  .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+}
+</style>
 </body></html>
