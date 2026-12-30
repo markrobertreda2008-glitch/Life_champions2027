@@ -213,9 +213,9 @@ function lcMissionVisible(m,date){
 function lcMissionSetDone(id,date,value){
  const m=lcEnsureMissions().find(x=>x.id===id);if(!m)return;
  m.doneDates=m.doneDates&&typeof m.doneDates==='object'?m.doneDates:{};
- m.doneDates[date]=!!value;
+ const previous=lcMissionDone(m,date);m.doneDates[date]=!!value;
  if(m.repeat==='none')m.done=!!value;
- save();render();
+ if(!save()){m.doneDates[date]=previous;if(m.repeat==='none')m.done=previous;toast('تعذر حفظ حالة المهمة.');return;}render();
 }
 function lcMissionChangeDate(delta){
  const d=dateObj(selectedDate);d.setDate(d.getDate()+delta);
@@ -280,7 +280,7 @@ function lcBindMissionActions(){
   const cat=e.target.closest('[data-mission-category]');if(cat){lcOpenMissionCategory(cat.dataset.missionCategory);return;}
   const detail=e.target.closest('[data-mission-detail]');if(detail){lcOpenMissionDetails(detail.dataset.missionDetail);return;}
   const toggle=e.target.closest('[data-mission-toggle]');if(toggle){const id=toggle.dataset.missionToggle;lcMissionSetDone(id,selectedDate,!lcMissionDone(lcEnsureMissions().find(x=>x.id===id)||{},selectedDate));return;}
-  const del=e.target.closest('[data-mission-delete]');if(del){const id=del.dataset.missionDelete;if(!confirm('هل تريد حذف المهمة نهائيًا؟'))return;const old=lcEnsureMissions().length;state.missions=lcEnsureMissions().filter(x=>x.id!==id);if(save())render();else toast('تعذر حفظ التغيير.');}
+  const del=e.target.closest('[data-mission-delete]');if(del){const id=del.dataset.missionDelete;if(!confirm('هل تريد حذف المهمة نهائيًا؟'))return;const previous=lcEnsureMissions();state.missions=previous.filter(x=>x.id!==id);if(save())render();else{state.missions=previous;toast('تعذر حفظ التغيير.');}}
  });
 }
 
@@ -1795,7 +1795,7 @@ function lcReadingHome(){
  return '<div class="panel"><div class="eyebrow">READING CENTER</div><h2>القراءة</h2><p class="muted">اختار القسم اللي عايز تفتحه.</p><div class="grid"><button class="btn" onclick="lcReadingStage=\'testament\';render()">📖 الكتاب المقدس</button><button class="btn secondary" onclick="lcReadingStage=\'agpeya\';render()">🙏 الأجبية</button></div><div class="panel" style="margin-top:14px"><h3>خطة القراءة السنوية</h3><p class="muted">الخطة اليومية منفصلة عن التصفح الحر للأسفار.</p><button class="btn secondary" onclick="lcReadingStage=\'annual\';render()">افتح خطة السنة</button></div></div>';
 }
 function lcBibleTestaments(){
- return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الكتاب المقدس</h2><p class="muted">اختار العهد.</p><div class="grid"><button class="btn" onclick="lcReadingTestament=\'old\';lcReadingStage=\'books\';render()">العهد القديم</button><button class="btn secondary" onclick="lcReadingTestament=\'new\';lcReadingStage=\'books\';render()">العهد الجديد</button></div></div>';
+ return '<div class="panel"><button class="btn ghost" onclick="active=\'bible\';lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الكتاب المقدس</h2><p class="muted">اختار العهد.</p><div class="grid"><button class="btn" onclick="lcReadingTestament=\'old\';lcReadingStage=\'books\';render()">العهد القديم</button><button class="btn secondary" onclick="lcReadingTestament=\'new\';lcReadingStage=\'books\';render()">العهد الجديد</button></div></div>';
 }
 function lcBibleBooks(){
  const books=lcReadingTestament==='old'?BIBLE_OT_ORDER:BIBLE_NT_ORDER;
