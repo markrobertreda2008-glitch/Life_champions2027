@@ -1103,11 +1103,34 @@ function drawIcon(){
         },{merge:true}).catch(e=>console.warn('Notification history cloud save failed',e));
       }
     }catch(e){}
+    // Always show an in-app result, even when system notifications are blocked.
     try{
-      if('Notification' in window&&Notification.permission==='granted'){
-        new Notification('LIFE CHAMPIONSHIP · تقرير يومك',{body:n.pct+'% — '+n.score+'/50. '+n.level+': '+n.advice.slice(0,105),tag:'daily-report-'+selectedDate,icon:'./icon.svg'});
+      document.getElementById('lcDailyReportToast')?.remove();
+      const box=document.createElement('div');
+      box.id='lcDailyReportToast';
+      box.style.cssText='position:fixed;z-index:100000;left:16px;right:16px;bottom:22px;max-width:560px;margin:auto;background:#172842;color:#fff;border:1px solid var(--lime);padding:16px;border-radius:16px;box-shadow:0 10px 40px #0009;direction:rtl';
+      const heading=document.createElement('b');heading.textContent='📊 تقرير يومك جاهز';
+      const summary=document.createElement('p');summary.style.margin='8px 0';summary.textContent=n.pct+'% — '+n.score+'/50 · '+n.level;
+      const advice=document.createElement('p');advice.style.margin='6px 0 12px';advice.textContent=n.advice;
+      const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+      const open=document.createElement('button');open.className='btn';open.type='button';open.textContent='عرض التقرير والنصيحة';
+      open.onclick=()=>{box.remove();active='notifications';render();};
+      const close=document.createElement('button');close.className='btn secondary';close.type='button';close.textContent='إغلاق';close.onclick=()=>box.remove();
+      actions.append(open,close);box.append(heading,summary,advice,actions);document.body.appendChild(box);
+    }catch(e){console.warn('Daily report in-app alert failed',e);}
+    // Ask for permission directly from the user's report-submit action when needed.
+    if('Notification' in window){
+      let permissionTask=Promise.resolve(Notification.permission);
+      if(Notification.permission==='default'){
+        try{permissionTask=Notification.requestPermission();}catch(e){permissionTask=Promise.resolve('denied');}
       }
-    }catch(e){}
+      permissionTask.then(permission=>{
+        if(permission==='granted'){
+          try{new Notification('LIFE CHAMPIONSHIP · تقرير يومك',{body:n.pct+'% — '+n.score+'/50. '+n.level+': '+n.advice.slice(0,105),tag:'daily-report-'+selectedDate,icon:'./icon.svg'});}
+          catch(e){console.warn('Daily report system notification failed',e);}
+        }
+      }).catch(e=>console.warn('Daily report notification permission failed',e));
+    }
     if(active==='notifications')render();
   };
   function installNavigation(){
