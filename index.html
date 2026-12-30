@@ -55,7 +55,21 @@ button,.btn{touch-action:manipulation}
 #firebaseGate .auth-switch{display:flex;gap:8px}
 #firebaseGate .auth-switch button{flex:1}
 html.lc-session-known #firebaseGate{display:none}
-</style></head>
+</style>
+<style id="lc-missions-upgrade">
+.lc-mission-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lc-mission-category{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:7px;min-height:145px;cursor:pointer;border:1px solid var(--border,#d5dbe2)}
+.lc-mission-category:hover,.lc-mission-choice:hover{border-color:var(--lime,#9bbd36);transform:translateY(-1px)}
+.lc-mission-icon{font-size:25px}.lc-mission-category small{color:var(--muted);font-size:12px}.lc-mission-open{margin-top:auto;color:var(--lime);font-size:12px;font-weight:800}
+.lc-mission-date{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lc-mission-date b{font-size:13px}
+.lc-mission-row{gap:10px;align-items:center}.lc-mission-main{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;text-align:right;background:transparent;border:0;color:inherit;cursor:pointer;gap:5px}.lc-mission-main small{color:var(--muted);white-space:normal}
+.lc-mission-choice-list{display:grid;gap:9px;margin-top:16px}.lc-mission-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);cursor:pointer}.lc-mission-choice span{font-size:12px;color:var(--lime);font-weight:800;white-space:nowrap}
+.lc-mission-modal{max-width:650px;width:100%;max-height:88vh;overflow:auto}.lc-mission-modal h2{margin:14px 0}.lc-mission-modal .field{margin:12px 0}
+@media(max-width:700px){.lc-mission-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-mission-row{flex-wrap:wrap}.lc-mission-main{flex-basis:100%}.lc-mission-date{width:100%;justify-content:space-between}.lc-mission-date .btn{padding:7px 9px;font-size:11px}}
+@media(max-width:390px){.lc-mission-categories{grid-template-columns:1fr}}
+</style>
+
+</head>
 <body><div id="firebaseGate"><div class="auth-card">
 <div class="auth-brand">⚽ LIFE CHAMPIONSHIP 2027</div>
 <div class="auth-sub">YOUR YEAR. YOUR GAME. · حسابك الشخصي</div>
@@ -163,7 +177,7 @@ function updateRoleHint(){if(!$('#role'))return;let r=$('#role').value;$('#roleH
 function finishSetup(){let role=$('#role').value;let raw=$('#items').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);let criteriaRaw=($('#criteria')?.value||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);state.profile={name:$('#pname').value.trim(),email:$('#pemail').value.trim().toLowerCase(),age:Number($('#age').value),religion:$('#religion')?.value||'unspecified',role,items:raw,mainthing:role==='employee'?raw[0]||'العمل':'',position:$('#position').value.trim(),criteria:criteriaRaw.length?criteriaRaw:undefined,worktime:$('#worktime').value.trim(),routineStart:$('#routineStart').value,routineEnd:$('#routineEnd').value,fixed:$('#fixed').value,studentSchedule:{sat:$('#day_sat')?.value.trim(),sun:$('#day_sun')?.value.trim(),mon:$('#day_mon')?.value.trim(),tue:$('#day_tue')?.value.trim(),wed:$('#day_wed')?.value.trim(),thu:$('#day_thu')?.value.trim(),fri:$('#day_fri')?.value.trim()},wake:$('#wake').value,sleep:$('#sleep').value};save();selectedDate=seasonStartDate();render();showWelcomeLetter();toast('تم تجهيز موسمك بنجاح!')}
 function renderShell(){let p=state.profile;$('#root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="logo" role="button" tabindex="0" title="اقرأ رسالة بداية 2027 مرة أخرى" onclick="showWelcomeLetter(true)" onkeydown="if(event.key==='Enter'||event.key===' ')showWelcomeLetter(true)">27</div><div><b>2027 LIFE CHAMPIONSHIP</b><small>YOUR YEAR. YOUR GAME.</small></div></div><nav class="nav"><button data-view="home" class="${active==='home'?'active':''}"><span class="ico">⌂</span>${esc(p.name||'Player')}</button><button data-view="checkin" class="${active==='checkin'?'active':''}"><span class="ico">✓</span>تقييم اليوم</button><button data-view="notifications"><span class="ico">♧</span>الإشعارات</button><button data-view="plan" class="${active==='plan'?'active':''}"><span class="ico">📚</span>خطة يومي</button><button data-view="missions" class="${active==='missions'?'active':''}"><span class="ico">🎯</span>المهام</button><button data-view="calendar" class="${active==='calendar'?'active':''}"><span class="ico">▦</span>التقويم</button><button data-view="bible" class="${active==='bible'?'active':''}"><span class="ico">✧</span>خطة القراءة</button><button data-view="agpeya" class="${active==='agpeya'?'active':''}"><span class="ico">🙏</span>الأجبية</button><button data-view="activities" class="${active==='activities'?'active':''}"><span class="ico">🏆</span>إنجازاتي</button><button data-view="stats" class="${active==='stats'?'active':''}"><span class="ico">▥</span>الإحصائيات</button><button data-view="settings" class="${active==='settings'?'active':''}"><span class="ico">⚙</span>الإعدادات</button></nav><div class="season"><small>YOUR 2027 SEASON</small><strong>${Object.keys(state.records).length} / 365</strong><small>يوم تم تقييمه</small><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Object.keys(state.records).length/365*100)}%"></i></div></div></aside><main class="main"><header class="top"><div><div class="eyebrow">${active==='home'?'PLAYER PROFILE · SEASON 2027':'SEASON 2027 · PLAYER HUB'}</div><h1 id="viewTitle">${active==='home'?esc(p.name||'Player'):viewTitle()}</h1></div><div class="top-right"><div class="date-pill">📅 ${new Intl.DateTimeFormat(appLocale(),{dateStyle:'full'}).format(dateObj(selectedDate))}</div><div class="profile-pill">👤 <b>${esc(p.name)}</b> · ${roleLabel()}</div></div></header><section id="viewContent"></section></main></div>`;document.title=(active==='home'?(p.name||'Player')+' | LIFE CHAMPIONSHIP 2027':viewTitle()+' | LIFE CHAMPIONSHIP 2027');document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{active=b.dataset.view;render()})}
 function viewTitle(){return ({home:'لوحة الموسم',checkin:'تقييم اليوم',notifications:'الإشعارات',calendar:'تقويم 2027',bible:'الكتاب المقدس',agpeya:'الأجبية',stats:'إحصائيات الموسم',activities:'إنجازاتي',settings:'إعدادات اللاعب',plan:'خطة يومي',missions:'المهام'})[active]}
-function renderView(){let e=$('#viewContent');if(active==='home')e.innerHTML=homeView();if(active==='checkin')e.innerHTML=checkinView();if(active==='plan')e.innerHTML=planView();if(active==='missions')e.innerHTML=missionsView();if(active==='calendar')e.innerHTML=calendarView();if(active==='bible'){lcReadingStage='home';e.innerHTML=bibleView();}if(active==='agpeya'){lcReadingStage='agpeya';e.innerHTML=lcAgpeyaView();}if(active==='stats')e.innerHTML=statsView();if(active==='activities')e.innerHTML=activityView();if(active==='settings')e.innerHTML=settingsView();}
+function renderView(){let e=$('#viewContent');if(active==='home')e.innerHTML=homeView();if(active==='checkin')e.innerHTML=checkinView();if(active==='plan')e.innerHTML=planView();if(active==='missions'){e.innerHTML=missionsView();lcBindMissionActions();}if(active==='calendar')e.innerHTML=calendarView();if(active==='bible'){lcReadingStage='home';e.innerHTML=bibleView();}if(active==='agpeya'){lcReadingStage='agpeya';e.innerHTML=lcAgpeyaView();lcBindAgpeyaActions();}if(active==='stats')e.innerHTML=statsView();if(active==='activities')e.innerHTML=activityView();if(active==='settings')e.innerHTML=settingsView();}
 const DAILY_BOOSTS=['ابدأ بالمتاح، مش بالمثالي. خطوة صغيرة النهارده أحسن من تأجيل كبير.','استمراريتك أهم من إن كل يوم يكون مثالي.','كل إنجاز صغير بتعمله النهارده بيبني نسخة أقوى منك.','خد نفس، رتّب أولوياتك، وابدأ بأهم خطوة.','الراحة جزء من الإنجاز؛ اهتم بنفسك عشان تكمل.','متقارنش يومك بحد؛ قارن تقدمك بنفسك.','الغلط فرصة تتعلم، مش سبب توقف.','خليك فخور إنك بتحاول، وخلّي المحاولة تتحول لعادة.','اختار مهمة واحدة وخلصها بإتقان قبل ما تتشتت.','النجاح بيتبني من قرارات بسيطة بتتكرر.','لو يومك بدأ متأخر، لسه تقدر تنقذ جزء منه.','احتفل بتقدمك حتى لو كان بسيط.','الانضباط إنك ترجع للطريق كل ما تتوه.','كل يوم جديد فرصة تبدأ من غير ما تحمل نفسك ذنب امبارح.','وازن بين مسؤولياتك وراحتك؛ الاتنين مهمين.','خلي هدفك واضح وخطوتك الجاية أصغر وأسهل.','التقدم البطيء لسه تقدم.','اعمل اللي تقدر عليه بإخلاص، وسيب الكمال على جنب.','خصص وقتًا للناس اللي بتحبهم؛ العلاقات جزء من الحياة الناجحة.','ابدأ بخمس دقايق؛ البداية غالبًا أصعب جزء.'];
 const MSG={high:[['عاش يا بطل','التزامك باين','شغل محترم','إنت ماشي صح','مستواك عالي','برافو عليك','أداء يفرّح','كمّل كده'],['حافظ على نفس النظام النهارده.','ابدأ بأصعب حاجة وإنت في عز حماسك.','زوّد تحدي صغير على يومك.','ماتنساش تريّح وتنام كويس.','قرّب خطوة من هدف من أهدافك.','شارك حد نجاحك وشجّعه.','اشكر ربنا وكمّل بهدوء.','خلي النهارده زي أحسن يوم عندك.']],mid:[['إنت في نص الطريق','فيه تقدم حلو','البداية موجودة','قربت من مستواك','يومك كان معقول','عندك أكتر من كده','الأساس كويس','لسه فيه فرصة'],['اختار حاجة واحدة ناقصة وخلصها الأول.','حدد ميعاد ثابت لأهم مهمة.','ابعد الموبايل نص ساعة وركّز.','قسّم الصعب لخطوات صغيرة.','ابدأ بدري ساعة عن امبارح.','راجع قايمتك قبل ما اليوم يبدأ.','خلّص مهمة قبل ما تفتح السوشيال.','اطلب مساعدة لو حاجة واقفة.']],low:[['ولا يهمك','يوم صعب مش نهاية الموسم','تقدر ترجع','ابدأ من جديد','ماتقساش على نفسك','الرجوع أهم من الكمال','النهارده صفحة جديدة','خطوة صغيرة تفرق'],['اعمل أسهل مهمة دلوقتي حالًا.','ذاكر أو اشتغل ربع ساعة بس وبعدين قرر.','نام بدري النهارده وابدأ فايق.','اكتب تلات حاجات بس لليوم.','اقفل الإشعارات وابدأ بعشر دقايق.','كلّم حد بتثق فيه يشجعك.','جهّز مكانك ورتبه قبل ما تبدأ.','صلّي صلاة قصيرة واطلب قوة.']]};
 function dailyBoost(s){let k=Object.keys(state.records).filter(d=>d<=s).sort().pop(),r=k&&state.records[k];if(!r)return 'أهلًا '+state.profile.name+'! قيّم أول يوم ليك، ومن بعدها رسالتك هتبقى على حسب أدائك.';let tier=r.score>=40?'high':r.score>=25?'mid':'low';state.msgs=state.msgs||{};let id=s+tier;if(!state.msgs[id]){let used=new Set(Object.values(state.msgs)),all=MSG[tier][0].flatMap((a,i)=>MSG[tier][1].map((b,j)=>tier+':'+i+':'+j)),free=all.filter(x=>!used.has(x));if(!free.length)free=all;state.msgs[id]=free[Math.floor(Math.random()*free.length)];save()}let [t,i,j]=state.msgs[id].split(':'),weak=(r.configSnapshot||[]).filter(g=>!r.points[g.key]).map(g=>g.title.split(' · ')[0])[0];return MSG[t][0][i]+' يا '+state.profile.name+'، '+MSG[t][1][j]+(tier!=='high'&&weak?' وركّز على: '+weak+'.':'')}
@@ -171,16 +185,104 @@ function homeView(){let r=getRecord(selectedDate);let score=calcScore(r);let eva
 <div class="report" style="margin:16px 0 0;border-right-color:var(--gold)"><b>رسالة اليوم ✦</b><br>${esc(dailyBoost(selectedDate))}</div><div class="grid"><div class="stat"><small>إجمالي نقاط الموسم</small><strong>${total.toLocaleString('en-US')}</strong><em>من ${evaluated*50} نقطة ممكنة</em></div><div class="stat"><small>أيام تم تقييمها</small><strong>${evaluated} / 365</strong><em>استمر على نفس المستوى</em></div><div class="stat"><small>نتيجة الأسبوع</small><strong>${wscore} / 350</strong><em>الأسبوع الحالي</em></div><div class="stat"><small>نسبة إنجاز الموسم</small><strong>${Math.round(evaluated/365*100)}%</strong><em>تقدمك في 2027</em></div></div>
 <div class="report" style="margin-top:16px"><div class="section-head"><h3>🎯 مهامك</h3><button class="btn" onclick="active='missions';render()">افتح صفحة المهام ←</button></div><p class="muted">تابع مواعيدك الثابتة وأضف مهامك الخاصة في مكان واحد.</p></div><div class="two"><div class="panel"><div class="section-head"><h3>مهام يومك</h3><span>${selectedDate}</span></div>${dayTasks(selectedDate).slice(0,6).map(t=>`<div class="task-row"><div><b>${esc(t.name)}</b><small>${esc(t.time)}</small></div><span class="tag">${esc(t.type)}</span></div>`).join('')||'<div class="empty">مفيش مهام مضافة لليوم ده.</div>'}<button class="btn secondary" style="margin-top:14px" onclick="active='calendar';render()">افتح التقويم</button></div><div class="panel"><div class="section-head"><h3>قراءة النهارده</h3><span>DAY ${plan.day}</span></div><h2 style="color:var(--lime);margin:8px 0">${esc(plan.title)}</h2><p class="muted">⏱ ${plan.minutes} دقائق قراءة تقديرية</p><p>${plan.chapters.map(c=>esc(c.arabic)).join(' · ')}</p><button class="btn" onclick="active='bible';render()">افتح القراءة ←</button><div style="margin-top:18px"><div class="section-head"><h3>تقدم القراءة</h3><span>${Object.keys(state.profile?.religion==='muslim'?(state.quranReadingDone||{}):(state.readingDone||{})).length} / 365</span></div><div class="bar"><i style="width:${Object.keys(state.readingDone).length/365*100}%"></i></div></div></div></div>`}
 
-function missionsView(){
- state.missions=Array.isArray(state.missions)?state.missions:[];
- const days=[['السبت','سبت'],['الأحد','الاحد','حد'],['الإثنين','الاثنين','اتنين','اثنين'],['الثلاثاء','تلات','ثلاثاء'],['الأربعاء','الاربعاء','اربع'],['الخميس','خميس'],['الجمعة','جمعه']];
- const fixed=String(state.profile.fixed||'').split(/\n+/).map(x=>x.trim()).filter(x=>x&&days[weekdayIndex(selectedDate)].some(a=>x.toLowerCase().includes(a)));
- const custom=state.missions.filter(m=>m.date===selectedDate||(m.repeat==='daily'&&m.date<=selectedDate)||(m.repeat==='weekly'&&m.date<=selectedDate&&weekdayIndex(m.date)===weekdayIndex(selectedDate)));
- return '<div class="hero"><div class="hero-copy"><div class="eyebrow">YOUR DAILY MISSIONS</div><h2>كل مهمة تخلصها<br>خطوة لقدّام.</h2><p>مواعيدك الثابتة ومهامك الخاصة في صفحة واحدة.</p><button class="btn" onclick="addMission()">＋ أضف مهمة</button></div><div class="hero-score"><div class="score-ring"><b>'+custom.filter(x=>x.done).length+'</b><small>/ '+custom.length+'</small></div><span>مهام مكتملة</span></div></div><div class="panel" style="margin-top:16px"><div class="section-head"><h3>المواعيد الثابتة</h3><span>'+fixed.length+'</span></div>'+(fixed.map(x=>'<div class="task-row"><b>'+esc(x)+'</b><span class="tag">موعد ثابت</span></div>').join('')||'<div class="empty">لا توجد مواعيد ثابتة مسجلة لهذا اليوم.</div>')+'<div class="section-head"><h3>مهامي الخاصة</h3><span>'+custom.length+'</span></div>'+(custom.map(m=>'<div class="task-row"><div><b>'+esc(m.title)+'</b><small>'+esc(m.time||'من غير وقت محدد')+(m.description?' · '+esc(m.description):'')+'</small></div><span class="tag">'+(m.done?'مكتملة':'مهمة خاصة')+'</span><button class="btn secondary" onclick="toggleMission(\''+m.id+'\')">'+(m.done?'تراجع':'تم')+'</button><button class="btn secondary" onclick="deleteMission(\''+m.id+'\')">حذف</button></div>').join('')||'<div class="empty">لسه مفيش مهام خاصة لليوم ده.</div>')+'</div>';
+
+const LC_MISSION_CATEGORIES=[
+ {id:'study',name:'الدراسة والتعلم',icon:'📚',desc:'مهام المذاكرة والتطوير',items:['مذاكرة درس جديد','حل واجب أو تدريب','مراجعة درس سابق','قراءة أو تعلم شيء جديد']},
+ {id:'faith',name:'الحياة الروحية',icon:'🙏',desc:'وقت للصلاة والقراءة الروحية',items:['قراءة الكتاب المقدس','وقت للصلاة','حضور اجتماع أو قداس','مراجعة يومي مع ربنا']},
+ {id:'health',name:'الصحة والنشاط',icon:'🌿',desc:'عادات يومية متوازنة',items:['ممارسة نشاط بدني مناسب','شرب الماء بانتظام','أخذ استراحة من الشاشة','الاستعداد لنوم منتظم']},
+ {id:'family',name:'العائلة والعلاقات',icon:'❤️',desc:'وقت واهتمام بالناس',items:['قضاء وقت مع العائلة','مساعدة شخص في البيت','التواصل مع شخص مهم','عمل شيء لطيف لشخص']},
+ {id:'personal',name:'تطوير الذات',icon:'✨',desc:'خطوات صغيرة لبناء عادات جيدة',items:['ترتيب المكان أو المكتب','التخطيط لليوم التالي','التدرب على مهارة','كتابة إنجازات اليوم']},
+ {id:'responsibility',name:'المسؤوليات',icon:'🎯',desc:'المهام والالتزامات اليومية',items:['إنجاز أهم مسؤولية اليوم','ترتيب الأولويات','إنهاء مهمة مؤجلة','تجهيز احتياجات الغد']}
+];
+function lcEnsureMissions(){
+ if(Array.isArray(state.missions))return state.missions;
+ const old=state.missions&&typeof state.missions==='object'?state.missions:{};
+ const legacy=[...(Array.isArray(old.open)?old.open:[]),...(Array.isArray(old.history)?old.history:[])];
+ state.missions=legacy.map((m,i)=>({...m,id:m.id||('legacy-'+i+'-'+Date.now()),date:m.date||selectedDate,done:!!m.done}));
+ return state.missions;
 }
-function addMission(){const title=prompt('اكتب اسم المهمة:');if(!title||!title.trim())return;const time=prompt('الوقت (اختياري، مثال 17:30):')||'';const repeat=confirm('تكرار أسبوعيًا؟ موافق للتكرار، إلغاء لمرة واحدة.')?'weekly':'none';state.missions=Array.isArray(state.missions)?state.missions:[];state.missions.push({id:'m'+Date.now(),title:title.trim(),time:time.trim(),date:selectedDate,repeat,done:false});save();render()}
-function toggleMission(id){const m=(state.missions||[]).find(x=>x.id===id);if(m){m.done=!m.done;save();render()}}
-function deleteMission(id){if(!confirm('حذف المهمة؟'))return;state.missions=(state.missions||[]).filter(x=>x.id!==id);save();render()}
+function lcMissionDone(m,date){
+ if(m.doneDates&&typeof m.doneDates==='object')return !!m.doneDates[date];
+ return !!m.done&&m.date===date;
+}
+function lcMissionVisible(m,date){
+ if(m.repeat==='daily')return String(m.date||'')<=date;
+ if(m.repeat==='weekly')return String(m.date||'')<=date&&weekdayIndex(m.date)===weekdayIndex(date);
+ return m.date===date;
+}
+function lcMissionSetDone(id,date,value){
+ const m=lcEnsureMissions().find(x=>x.id===id);if(!m)return;
+ m.doneDates=m.doneDates&&typeof m.doneDates==='object'?m.doneDates:{};
+ m.doneDates[date]=!!value;
+ if(m.repeat==='none')m.done=!!value;
+ save();render();
+}
+function lcMissionChangeDate(delta){
+ const d=dateObj(selectedDate);d.setDate(d.getDate()+delta);
+ const next=iso(d);if(next<'2026-12-25'||next>'2027-12-31')return;
+ selectedDate=next;render();
+}
+function missionsView(){
+ const missions=lcEnsureMissions();
+ const custom=missions.filter(m=>lcMissionVisible(m,selectedDate));
+ const completed=custom.filter(m=>lcMissionDone(m,selectedDate)).length;
+ const fixed=String(state.profile?.fixed||'').split(/\n+/).map(x=>x.trim()).filter(x=>{
+  const aliases=[['السبت','سبت'],['الأحد','الاحد','حد'],['الإثنين','الاثنين','اتنين','اثنين'],['الثلاثاء','تلات','ثلاثاء'],['الأربعاء','الاربعاء','اربع'],['الخميس','خميس'],['الجمعة','جمعه']];
+  return x&&aliases[weekdayIndex(selectedDate)].some(a=>x.toLowerCase().includes(a));
+ });
+ const cards=LC_MISSION_CATEGORIES.map(c=>'<button type="button" class="panel lc-mission-category" data-mission-category="'+c.id+'"><span class="lc-mission-icon">'+c.icon+'</span><b>'+esc(c.name)+'</b><small>'+esc(c.desc)+'</small><span class="lc-mission-open">اختار مهمة ←</span></button>').join('');
+ const list=custom.map(m=>{
+  const done=lcMissionDone(m,selectedDate);
+  return '<article class="task-row lc-mission-row"><button type="button" class="lc-mission-main" data-mission-detail="'+esc(m.id)+'"><b>'+esc(m.title)+'</b><small>'+esc(m.time||'من غير وقت محدد')+(m.description?' · '+esc(m.description):'')+'</small><span class="tag">'+(done?'مكتملة':'مهمة مفتوحة')+'</span></button><button type="button" class="btn '+(done?'secondary':'')+'" data-mission-toggle="'+esc(m.id)+'">'+(done?'تراجع':'تم')+'</button><button type="button" class="btn ghost" data-mission-delete="'+esc(m.id)+'">حذف</button></article>';
+ }).join('');
+ return '<div class="hero"><div class="hero-copy"><div class="eyebrow">YOUR DAILY MISSIONS</div><h2>اختار مهمتك،<br>وحوّلها لإنجاز.</h2><p>اختار مجالًا، شوف أفكار المهام، أو أضف مهمة خاصة من عندك.</p><button type="button" class="btn" onclick="lcOpenMissionForm()">＋ أضف مهمة خاصة</button></div><div class="hero-score"><div class="score-ring"><b>'+completed+'</b><small>/ '+custom.length+'</small></div><span>إنجازات اليوم</span></div></div>'+
+ '<div class="panel" style="margin-top:16px"><div class="section-head"><h3>مهام يومك</h3><div class="lc-mission-date"><button type="button" class="btn ghost" onclick="lcMissionChangeDate(-1)">اليوم السابق</button><b>'+esc(selectedDate)+'</b><button type="button" class="btn ghost" onclick="lcMissionChangeDate(1)">اليوم التالي</button></div></div><div class="bar"><i style="width:'+(custom.length?Math.round(completed/custom.length*100):0)+'%"></i></div><p class="muted">'+completed+' من '+custom.length+' مهام مكتملة في التاريخ المحدد.</p></div>'+
+ '<div class="panel" style="margin-top:16px"><div class="section-head"><h3>اختار مجال المهمة</h3><span>MISSION LIBRARY</span></div><div class="lc-mission-categories">'+cards+'</div></div>'+
+ '<div class="panel" style="margin-top:16px"><div class="section-head"><h3>المواعيد الثابتة</h3><span>'+fixed.length+'</span></div>'+(fixed.map(x=>'<div class="task-row"><b>'+esc(x)+'</b><span class="tag">موعد ثابت</span></div>').join('')||'<div class="empty">لا توجد مواعيد ثابتة مسجلة لهذا اليوم.</div>')+'</div>'+
+ '<div class="panel" style="margin-top:16px"><div class="section-head"><h3>مهامي المضافة</h3><span>'+custom.length+'</span></div>'+(list||'<div class="empty">لسه مفيش مهام مضافة للتاريخ ده. اختار مجال من المكتبة أو أضف مهمة خاصة.</div>')+'</div>';
+}
+function lcMissionOverlay(content){
+ document.getElementById('lcMissionOverlay')?.remove();
+ const overlay=document.createElement('div');overlay.id='lcMissionOverlay';overlay.className='welcome-overlay';overlay.style.zIndex='16000';
+ overlay.innerHTML='<article class="welcome-letter lc-mission-modal"><button type="button" class="btn ghost" onclick="document.getElementById(\'lcMissionOverlay\')?.remove()">إغلاق ✕</button>'+content+'</article>';
+ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+ document.body.appendChild(overlay);
+}
+function lcOpenMissionCategory(id){
+ const c=LC_MISSION_CATEGORIES.find(x=>x.id===id);if(!c)return;
+ const choices=c.items.map((title,i)=>'<button type="button" class="lc-mission-choice" onclick="lcOpenMissionForm(\''+c.id+'\',\''+String(title).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')"><b>'+esc(title)+'</b><span>＋ إضافة لليوم</span></button>').join('');
+ lcMissionOverlay('<div class="eyebrow">MISSION LIBRARY</div><h2>'+c.icon+' '+esc(c.name)+'</h2><p class="muted">'+esc(c.desc)+'</p><div class="lc-mission-choice-list">'+choices+'</div><button type="button" class="btn secondary" style="margin-top:14px" onclick="lcOpenMissionForm(\''+c.id+'\')">＋ اكتب مهمة مختلفة في المجال ده</button>');
+}
+function lcOpenMissionForm(category='',title=''){
+ const c=LC_MISSION_CATEGORIES.find(x=>x.id===category);
+ lcMissionOverlay('<div class="eyebrow">CREATE YOUR MISSION</div><h2>إضافة مهمة جديدة</h2><p class="muted">اكتب تفاصيل المهمة وحدد موعدها وطريقة تكرارها.</p><form id="lcMissionForm" onsubmit="event.preventDefault();lcSaveMissionForm()"><div class="field"><label>اسم المهمة</label><input id="lcMissionTitle" maxlength="90" required placeholder="مثال: مراجعة درس الكيمياء" value="'+esc(title)+'"></div><div class="field"><label>تفاصيل إضافية (اختياري)</label><textarea id="lcMissionDescription" rows="3" maxlength="350" placeholder="اكتب أي تفاصيل تساعدك تنفذ المهمة"></textarea></div><div class="form-grid"><div class="field"><label>التاريخ</label><input id="lcMissionDate" type="date" min="2026-12-25" max="2027-12-31" value="'+esc(selectedDate)+'" required></div><div class="field"><label>الوقت (اختياري)</label><input id="lcMissionTime" type="time"></div></div><div class="field"><label>تكرار المهمة</label><select id="lcMissionRepeat"><option value="none">مرة واحدة</option><option value="daily">كل يوم</option><option value="weekly">أسبوعيًا في نفس اليوم</option></select></div><input id="lcMissionCategory" type="hidden" value="'+esc(category)+'"><button type="submit" class="btn">حفظ المهمة</button></form>');
+}
+function lcSaveMissionForm(){
+ const title=document.getElementById('lcMissionTitle')?.value.trim(),date=document.getElementById('lcMissionDate')?.value;
+ if(!title||!date||date<'2026-12-25'||date>'2027-12-31'){toast('راجع اسم المهمة والتاريخ.');return;}
+ const time=document.getElementById('lcMissionTime')?.value||'';
+ const description=document.getElementById('lcMissionDescription')?.value.trim()||'';
+ const repeat=document.getElementById('lcMissionRepeat')?.value||'none';
+ const category=document.getElementById('lcMissionCategory')?.value||'custom';
+ lcEnsureMissions().push({id:'m'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title,description,date,time,repeat,category,done:false,doneDates:{}});
+ if(!save()){state.missions.pop();return;}
+ document.getElementById('lcMissionOverlay')?.remove();selectedDate=date;render();toast('تمت إضافة المهمة بنجاح.');
+}
+function lcOpenMissionDetails(id){
+ const m=lcEnsureMissions().find(x=>x.id===id);if(!m)return;
+ const done=lcMissionDone(m,selectedDate);
+ const repeat=m.repeat==='daily'?'يوميًا':m.repeat==='weekly'?'أسبوعيًا':'مرة واحدة';
+ lcMissionOverlay('<div class="eyebrow">MISSION DETAILS</div><h2>'+esc(m.title)+'</h2><p class="muted">'+esc(m.description||'لا توجد تفاصيل إضافية.')+'</p><div class="report"><b>التاريخ:</b> '+esc(m.date||'—')+'<br><b>الوقت:</b> '+esc(m.time||'غير محدد')+'<br><b>التكرار:</b> '+repeat+'</div><button type="button" class="btn" style="margin-top:14px" onclick="lcMissionSetDone(\''+esc(m.id)+'\',\''+esc(selectedDate)+'\','+(!done)+');document.getElementById(\'lcMissionOverlay\')?.remove()">'+(done?'إلغاء إكمال المهمة':'تسجيل المهمة كمكتملة')+'</button>');
+}
+function lcBindMissionActions(){
+ const root=$('#viewContent');if(!root||root.dataset.missionBound)return;root.dataset.missionBound='1';
+ root.addEventListener('click',e=>{
+  const cat=e.target.closest('[data-mission-category]');if(cat){lcOpenMissionCategory(cat.dataset.missionCategory);return;}
+  const detail=e.target.closest('[data-mission-detail]');if(detail){lcOpenMissionDetails(detail.dataset.missionDetail);return;}
+  const toggle=e.target.closest('[data-mission-toggle]');if(toggle){const id=toggle.dataset.missionToggle;lcMissionSetDone(id,selectedDate,!lcMissionDone(lcEnsureMissions().find(x=>x.id===id)||{},selectedDate));return;}
+  const del=e.target.closest('[data-mission-delete]');if(del){const id=del.dataset.missionDelete;if(!confirm('هل تريد حذف المهمة نهائيًا؟'))return;const old=lcEnsureMissions().length;state.missions=lcEnsureMissions().filter(x=>x.id!==id);if(save())render();else toast('تعذر حفظ التغيير.');}
+ });
+}
 
 function weekDates(s){let d=dateObj(s),idx=weekdayIndex(s),sat=new Date(d);sat.setDate(d.getDate()-idx);return Array.from({length:7},(_,i)=>{let x=new Date(sat);x.setDate(sat.getDate()+i);return iso(x)})}
 function reportHTML(r){if(!r)return '';let sc=calcScore(r),groups=r.configSnapshot||scoreConfig(),parts=groups.map(g=>{let value=Number(r.points?.[g.key]||0),max=g.items?g.items.reduce((a,x)=>a+x.points,0):g.points;return {title:g.title,value,max,pct:max?value/max:0,missing:g.items?g.items.filter((it,i)=>!r.checks?.[g.key+'_'+i]).map(x=>x.label):(!r.checks?.[g.key]?[g.title]:[])}});let best=[...parts].sort((a,b)=>b.pct-a.pct)[0],weak=[...parts].sort((a,b)=>a.pct-b.pct)[0],missing=parts.flatMap(x=>x.missing);let verdict=sc>=45?'أداء ممتاز جدًا. نتيجتك بتقول إنك التزمت بمعظم مسؤولياتك. حافظ على المستوى، لكن ما تعتبرش يومًا قويًا تصريحًا بالتوقف.':sc>=35?'أداء قوي، وفيه التزام واضح. لكن لسه عندك نقاط ضاعت وكان ممكن تكسبها. المطلوب منك تحافظ على اللي نجح وتشتغل بجد على أضعف جانب.':sc>=25?'أداؤك متوسط. عملت بعض المطلوب، لكن مستوى الالتزام مش ثابت كفاية. متخدعش نفسك بكلمة «حاولت»؛ حدد اللي عطلك وخد خطوة عملية بكرة.':'النتيجة ضعيفة النهارده، ولازم نعترف بده من غير تبرير. ده مش حكم على قيمتك كشخص، لكنه تقييم لاختياراتك النهارده. ابدأ من جديد بخطة أصغر والتزم بيها فعلًا.';let bestText=best?`${best.title} (${best.value}/${best.max})`:'لم تتوفر بيانات';let weakText=weak?`${weak.title} (${weak.value}/${weak.max})`:'لم تتوفر بيانات';let action=weak?.missing?.[0]||(weak&&weak.pct<1?`ارفع أداء «${weak.title}» غدًا`: 'حافظ على مستواك وراجع هدفًا واحدًا للتطوير');let strength=best&&best.pct>=.8?'دي نقطة قوة واضحة؛ حافظ عليها وخلّيها عادة ثابتة.':'دي أفضل نتيجة نسبيًا عندك اليوم، لكنها لسه محتاجة ثبات.';return `<div class="report" style="margin-bottom:16px"><b>تقريرك الصريح · ${sc}/50</b><p>${verdict}</p><div class="report-grid"><div class="report-stat report-good"><small>نقطة القوة اليوم</small><b>${esc(bestText)}</b><small>${strength}</small></div><div class="report-stat report-weak"><small>أضعف نقطة اليوم</small><b>${esc(weakText)}</b><small>${weak&&weak.pct<.5?'ده الجانب اللي محتاج اهتمام جاد.':'ما زال عندك مجال واضح للتحسين.'}</small></div></div><div class="report-action"><b>المطلوب منك بكرة:</b><br>${esc(action)}. اختار وقتًا محددًا ونفّذ قبل ما تنشغل بأي حاجة تانية.</div>${missing.length?`<p><b>حاجات ما اتعملتش:</b> ${esc(missing.slice(0,5).join('، '))}${missing.length>5?' وغيرها':''}.</p>`:'<p><b>أكملت كل معايير اليوم.</b> حافظ على الانضباط ده.</p>'}${r.note?`<p><b>ملاحظتك:</b> ${esc(r.note)}</p>`:''}<small class="notice">التقرير مبني على اختياراتك المسجلة، مش على تخمين أو حكم على شخصيتك.</small></div>`}
@@ -1715,12 +1817,17 @@ async function lcShowChapter(){
  catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
 }
 function lcAgpeyaView(){
- const sections=window.LC_AGPEYA_TEXT||[];
+ const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
- const tabs=sections.map((h,i)=>'<button class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcAgpeyaSelected='+i+';render()">'+esc(h.title)+'</button>').join('');
- const pages=selected?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">النص غير متاح حاليًا.</p>';
- return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة، والنص العربي كامل داخل التطبيق.</p><div class="grid">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
+ const tabs=sections.map((h,i)=>'<button type="button" class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" data-agpeya-index="'+i+'">'+esc(h.title)+'</button>').join('');
+ const pages=selected&&Array.isArray(selected.pages)?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">تعذر تحميل نص الصلاة. حدّث الصفحة وحاول مرة أخرى.</p>';
+ return '<div class="panel"><button type="button" class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة لعرض نصها كاملًا داخل التطبيق.</p><div class="grid lc-agpeya-tabs">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
 }
+function lcBindAgpeyaActions(){
+ const root=$('#viewContent');if(!root||root.dataset.agpeyaBound)return;root.dataset.agpeyaBound='1';
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-agpeya-index]');if(!b)return;const n=Number(b.dataset.agpeyaIndex);if(!Number.isInteger(n)||n<0||n>=(window.LC_AGPEYA_TEXT||[]).length)return;lcAgpeyaSelected=n;render();});
+}
+
 const lcAnnualBibleView=bibleView;
 bibleView=function(){
  if(lcReadingStage==='home')return lcReadingHome();
