@@ -1883,4 +1883,102 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 .lc-agpeya-page br{line-height:2.05}
 </style>
 <script src="./agpeya-ar.js"></script>
+
+<script id="lc-daily-tasks-override-v2">
+/* LC_DAILY_TASKS_OVERRIDE_V2: Replace the legacy XP reward missions screen with a personal daily checklist. */
+(function(){
+  const MAX_DAILY_TASKS = 10;
+  function lcDailyTaskStore(){
+    if(!Array.isArray(state.dailyMissions)) state.dailyMissions=[];
+    return state.dailyMissions;
+  }
+  function lcMissionsForDate(date){ return lcDailyTaskStore().filter(task=>task && task.date===date); }
+  function lcMissionDone(task,date){ return !!(task && task.doneDates && task.doneDates[date]); }
+  function lcDailyTasksView(){
+    const tasks=lcMissionsForDate(selectedDate);
+    const done=tasks.filter(task=>lcMissionDone(task,selectedDate)).length;
+    return `<div class="panel">
+      <div class="section-head"><h2>مهام اليوم</h2><span>${done} / ${tasks.length} مكتملة</span></div>
+      <p class="notice">اكتب مهامك الخاصة لليوم، وحدد وقتًا اختياريًا، وعلّم على كل مهمة عند إنجازها. المهام دي مرتبطة بمعيار الالتزام في تقييم اليوم، وقيمته 10 نقاط من غير أي XP أو مكافآت إضافية.</p>
+      <div class="goal-row" style="margin:14px 0">
+        <button class="btn secondary" type="button" onclick="lcDailyTaskMoveDate(-1)">اليوم السابق</button>
+        <input id="lcDailyTaskDate" type="date" value="${selectedDate}" onchange="lcDailyTaskSelectDate(this.value)" aria-label="تاريخ المهام">
+        <button class="btn secondary" type="button" onclick="lcDailyTaskMoveDate(1)">اليوم التالي</button>
+      </div>
+      <div class="bar" style="margin:12px 0"><i style="width:${tasks.length?done/tasks.length*100:0}%"></i></div>
+      <div class="field"><label for="lcDailyTaskName">مهمة جديدة</label><input id="lcDailyTaskName" maxlength="100" placeholder="مثال: مذاكرة الكيمياء"></div>
+      <div class="field"><label for="lcDailyTaskTime">الوقت (اختياري)</label><input id="lcDailyTaskTime" type="time"></div>
+      <button class="btn" type="button" onclick="lcDailyTaskAdd()" ${tasks.length>=MAX_DAILY_TASKS?'disabled':''}>+ إضافة مهمة</button>
+      ${tasks.length>=MAX_DAILY_TASKS?'<p class="notice">وصلت للحد الأقصى: 10 مهام في اليوم.</p>':''}
+      <div style="margin-top:18px">
+        ${tasks.length?tasks.map(task=>`<div class="lc-daily-mission">
+          <label class="lc-daily-mission-label">
+            <input type="checkbox" ${lcMissionDone(task,selectedDate)?'checked':''} onchange="lcDailyTaskToggle('${task.id}',this.checked)">
+            <b style="${lcMissionDone(task,selectedDate)?'text-decoration:line-through;opacity:.7':''}">${esc(task.title)}</b>
+            <small class="muted">${task.time?'الساعة '+esc(task.time):'من غير موعد محدد'}</small>
+          </label>
+          <button class="btn ghost" type="button" onclick="lcDailyTaskDelete('${task.id}')" aria-label="حذف المهمة">حذف</button>
+        </div>`).join(''):'<p class="muted">لسه مفيش مهام لليوم ده. أضف أول مهمة من فوق.</p>'}
+      </div>
+    </div>`;
+  }
+  window.lcMissionsForDate=lcMissionsForDate;
+  window.lcMissionDone=lcMissionDone;
+  window.lcDailyTaskSelectDate=function(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;
+    selectedDate=value;render();
+  };
+  window.lcDailyTaskMoveDate=function(delta){
+    const d=dateObj(selectedDate);d.setDate(d.getDate()+delta);
+    selectedDate=iso(d);render();
+  };
+  window.lcDailyTaskAdd=function(){
+    const input=document.getElementById('lcDailyTaskName');
+    const time=document.getElementById('lcDailyTaskTime');
+    const title=(input?.value||'').trim();
+    if(!title){toast('اكتب اسم المهمة الأول');return}
+    const tasks=lcMissionsForDate(selectedDate);
+    if(tasks.length>=MAX_DAILY_TASKS){toast('أقصى عدد 10 مهام في اليوم');return}
+    lcDailyTaskStore().push({id:'dt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),date:selectedDate,title,time:time?.value||'',doneDates:{}});
+    save();render();
+  };
+  window.lcDailyTaskToggle=function(id,checked){
+    const task=lcDailyTaskStore().find(x=>x.id===id&&x.date===selectedDate);
+    if(!task)return;
+    if(!task.doneDates||typeof task.doneDates!=='object')task.doneDates={};
+    task.doneDates[selectedDate]=!!checked;
+    save();render();
+  };
+  window.lcDailyTaskDelete=function(id){
+    state.dailyMissions=lcDailyTaskStore().filter(x=>x.id!==id);
+    save();render();
+  };
+  if(typeof LC_TX!=='undefined' && LC_TX.Arabic) LC_TX.Arabic.missions='مهام اليوم';
+  if(typeof LC_TX!=='undefined' && LC_TX.English) LC_TX.English.missions='Daily Tasks';
+  const oldDailyHub=lcDailyHubView;
+  lcDailyHubView=function(){
+    return oldDailyHub().replaceAll('المهام والمكافآت','مهام اليوم').replaceAll('Missions & rewards','Daily Tasks');
+  };
+  const previousRenderView=renderView;
+  renderView=function(){
+    if(active==='missions'){
+      const target=document.getElementById('viewContent');
+      if(target)target.innerHTML=lcDailyTasksView();
+      const title=document.getElementById('viewTitle');
+      if(title)title.textContent='مهام اليوم';
+      return;
+    }
+    return previousRenderView();
+  };
+  const previousPunctualGroup=punctualGroup;
+  punctualGroup=function(){
+    const tasks=lcMissionsForDate(selectedDate);
+    if(tasks.length){
+      return {key:'punctual',title:'الالتزام بمهام ومواعيد اليوم',items:splitTen(tasks.map(task=>task.title+(task.time?' - الساعة '+task.time:'')))};
+    }
+    return previousPunctualGroup();
+  };
+})();
+</script>
+
 </body></html>
