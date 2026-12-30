@@ -1981,4 +1981,50 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 })();
 </script>
 
+
+<script id="lc-daily-hub-nav-v1">
+/* LC_DAILY_HUB_NAV_V1: Keep the five Daily Hub destinations available as a top navigation bar. */
+(function(){
+  const dailyItems=[
+    {id:'checkin',label:'تقييم اليوم',icon:'✓'},
+    {id:'plan',label:'خطة يومي',icon:'📋'},
+    {id:'missions',label:'مهام اليوم',icon:'🎯'},
+    {id:'activities',label:'إنجازاتي',icon:'🏆'},
+    {id:'stats',label:'الإحصائيات',icon:'▥'}
+  ];
+  const dailySet=new Set(dailyItems.map(x=>x.id));
+  window.lcDailyGo=function(id){
+    if(!dailySet.has(id))return;
+    active=id;render();
+  };
+  const oldHub=lcDailyHubView;
+  lcDailyHubView=function(){
+    return oldHub()
+      .replaceAll('المهام والمكافآت','مهام اليوم')
+      .replaceAll('Missions & rewards','Daily Tasks');
+  };
+  const oldRender=renderView;
+  renderView=function(){
+    oldRender();
+    if(!dailySet.has(active))return;
+    const host=document.getElementById('viewContent');
+    if(!host)return;
+    const nav='<div class="lc-daily-subnav" aria-label="أقسام يومي">'+
+      '<button class="btn ghost" type="button" onclick="active=\'daily\';render()">← يومي</button>'+
+      dailyItems.map(item=>'<button class="btn '+(item.id===active?'lc-daily-active':'secondary')+'" type="button" '+(item.id===active?'aria-current="page"':'')+' onclick="lcDailyGo(\''+item.id+'\')"><span>'+item.icon+'</span> '+item.label+'</button>').join('')+
+      '</div>';
+    host.insertAdjacentHTML('afterbegin',nav);
+  };
+  const style=document.createElement('style');
+  style.id='lc-daily-hub-nav-style';
+  style.textContent=`
+    .lc-daily-subnav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:0 0 14px;border:1px solid var(--line,#29435a);border-radius:14px;background:rgba(8,20,34,.96);backdrop-filter:blur(12px)}
+    .lc-daily-subnav .btn{flex:1 1 135px;min-width:0;white-space:nowrap}
+    .lc-daily-subnav .lc-daily-active{background:var(--lime,#c5f36b);color:#101827;border:1px solid var(--lime,#c5f36b)}
+    @media(max-width:520px){.lc-daily-subnav{gap:6px;padding:8px}.lc-daily-subnav .btn{flex:1 1 calc(50% - 6px);font-size:11px;padding:9px 7px}}
+  `;
+  if(!document.getElementById(style.id))document.head.appendChild(style);
+})();
+</script>
+
 </body></html>
