@@ -1664,47 +1664,66 @@ window.addEventListener('pagehide',()=>{flushCloud();});
 
 </style>
 </script>
-<style id="lc-mobile-single-original-nav">
-@media(max-width:950px){
-  .app>.sidebar,.app .sidebar{display:block!important;visibility:visible!important;pointer-events:auto!important}
-  .sidebar{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:none!important;z-index:50!important}
-  .sidebar .nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:4px!important;width:100%!important;overflow:visible!important}
-  .sidebar .nav button{min-width:0!important;width:100%!important;white-space:normal!important;font-size:10px!important}
-  .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+
+
+
+
+<script id="lc-2027-reading-calendar-rebuild">
+/* Unified reading navigation and a real-date calendar cursor. */
+let lcReadingStage='home', lcReadingTestament='old', lcAgpeyaSelected=0;
+let lcCalendarCursor=new Date();
+function lcReadingHome(){
+ return '<div class="panel"><div class="eyebrow">READING CENTER</div><h2>القراءة</h2><p class="muted">اختار القسم اللي عايز تفتحه.</p><div class="grid"><button class="btn" onclick="lcReadingStage=\'testament\';render()">📖 الكتاب المقدس</button><button class="btn secondary" onclick="lcReadingStage=\'agpeya\';render()">🙏 الأجبية</button></div><div class="panel" style="margin-top:14px"><h3>خطة القراءة السنوية</h3><p class="muted">الخطة اليومية منفصلة عن التصفح الحر للأسفار.</p><button class="btn secondary" onclick="lcReadingStage=\'annual\';render()">افتح خطة السنة</button></div></div>';
 }
-</style>
-<style id="lc-mobile-single-nav-v2">
-@media(max-width:950px){
-  #root .app>.sidebar{display:none!important}
-  #lcMobileNavSingle{display:grid!important;position:fixed!important;z-index:100000!important;left:0!important;right:0!important;bottom:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;background:#081321!important;border-top:1px solid #365675!important;box-shadow:0 -8px 26px #0009!important}
-  #lcMobileNavSingle button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:4px 1px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#a9bfd3!important;font-size:10px!important;font-weight:600!important;line-height:1.2!important}
-  #lcMobileNavSingle button.active{background:#173650!important;border-color:#477da3!important;color:#d9f1ff!important}
-  #lcMobileNavSingle .ico{font-size:19px!important;line-height:1!important}
-  .main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+function lcBibleTestaments(){
+ return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الكتاب المقدس</h2><p class="muted">اختار العهد.</p><div class="grid"><button class="btn" onclick="lcReadingTestament=\'old\';lcReadingStage=\'books\';render()">العهد القديم</button><button class="btn secondary" onclick="lcReadingTestament=\'new\';lcReadingStage=\'books\';render()">العهد الجديد</button></div></div>';
 }
-@media(min-width:951px){#lcMobileNavSingle{display:none!important}}
-</style>
-<script id="lc-mobile-single-nav-v2-script">
-(function(){
- const items=[['home','⌂','الرئيسية'],['checkin','✓','تقييم اليوم'],['notifications','♧','الإشعارات'],['plan','▤','خطة يومي'],['bible','✧','القراءة']];
- function ensure(){
-   let bar=document.getElementById('lcMobileNavSingle');
-   if(!bar){bar=document.createElement('nav');bar.id='lcMobileNavSingle';bar.setAttribute('aria-label','التنقل الرئيسي');document.body.appendChild(bar);}
-   bar.innerHTML=items.map(([view,ico,label])=>'<button type="button" data-lc-mobile-view="'+view+'"><span class="ico">'+ico+'</span><span>'+label+'</span></button>').join('');
-   bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.lcMobileView;render();sync();}));
-   sync();
+function lcBibleBooks(){
+ const books=lcReadingTestament==='old'?BIBLE_OT_ORDER:BIBLE_NT_ORDER;
+ return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'testament\';render()">← العهدان</button><h2 style="margin-top:12px">'+(lcReadingTestament==='old'?'العهد القديم':'العهد الجديد')+'</h2><p class="muted">اختار السفر لعرض الإصحاحات داخليًا.</p><div class="grid">'+books.map(k=>'<button class="btn secondary" onclick="lcOpenBook(\''+k.replace(/'/g,"\\'")+'\')">'+esc(BIBLE_AR_NAMES[k]||k)+'</button>').join('')+'</div></div>';
+}
+async function lcOpenBook(book){
+ bibleBrowseBook=book;lcReadingStage='chapter';render();
+ const pick=document.getElementById('lcChapterSelect'),status=document.getElementById('lcChapterStatus');
+ try{const data=await fetchBibleBook(book);if(!pick)return;pick.innerHTML=data.chapters.map(ch=>'<option value="'+Number(ch.chapter)+'">'+Number(ch.chapter)+'</option>').join('');if(status)status.textContent='اختار رقم الإصحاح.';}
+ catch(e){if(status)status.textContent='تعذر تحميل فهرس السفر حاليًا. جرّب بعد التأكد من الاتصال.';}
+}
+function lcBibleChapter(){
+ return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'books\';render()">← قائمة الأسفار</button><h2 style="margin-top:12px">'+esc(BIBLE_AR_NAMES[bibleBrowseBook]||bibleBrowseBook)+'</h2><div class="field"><label>الإصحاح</label><select id="lcChapterSelect"><option value="1">جاري تحميل الإصحاحات…</option></select></div><button class="btn" onclick="lcShowChapter()">اعرض الإصحاح</button><p id="lcChapterStatus" class="muted">جاري تجهيز فهرس الإصحاحات…</p><div id="lcChapterText" style="margin-top:16px"></div></div>';
+}
+async function lcShowChapter(){
+ const n=Number(document.getElementById('lcChapterSelect')?.value||1),out=document.getElementById('lcChapterText');if(!out)return;
+ out.innerHTML='<p class="muted">جاري تحميل النص…</p>';
+ try{const data=await fetchBibleBook(bibleBrowseBook),ch=data.chapters.find(x=>Number(x.chapter)===n);if(!ch?.verses?.length)throw new Error('missing');out.innerHTML='<h3>'+esc(BIBLE_AR_NAMES[bibleBrowseBook]||bibleBrowseBook)+' — إصحاح '+n+'</h3>'+ch.verses.map(v=>'<p class="verse"><b>'+esc(v.number)+'</b>'+esc(v.text||'')+'</p>').join('');}
+ catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
+}
+function lcAgpeyaView(){
+ const hours=[['باكر','صلاة بداية اليوم'],['الثالثة','صلاة الساعة الثالثة'],['السادسة','صلاة الساعة السادسة'],['التاسعة','صلاة الساعة التاسعة'],['الغروب','صلاة الغروب'],['النوم','صلاة النوم'],['نصف الليل','صلاة نصف الليل']];
+ return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><div class="eyebrow" style="margin-top:12px">COPTIC ORTHODOX PRAYER BOOK</div><h2>الأجبية</h2><p class="muted">اختار الساعة لعرض تفاصيلها داخل التطبيق.</p><div class="grid">'+hours.map((h,i)=>'<button class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcAgpeyaSelected='+i+';render()">'+h[0]+'</button>').join('')+'</div><div class="report-action" style="margin-top:16px"><h3>'+hours[lcAgpeyaSelected][0]+'</h3><p>'+hours[lcAgpeyaSelected][1]+'</p><p class="notice">مهم: نصوص الأجبية الكاملة المعتمدة لم تُدمج في ملفات التطبيق الحالية؛ لذلك لن أعرض ملخصًا على أنه الصلاة كاملة. يلزم إدخال نص موثوق كامل قبل اعتبار هذا القسم مكتملًا.</p></div></div>';
+}
+const lcAnnualBibleView=bibleView;
+bibleView=function(){
+ if(lcReadingStage==='home')return lcReadingHome();
+ if(lcReadingStage==='testament')return lcBibleTestaments();
+ if(lcReadingStage==='books')return lcBibleBooks();
+ if(lcReadingStage==='chapter')return lcBibleChapter();
+ if(lcReadingStage==='agpeya')return lcAgpeyaView();
+ return lcAnnualBibleView();
+};
+function calendarView(){
+ const y=lcCalendarCursor.getFullYear(),m=lcCalendarCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+1)%7,days=new Date(y,m+1,0).getDate(),today=iso(new Date());
+ let cells='';for(let i=0;i<offset;i++)cells+='<div class="cal-day empty"></div>';
+ for(let d=1;d<=days;d++){
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');let cl='cal-day';
+  if(key===selectedDate)cl+=' selected';if(key===today)cl+=' today';if(y===2027&&isHoliday(key))cl+=' holiday';if(getRecord(key))cl+=' done';
+  cells+='<button class="'+cl+'" onclick="lcSelectCalendarDate(\''+key+'\')">'+d+(getRecord(key)?'<span class="dot"></span>':'')+'</button>';
  }
- function sync(){
-   const mobile=window.matchMedia('(max-width:950px)').matches;
-   document.querySelectorAll('#root .app>.sidebar').forEach(el=>el.style.setProperty('display',mobile?'none':'','important'));
-   document.querySelectorAll('#root nav').forEach(el=>{if(el.id!=='lcMobileNavSingle')el.style.setProperty('display',mobile?'none':'','important')});
-   const bar=document.getElementById('lcMobileNavSingle');
-   if(bar)bar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lcMobileView===active));
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
- window.addEventListener('resize',sync,{passive:true});
- const root=document.getElementById('root');
- if(root){new MutationObserver(()=>sync()).observe(root,{childList:true,subtree:true});}
-})();
+ const count=y===2027?Array.from({length:days},(_,i)=>getRecord(y+'-'+String(m+1).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'))).filter(Boolean).length:0;
+ const points=y===2027?Array.from({length:days},(_,i)=>calcScore(getRecord(y+'-'+String(m+1).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')))).reduce((a,b)=>a+b,0):0;
+ return '<div class="panel"><div class="section-head"><h3>التقويم · '+appMonths()[m]+' '+y+'</h3><div class="month-nav"><button onclick="lcChangeCalendarMonth(-1)">→</button><b>'+String(m+1).padStart(2,'0')+' / '+y+'</b><button onclick="lcChangeCalendarMonth(1)">←</button></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn secondary" onclick="lcCalendarCursor=new Date();render()">العودة لليوم</button><button class="btn ghost" onclick="lcCalendarCursor=new Date(2027,0,1);render()">موسم 2027</button></div><div class="calendar-grid">'+appDays().map(x=>'<div class="cal-head">'+x+'</div>').join('')+cells+'</div><p class="notice" style="margin-top:14px">إطار اليوم يحدد تاريخ النهارده، والعلامة الخضراء بتوضح الأيام اللي لها تقييم محفوظ في الموسم.</p></div><div class="two" style="margin-top:16px"><div class="panel"><div class="section-head"><h3>تفاصيل اليوم المحدد</h3><span>'+selectedDate+'</span></div><div class="task-row"><span>المهام المجدولة</span><b>'+dayTasks(selectedDate).length+'</b></div>'+dayTasks(selectedDate).map(t=>'<div class="task-row"><div><b>'+esc(t.name)+'</b><small>'+esc(t.time)+'</small></div><span class="tag">'+esc(t.type)+'</span></div>').join('')+'<div class="task-row"><span>نتيجة اليوم</span><b>'+(getRecord(selectedDate)?calcScore(getRecord(selectedDate))+'/50':'لم يتم التقييم')+'</b></div><button class="btn" style="margin-top:12px" onclick="active=\'checkin\';render()">قيّم اليوم المحدد</button></div><div class="panel"><h3>ملخص الشهر</h3><div class="stat"><small>أيام تم تقييمها ضمن موسم 2027</small><strong>'+count+' / '+days+'</strong></div><div class="stat"><small>إجمالي النقاط</small><strong>'+points+'</strong></div></div></div>';
+}
+function lcSelectCalendarDate(s){selectedDate=s;lcCalendarCursor=new Date(Number(s.slice(0,4)),Number(s.slice(5,7))-1,1);active='calendar';render();}
+function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor.getFullYear(),lcCalendarCursor.getMonth()+delta,1);render();}
 </script>
+
 </body></html>
