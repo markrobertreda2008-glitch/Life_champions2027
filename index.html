@@ -1780,10 +1780,21 @@ function lcBibleChapter(){
 async function lcShowChapter(){
  const n=Number(document.getElementById('lcChapterSelect')?.value||1),out=document.getElementById('lcChapterText');if(!out)return;
  out.innerHTML='<p class="muted">جاري تحميل النص…</p>';
- try{const data=await fetchBibleBook(bibleBrowseBook),ch=data.chapters.find(x=>Number(x.chapter)===n);if(!ch?.verses?.length)throw new Error('missing');out.innerHTML='<h3>'+esc(BIBLE_AR_NAMES[bibleBrowseBook]||bibleBrowseBook)+' — إصحاح '+n+'</h3>'+ch.verses.map(v=>'<p class="verse"><b>'+esc(v.number)+'</b>'+esc(v.text||'')+'</p>').join('');}
- catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
+ try{
+  const data=await fetchBibleBook(bibleBrowseBook),chapters=Array.isArray(data.chapters)?data.chapters:[],idx=chapters.findIndex(x=>Number(x.chapter)===n),ch=chapters[idx];
+  if(!ch?.verses?.length)throw new Error('missing');
+  window.lcBibleChapterData={book:bibleBrowseBook,chapters};
+  out.innerHTML='<h3>'+esc(BIBLE_AR_NAMES[bibleBrowseBook]||bibleBrowseBook)+' — إصحاح '+n+'</h3>'+ch.verses.map(v=>'<p class="verse"><b>'+esc(v.number)+'</b>'+esc(v.text||'')+'</p>').join('')+
+   '<div class="lc-bible-page-nav"><button class="btn secondary" type="button" '+(idx<=0?'disabled':'')+' onclick="lcBibleMoveChapter(-1)">← الإصحاح السابق</button><button class="btn" type="button" '+(idx>=chapters.length-1?'disabled':'')+' onclick="lcBibleMoveChapter(1)">الإصحاح التالي →</button></div>';
+ }catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
 }
-let lcAgpeyaPageIndex=0;
+window.lcBibleMoveChapter=function(delta){
+ const data=window.lcBibleChapterData,select=document.getElementById('lcChapterSelect');
+ if(!data||data.book!==bibleBrowseBook||!select)return;
+ const current=data.chapters.findIndex(x=>Number(x.chapter)===Number(select.value)),next=current+Number(delta||0);
+ if(next<0||next>=data.chapters.length)return;
+ select.value=String(data.chapters[next].chapter);lcShowChapter();
+};
 function lcAgpeyaView(){
  const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
@@ -2111,11 +2122,11 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
  flush();return out;
 }
 function lcAgpeyaSplitPages(sourcePages){
- const allLines=(sourcePages||[]).flatMap(p=>String(p?.text||'').replace(/\\r/g,'').split('\\n'));
- const start=/^(?:المزمور\\s|المزمور$|البولس$|الإنجيل$|إنجيل\\s|القطع$|الطرح$|الذكصولوجية$|اللبش$|الصلاة الربانية|صلاة الشكر|صلاة\\s|صالة\\s|تسبحة\\s|بدء الصلاة|بدء صالة|من إيمان الكنيسة)/;
+ const allLines=(sourcePages||[]).flatMap(p=>String(p?.text||'').replace(/\r/g,'').split(/\n/));
+ const isSectionStart=line=>/^(?:بدء\s*(?:الصلاة|الصالة)|بدءا\s*حسنا|المزمور(?:\s|$)|طلبة(?:\s|$)|البولس(?:\s|$)|الإنجيل(?:\s|$)|إنجيل(?:\s|$)|القطع(?:\s|$)|الطرح(?:\s|$)|الذكصولوجية(?:\s|$)|اللبش(?:\s|$)|الصلاة الربانية|صلاة الشكر|صلاة(?:\s|$)|صالة(?:\s|$)|تسبحة(?:\s|$)|من إيمان الكنيسة)/.test(line);
  const result=[];let current=[];
- const push=()=>{const text=current.join('\\n').trim();if(text)result.push({text});current=[];};
- for(const raw of allLines){const line=String(raw||'').trim();if(!line)continue;if(start.test(line)&&current.length)push();current.push(line);}
+ const push=()=>{const text=current.join('\n').trim();if(text){result.push({title:text.split('\n')[0].trim(),text});}current=[];};
+ for(const raw of allLines){const line=String(raw||'').trim();if(!line)continue;if(isSectionStart(line)&&current.length)push();current.push(line);}
  push();return result.length?result:(sourcePages||[]);
 }
 window.lcAgpeyaView=function(){
@@ -2135,13 +2146,13 @@ window.lcAgpeyaView=function(){
   '<section class="lc-agpeya-section-picker"><div class="lc-agpeya-section-title"><h3>فهرس الأجبية</h3><span>المقدمة + '+sections.length+' ساعات</span></div><div class="lc-agpeya-tabs">'+tabs+'</div></section>'+
   '<section class="lc-agpeya-reader"><div class="lc-agpeya-reader-head"><div><span class="lc-agpeya-kicker">'+(isIntro?'الصلوات المشتركة':'الصلاة المختارة')+'</span><h3>'+(isIntro?'مقدمة كل ساعة':safe(selected.title))+'</h3></div><label class="lc-agpeya-jump">انتقل إلى المحتوى<select aria-label="انتقل إلى المحتوى" onchange="lcAgpeyaGoPage(this.value)">'+opts+'</select></label></div>'+
   '<div class="lc-agpeya-progress"><span style="width:'+progress+'%"></span></div><div class="lc-agpeya-page-meta"><span>'+(isIntro?'صلاة ':'صفحة ')+(lcAgpeyaPageIndex+1)+' من '+pages.length+'</span><span>'+Math.round(progress)+'%</span></div>'+
-  '<article class="lc-agpeya-page lc-agpeya-page-structured" dir="rtl"><h3 class="lc-agpeya-content-title">'+safe(page.title||'')+'</h3><div class="lc-agpeya-text">'+formatText(page.text)+'</div></article>'+
+  '<article class="lc-agpeya-page lc-agpeya-page-structured" dir="rtl"><h3 class="lc-agpeya-content-title">'+safe(page.title||selected?.title||'')+'</h3><div class="lc-agpeya-text">'+formatText(page.text)+'</div></article>'+
   '<div class="lc-agpeya-page-nav"><button class="btn secondary" type="button" '+(lcAgpeyaPageIndex===0?'disabled':'')+' onclick="lcAgpeyaMovePage(-1)">← السابق</button><button class="btn" type="button" '+(lcAgpeyaPageIndex>=pages.length-1?'disabled':'')+' onclick="lcAgpeyaMovePage(1)">التالي →</button></div></section></div>';
  };
  window.lcSelectAgpeya=function(index){const n=Number(index),sections=window.LC_AGPEYA_TEXT||[];if(n===-1){lcAgpeyaSelected=-1;lcAgpeyaPageIndex=0;render();return;}if(!Number.isInteger(n)||n<0||n>=sections.length)return;lcAgpeyaSelected=n;lcAgpeyaPageIndex=0;render();};
  window.lcAgpeyaMovePage=function(delta){const pages=lcAgpeyaSelected===-1?intro:(window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[]);lcAgpeyaPageIndex=Math.max(0,Math.min(pages.length-1,lcAgpeyaPageIndex+Number(delta||0)));render();};
  window.lcAgpeyaGoPage=function(index){const pages=lcAgpeyaSelected===-1?intro:(window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[]);const n=Number(index);if(!Number.isInteger(n)||n<0||n>=pages.length)return;lcAgpeyaPageIndex=n;render();};
- const style=document.createElement('style');style.id='lc-agpeya-structured-v2-style';style.textContent='.lc-agpeya-page-structured{min-height:320px}.lc-agpeya-content-title{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #d7d4ca;color:#263746;font-size:clamp(20px,2vw,25px);text-align:center}.lc-agpeya-block-title{margin:24px 0 8px;padding:8px 12px;border-right:4px solid #a3bf55;border-radius:5px;background:#edf0e6;color:#263746;font-size:clamp(17px,1.6vw,20px);text-align:right}.lc-agpeya-text p{margin:0 0 16px;line-height:2.15;text-align:justify}.lc-agpeya-text p+p{padding-top:2px}.lc-agpeya-tab small{grid-column:2}';
+ const style=document.createElement('style');style.id='lc-agpeya-structured-v2-style';style.textContent='.lc-agpeya-page-structured{min-height:320px}.lc-agpeya-content-title{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #d7d4ca;color:#263746;font-size:clamp(20px,2vw,25px);text-align:center}.lc-agpeya-block-title{margin:24px 0 8px;padding:8px 12px;border-right:4px solid #a3bf55;border-radius:5px;background:#edf0e6;color:#263746;font-size:clamp(17px,1.6vw,20px);text-align:right}.lc-agpeya-text p{margin:0 0 16px;line-height:2.15;text-align:justify}.lc-agpeya-text p+p{padding-top:2px}.lc-agpeya-tab small{grid-column:2}.lc-bible-page-nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px}.lc-bible-page-nav .btn{flex:1}@media(max-width:520px){.lc-bible-page-nav{gap:7px}.lc-bible-page-nav .btn{font-size:12px;padding:10px 7px}}';
  document.head.appendChild(style);
 })();
 </script>
