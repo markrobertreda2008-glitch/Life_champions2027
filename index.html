@@ -1700,4 +1700,115 @@ window.addEventListener('pagehide',()=>{flushCloud();});
   }
 }
 </style>
+
+<script id="life-2027-notifications-beta">
+(function(){
+  if(!window.state || !window.renderView) return;
+  state.notifications=Array.isArray(state.notifications)?state.notifications:[];
+  const escN=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function makeDailyAdvice(record,date){
+    const score=calcScore(record),pct=Math.round(score/50*100),groups=record.configSnapshot||[];
+    const rows=groups.map(g=>{
+      const max=g.items?g.items.reduce((a,x)=>a+Number(x.points||0),0):Number(g.points||10);
+      const value=Number(record.points?.[g.key]||0);
+      const missing=g.items?g.items.filter((it,i)=>!record.checks?.[g.key+'_'+i]).map(it=>it.label):(!record.checks?.[g.key]?[g.title]:[]);
+      return {title:g.title,value,max,missing,pct:max?value/max:0};
+    });
+    const weak=[...rows].sort((a,b)=>a.pct-b.pct)[0];
+    const strong=[...rows].sort((a,b)=>b.pct-a.pct)[0];
+    let level,title,advice,headline;
+    if(pct>=90){
+      level='ممتاز';title='يوم يستحق التقدير';
+      headline='أداؤك اليوم '+pct+'% — '+score+' من 50 نقطة.';
+      advice='النتيجة دي مش مجرد رقم؛ دي علامة إنك التزمت بمعظم اللي حددته لنفسك. حافظ على العادات اللي ساعدتك، ومتخليش نجاح النهارده يتحول لضغط إن كل يوم لازم يبقى مثالي. اختار تحدي واحد صغير تطوره بكرة.';
+    }else if(pct>=70){
+      level='قوي';title='تقدم واضح، وخطوة ناقصة';
+      headline='أداؤك اليوم '+pct+'% — '+score+' من 50 نقطة.';
+      advice='أنت أنجزت جزءًا كبيرًا من المطلوب، وده تقدم حقيقي. متكتفيش بالنتيجة؛ راجع النقطة الأضعف وحدد لها وقتًا واضحًا بكرة. الاستمرار أهم من يوم قوي يتبعه انقطاع.';
+    }else if(pct>=50){
+      level='متوسط';title='محتاج تثبّت إيقاعك';
+      headline='أداؤك اليوم '+pct+'% — '+score+' من 50 نقطة.';
+      advice='فيه حاجات اتعملت، لكن الالتزام لسه مش ثابت. بدل ما تحاول تصلح كل حاجة مرة واحدة، اختار بندًا واحدًا ناقصًا وابدأ به بدري بكرة. خليك صريح مع نفسك: إيه اللي عطلك، وإيه التغيير العملي اللي يمنع تكراره؟';
+    }else{
+      level='يحتاج تحسين';title='راجع يومك وابدأ بخطوة قابلة للتنفيذ';
+      headline='أداؤك اليوم '+pct+'% — '+score+' من 50 نقطة.';
+      advice='النتيجة أقل من المستوى المطلوب، وده محتاج مواجهة هادئة مش تبرير ولا جلد للذات. اليوم ده لا يحدد قيمتك؛ هو بيوضح إن الخطة أو التنفيذ محتاجين تعديل. اختار أهم مسؤولية فاتتك، صغّرها لخطوة واضحة، وحدد لها موعدًا محددًا بكرة.';
+    }
+    const weakText=weak?weak.title+' ('+weak.value+'/'+weak.max+')':'غير متاح';
+    const strongText=strong?strong.title+' ('+strong.value+'/'+strong.max+')':'غير متاح';
+    const missed=weak?.missing?.slice(0,3)||[];
+    const detail='أقوى جانب: '+strongText+'. أضعف جانب: '+weakText+'.';
+    const note=String(record.note||'').trim();
+    return {id:'daily-'+date,kind:'daily-report',date,score,pct,level,title,headline,advice,detail,missed,note,createdAt:new Date().toISOString(),read:false};
+  }
+  function notificationHTML(n){
+    return '<article class="panel" style="margin-bottom:12px"><div class="section-head"><h3>'+escN(n.title)+'</h3><span>'+escN(n.date)+'</span></div><div class="score-big" style="font-size:34px">'+n.pct+'% <small style="font-size:14px;color:var(--muted)">'+n.score+'/50</small></div><p><b>'+escN(n.headline)+'</b></p><p>'+escN(n.advice)+'</p><div class="notice">'+escN(n.detail)+'</div>'+(n.missed?.length?'<p class="muted"><b>ابدأ بتحسين:</b> '+escN(n.missed.join('، '))+'</p>':'')+(n.note?'<p class="muted"><b>ملاحظتك المسجلة:</b> '+escN(n.note)+'</p>':'')+'</article>';
+  }
+  function notificationsView(){
+    const list=[...state.notifications].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    return '<div class="panel"><div class="section-head"><h3>سجل إشعاراتك</h3><span>'+list.length+' تقرير محفوظ</span></div><p class="muted">كل تقرير مرتبط بالتقييم الذي حفظته، وبيحتفظ بنتيجتك والنصيحة الخاصة بيومك.</p></div>'+(list.length?list.map(notificationHTML).join(''):'<div class="panel"><h3>لسه مفيش تقارير</h3><p class="muted">أول ما تحفظ تقييم يومك، هتلاقي نتيجتك ونصيحتك هنا.</p><button class="btn" onclick="active=\'checkin\';render()">ابدأ تقييم اليوم</button></div>');
+  }
+  const oldTitle=viewTitle;
+  viewTitle=function(){return active==='notifications'?'الإشعارات':oldTitle()};
+  const oldRenderView=renderView;
+  renderView=function(){if(active==='notifications'){$('#viewContent').innerHTML=notificationsView();return;}oldRenderView();};
+  const oldSaveCheckin=saveCheckin;
+  saveCheckin=function(){
+    oldSaveCheckin();
+    const record=state.records?.[selectedDate];if(!record)return;
+    const n=makeDailyAdvice(record,selectedDate);
+    state.notifications=state.notifications.filter(x=>x.id!==n.id);
+    state.notifications.unshift(n);
+    if(state.notifications.length>120)state.notifications.length=120;
+    save();
+    try{
+      const ctx=window.LR_FIREBASE_CONTEXT?.();
+      if(ctx?.db&&ctx.uid&&ctx.ready){
+        ctx.db.collection('users').doc(ctx.uid).collection('appData').doc('notifications').set({
+          kind:'notifications',items:state.notifications,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true}).catch(e=>console.warn('Notification history cloud save failed',e));
+      }
+    }catch(e){}
+    try{
+      if('Notification' in window&&Notification.permission==='granted'){
+        new Notification('LIFE CHAMPIONSHIP · تقرير يومك',{body:n.pct+'% — '+n.score+'/50. '+n.level+': '+n.advice.slice(0,105),tag:'daily-report-'+selectedDate,icon:'./icon.svg'});
+      }
+    }catch(e){}
+    if(active==='notifications')render();
+  };
+  function installNavigation(){
+    const app=document.querySelector('.app'),main=document.querySelector('.main'),top=document.querySelector('.top');
+    if(!app||!main||!top||document.getElementById('lcBottomNav'))return;
+    const nav=document.createElement('nav');nav.id='lcBottomNav';nav.setAttribute('aria-label','التنقل الرئيسي');
+    const items=[['home','⌂','الرئيسية'],['checkin','✓','تقييم'],['notifications','♧','الإشعارات'],['plan','▤','خطة يومي'],['profilemenu','☰','المزيد']];
+    nav.innerHTML=items.map(([id,ico,label])=>'<button type="button" data-lcnav="'+id+'" class="'+(active===id?'active':'')+'"><span>'+ico+'</span><small>'+label+'</small></button>').join('');
+    app.appendChild(nav);
+    const menu=document.createElement('div');menu.id='lcMoreMenu';menu.innerHTML='<div class="lc-menu-backdrop" data-close="1"></div><section class="lc-menu-sheet"><div class="section-head"><h3>المزيد</h3><button type="button" data-close="1" class="btn ghost">إغلاق</button></div><button data-view="calendar">التقويم</button><button data-view="bible">خطة القراءة</button><button data-view="activities">إنجازاتي</button><button data-view="stats">الإحصائيات</button><button data-view="settings">الإعدادات</button></section>';
+    app.appendChild(menu);
+    nav.addEventListener('click',e=>{
+      const b=e.target.closest('[data-lcnav]');if(!b)return;
+      if(b.dataset.lcnav==='profilemenu'){menu.classList.add('open');return;}
+      active=b.dataset.lcnav;render();
+    });
+    menu.addEventListener('click',e=>{
+      if(e.target.closest('[data-close]')){menu.classList.remove('open');return;}
+      const b=e.target.closest('[data-view]');if(b){active=b.dataset.view;menu.classList.remove('open');render();}
+    });
+  }
+  const oldRender=render;
+  render=function(){oldRender();installNavigation();const nav=document.getElementById('lcBottomNav');if(nav)nav.querySelectorAll('[data-lcnav]').forEach(b=>b.classList.toggle('active',b.dataset.lcnav===active));};
+  const style=document.createElement('style');style.textContent=`
+    .sidebar{display:none!important}
+    #lcBottomNav{position:fixed;z-index:9990;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(12,19,32,.97);border-top:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px)}
+    #lcBottomNav button{border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 2px;border-radius:12px;min-width:0}
+    #lcBottomNav button span{font-size:20px;line-height:1.1}#lcBottomNav button small{font-size:10px}#lcBottomNav button.active{color:var(--lime);background:rgba(255,255,255,.06)}
+    .main{padding-bottom:90px!important}
+    #lcMoreMenu{display:none;position:fixed;inset:0;z-index:9995}#lcMoreMenu.open{display:block}
+    .lc-menu-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.58)}
+    .lc-menu-sheet{position:absolute;right:12px;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));background:#111c2d;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;box-shadow:0 18px 50px #0008}
+    .lc-menu-sheet>button{display:block;width:100%;text-align:right;border:0;border-top:1px solid rgba(255,255,255,.07);padding:14px 8px;background:transparent;color:var(--text);font:inherit}
+    @media(min-width:951px){#lcBottomNav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,80vw);border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:18px 18px 0 0}.lc-menu-sheet{left:auto;width:360px;right:max(24px,calc((100vw - 1200px)/2))}}
+  `;document.head.appendChild(style);
+})();
+</script>
 </body></html>
