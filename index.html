@@ -1756,7 +1756,7 @@ window.addEventListener('pagehide',()=>{flushCloud();});
 
 <script id="lc-2027-reading-calendar-rebuild">
 /* Unified reading navigation and a real-date calendar cursor. */
-let lcReadingStage='home', lcReadingTestament='old', lcAgpeyaSelected=0;
+let lcReadingStage='home', lcReadingTestament='old', lcAgpeyaSelected=0, lcAgpeyaPageIndex=0;
 let lcCalendarCursor=new Date();
 function lcReadingHome(){
  return '<div class="panel"><div class="eyebrow">READING CENTER</div><h2>القراءة</h2><p class="muted">اختار القسم اللي عايز تفتحه.</p><div class="grid"><button class="btn" onclick="lcReadingStage=\'testament\';render()">📖 الكتاب المقدس</button><button class="btn secondary" onclick="lcReadingStage=\'agpeya\';render()">🙏 الأجبية</button></div><div class="panel" style="margin-top:14px"><h3>خطة القراءة السنوية</h3><p class="muted">الخطة اليومية منفصلة عن التصفح الحر للأسفار.</p><button class="btn secondary" onclick="lcReadingStage=\'annual\';render()">افتح خطة السنة</button></div></div>';
