@@ -1118,19 +1118,7 @@ function drawIcon(){
       const close=document.createElement('button');close.className='btn secondary';close.type='button';close.textContent='إغلاق';close.onclick=()=>box.remove();
       actions.append(open,close);box.append(heading,summary,advice,actions);document.body.appendChild(box);
     }catch(e){console.warn('Daily report in-app alert failed',e);}
-    // Ask for permission directly from the user's report-submit action when needed.
-    if('Notification' in window){
-      let permissionTask=Promise.resolve(Notification.permission);
-      if(Notification.permission==='default'){
-        try{permissionTask=Notification.requestPermission();}catch(e){permissionTask=Promise.resolve('denied');}
-      }
-      permissionTask.then(permission=>{
-        if(permission==='granted'){
-          try{new Notification('LIFE CHAMPIONSHIP · تقرير يومك',{body:n.pct+'% — '+n.score+'/50. '+n.level+': '+n.advice.slice(0,105),tag:'daily-report-'+selectedDate,icon:'./icon.svg'});}
-          catch(e){console.warn('Daily report system notification failed',e);}
-        }
-      }).catch(e=>console.warn('Daily report notification permission failed',e));
-    }
+    // Daily reports are kept in the in-app notification center; no system push is required.
     if(active==='notifications')render();
   };
   function installNavigation(){
@@ -1692,6 +1680,26 @@ async function boot(user){
   }
  }else if(ownLocal && state.profile){await pushCloud(user.uid)}
  cloudReady=true;
+ // Load the in-app daily report history from the user's private Firestore space.
+ try{
+  const reportSnap=await db.collection('users').doc(user.uid).collection('appData').doc('notifications').get();
+  if(reportSnap.exists){
+   const cloudItems=Array.isArray(reportSnap.data()?.items)?reportSnap.data().items:[];
+   const merged=new Map();
+   for(const item of [...cloudItems,...(Array.isArray(state.notifications)?state.notifications:[])])
+    if(item&&item.id)merged.set(item.id,item);
+   state.notifications=[...merged.values()]
+    .sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))
+    .slice(0,120);
+   save();
+  }else if(Array.isArray(state.notifications)&&state.notifications.length){
+   await db.collection('users').doc(user.uid).collection('appData').doc('notifications').set({
+    kind:'notifications',items:state.notifications,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   },{merge:true});
+  }
+ }catch(reportLoadError){
+  console.warn('Daily report history cloud load failed',reportLoadError);
+ }
  const originalSave=save;
  save=function(){const ok=originalSave();if(ok)schedulePush();return ok};
  if(unsub)unsub();
