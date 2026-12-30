@@ -1783,19 +1783,40 @@ async function lcShowChapter(){
  try{const data=await fetchBibleBook(bibleBrowseBook),ch=data.chapters.find(x=>Number(x.chapter)===n);if(!ch?.verses?.length)throw new Error('missing');out.innerHTML='<h3>'+esc(BIBLE_AR_NAMES[bibleBrowseBook]||bibleBrowseBook)+' — إصحاح '+n+'</h3>'+ch.verses.map(v=>'<p class="verse"><b>'+esc(v.number)+'</b>'+esc(v.text||'')+'</p>').join('');}
  catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
 }
+let lcAgpeyaPageIndex=0;
 function lcAgpeyaView(){
  const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
- const tabs=sections.map((h,i)=>'<button type="button" class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcSelectAgpeya('+i+')" aria-pressed="'+(lcAgpeyaSelected===i?'true':'false')+'">'+esc(h.title)+'</button>').join('');
- const pages=selected&&Array.isArray(selected.pages)?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">تعذر تحميل نص الصلاة. حدّث الصفحة وحاول مرة أخرى.</p>';
- return '<div class="panel"><button type="button" class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة لعرض نصها كاملًا داخل التطبيق.</p><div class="grid lc-agpeya-tabs">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
+ if(!selected)return '<div class="panel"><h2>الأجبية</h2><p class="notice">تعذر تحميل نص الأجبية.</p></div>';
+ const pages=Array.isArray(selected.pages)?selected.pages:[];
+ lcAgpeyaPageIndex=Math.max(0,Math.min(lcAgpeyaPageIndex,pages.length-1));
+ const page=pages[lcAgpeyaPageIndex]||{text:''};
+ const tabs=sections.map((h,i)=>'<button type="button" class="lc-agpeya-tab '+(lcAgpeyaSelected===i?'active':'')+'" onclick="lcSelectAgpeya('+i+')" aria-pressed="'+(lcAgpeyaSelected===i?'true':'false')+'"><span class="lc-agpeya-tab-no">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(h.title)+'</span><small>'+h.pages.length+' صفحة</small></button>').join('');
+ const progress=pages.length?((lcAgpeyaPageIndex+1)/pages.length*100):0;
+ const pageOptions=pages.map((p,i)=>'<option value="'+i+'" '+(i===lcAgpeyaPageIndex?'selected':'')+'>صفحة '+(i+1)+'</option>').join('');
+ return '<div class="lc-agpeya-shell">'+
+  '<div class="lc-agpeya-head"><button type="button" class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><div><div class="eyebrow">COPTIC ORTHODOX PRAYERS</div><h2>صلوات الأجبية</h2><p class="muted">اختار الصلاة، واقرأها صفحة بصفحة بترتيب واضح.</p></div></div>'+
+  '<section class="lc-agpeya-section-picker"><div class="lc-agpeya-section-title"><h3>فهرس الصلوات</h3><span>'+sections.length+' صلوات</span></div><div class="lc-agpeya-tabs">'+tabs+'</div></section>'+
+  '<section class="lc-agpeya-reader"><div class="lc-agpeya-reader-head"><div><span class="lc-agpeya-kicker">الصلاة المختارة</span><h3>'+esc(selected.title)+'</h3></div><label class="lc-agpeya-jump">انتقل إلى صفحة<select aria-label="انتقل إلى صفحة" onchange="lcAgpeyaGoPage(this.value)">'+pageOptions+'</select></label></div>'+
+  '<div class="lc-agpeya-progress"><span style="width:'+progress+'%"></span></div><div class="lc-agpeya-page-meta"><span>صفحة '+(lcAgpeyaPageIndex+1)+' من '+pages.length+'</span><span>'+Math.round(progress)+'% من الصلاة</span></div>'+
+  '<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(page.text).replace(/\n/g,'<br>')+'</div></article>'+
+  '<div class="lc-agpeya-page-nav"><button class="btn secondary" type="button" '+(lcAgpeyaPageIndex===0?'disabled':'')+' onclick="lcAgpeyaMovePage(-1)">← الصفحة السابقة</button><button class="btn" type="button" '+(lcAgpeyaPageIndex>=pages.length-1?'disabled':'')+' onclick="lcAgpeyaMovePage(1)">الصفحة التالية →</button></div>'+
+  '</section></div>';
 }
 window.lcSelectAgpeya=function(index){
  const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const n=Number(index);
  if(!Number.isInteger(n)||n<0||n>=sections.length)return;
- lcAgpeyaSelected=n;
- render();
+ lcAgpeyaSelected=n;lcAgpeyaPageIndex=0;render();
+};
+window.lcAgpeyaMovePage=function(delta){
+ const pages=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[];
+ lcAgpeyaPageIndex=Math.max(0,Math.min(pages.length-1,lcAgpeyaPageIndex+Number(delta||0)));render();
+};
+window.lcAgpeyaGoPage=function(index){
+ const pages=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[];
+ const n=Number(index);if(!Number.isInteger(n)||n<0||n>=pages.length)return;
+ lcAgpeyaPageIndex=n;render();
 };
 
 function lcBindAgpeyaActions(){
@@ -1884,11 +1905,32 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 .profile-avatar-wrap{width:104px;flex:0 0 104px;display:grid;justify-items:center;gap:8px}.profile-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--lime);background:#142a40;display:grid;place-items:center}.profile-avatar-empty{font-size:34px;font-weight:900;color:var(--lime)}.avatar-upload-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border-radius:9px;background:#17334e;border:1px solid #365773;color:#e5f3ff;font-size:11px;font-weight:800;cursor:pointer}.avatar-remove{margin-top:4px;min-height:30px!important;padding:5px 9px!important;font-size:10px!important}.profile-overview-copy{min-width:0;flex:1}@media(max-width:480px){.profile-avatar-wrap{width:88px;flex-basis:88px}.profile-avatar{width:76px;height:76px}}
 </style>
 <style id="lc-agpeya-arabic-reading">
-.lc-agpeya-reading{margin-top:18px;direction:rtl;text-align:right}
-.lc-agpeya-reading>h3{margin:0 0 14px;font-size:20px}
-.lc-agpeya-page{padding:16px 14px;margin:0 0 12px;border:1px solid var(--border,#d5dbe2);border-radius:14px;background:var(--panel,#fff);page-break-after:always}
-.lc-agpeya-text{font-family:inherit;font-size:17px;line-height:2.05;white-space:normal;word-break:normal;color:var(--text,#17212b)}
-.lc-agpeya-page br{line-height:2.05}
+.lc-agpeya-shell{display:grid;gap:16px;direction:rtl}
+.lc-agpeya-head,.lc-agpeya-reader-head,.lc-agpeya-section-title,.lc-agpeya-page-meta,.lc-agpeya-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lc-agpeya-head>div{flex:1;min-width:220px}
+.lc-agpeya-head h2{margin:5px 0!important}
+.lc-agpeya-section-picker,.lc-agpeya-reader{padding:16px;border:1px solid #29435a;border-radius:16px;background:linear-gradient(155deg,#102033,#0b1726)}
+.lc-agpeya-section-title{margin-bottom:12px}
+.lc-agpeya-section-title h3,.lc-agpeya-reader-head h3{margin:0!important}
+.lc-agpeya-section-title>span,.lc-agpeya-kicker,.lc-agpeya-page-meta{font-size:11px;color:#9bb1c7}
+.lc-agpeya-tabs{display:grid;grid-template-columns:repeat( auto-fit,minmax(min(100%,190px),1fr));gap:9px}
+.lc-agpeya-tab{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:9px;text-align:right;padding:11px;border:1px solid #2b465e;border-radius:12px;background:#0d1b2b;color:#eaf4ff;cursor:pointer;min-width:0}
+.lc-agpeya-tab.active{border-color:#b9e66b;background:#193047;box-shadow:inset 0 0 0 1px #b9e66b}
+.lc-agpeya-tab-no{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#203b53;color:#c9ec86;font-size:11px;font-weight:900}
+.lc-agpeya-tab>span:nth-child(2){font-weight:800;font-size:13px}
+.lc-agpeya-tab small{font-size:10px;color:#9bb1c7;margin-top:3px}
+.lc-agpeya-reader-head{margin-bottom:12px}
+.lc-agpeya-jump{display:flex;align-items:center;gap:8px;font-size:11px;color:#b8cadd}
+.lc-agpeya-jump select{min-width:105px!important}
+.lc-agpeya-progress{height:5px;border-radius:9px;background:#20364b;overflow:hidden;margin:10px 0 7px}
+.lc-agpeya-progress span{display:block;height:100%;background:#b9e66b;border-radius:9px}
+.lc-agpeya-page-meta{margin-bottom:12px}
+.lc-agpeya-page{padding:clamp(18px,3vw,30px);margin:0;border:1px solid #29435a;border-radius:14px;background:#f8f7f1;color:#20252a;min-height:240px}
+.lc-agpeya-text{font-family:inherit;font-size:clamp(17px,1.7vw,20px);line-height:2.15;white-space:normal;word-break:normal;text-align:justify}
+.lc-agpeya-page-nav{margin-top:14px}
+.lc-agpeya-page-nav .btn{min-width:150px}
+.lc-agpeya-page-nav .btn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:560px){.lc-agpeya-section-picker,.lc-agpeya-reader{padding:12px}.lc-agpeya-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-agpeya-tab{padding:9px 7px;grid-template-columns:28px 1fr;column-gap:6px}.lc-agpeya-tab-no{width:27px;height:27px}.lc-agpeya-tab>span:nth-child(2){font-size:11px}.lc-agpeya-jump{width:100%;justify-content:space-between}.lc-agpeya-page-nav .btn{min-width:0;flex:1}}
 </style>
 <script src="./agpeya-ar.js"></script>
 
