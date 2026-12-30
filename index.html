@@ -3,6 +3,7 @@
 <head>
  <meta name="google-site-verification" content="aXPTr-8krMD1ayydxbwgd1z0A2_ZlRliXWQ6sIQRxTo" />
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem("lc_beta_auth_session")==="1")document.documentElement.classList.add("lc-session-known")}catch(e){}</script>
 <script>window.__lifeInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__lifeInstallPrompt=e;});</script>
 <link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="preconnect" href="https://www.gstatic.com">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="LIFE CHAMPIONSHIP"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes">
@@ -53,6 +54,7 @@ button,.btn{touch-action:manipulation}
 #firebaseGate .auth-note{color:#829ab5;font-size:11px;line-height:1.8;margin-top:14px}
 #firebaseGate .auth-switch{display:flex;gap:8px}
 #firebaseGate .auth-switch button{flex:1}
+html.lc-session-known #firebaseGate{display:none}
 </style></head>
 <body><div id="firebaseGate"><div class="auth-card">
 <div class="auth-brand">⚽ LIFE CHAMPIONSHIP 2027</div>
@@ -1432,6 +1434,7 @@ function showApp(){gate.style.display='none';document.getElementById('root').sty
 function showGate(){gate.style.display='grid';document.getElementById('root').style.visibility='hidden'}
 function mapAuthError(err){return err&&err.message?err.message:'تعذر الاتصال بخدمة الحسابات.'}
 async function boot(user){
+ try{localStorage.setItem("lc_beta_auth_session","1");document.documentElement.classList.add("lc-session-known")}catch(e){}
  currentUid=user.uid;window.LIFE_CHAMPIONSHIP_AUTH_EMAIL=user.email||'';
  STORE=localKey(user.uid);CACHE_STORE=STORE+'_chapter_cache';
  try{const ui=JSON.parse(localStorage.getItem(STORE+'_ui')||'null');if(ui&&typeof ui.selectedDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(ui.selectedDate))selectedDate=ui.selectedDate;if(ui&&['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(ui.active))active=ui.active;}catch(e){}
@@ -1517,6 +1520,7 @@ async function loadFirebaseCore(){
 try{
  await loadFirebaseCore();
 }catch(loadError){
+ showGate();
  error(loadError.message||'تعذر تحميل خدمات الحسابات.');
  return;
 }
@@ -1526,12 +1530,16 @@ try{
  // Keep the signed-in session across browser restarts and installed-PWA launches.
  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>{
   auth.onAuthStateChanged(async user=>{
-   showGate();clearTimeout(pushTimer);cloudReady=false;currentUid=null;
+   clearTimeout(pushTimer);cloudReady=false;currentUid=null;
    if(unsub){unsub();unsub=null}
-   if(!user){state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};setMode('login');return}
+   if(!user){
+    try{localStorage.removeItem("lc_beta_auth_session");document.documentElement.classList.remove("lc-session-known")}catch(e){}
+    showGate();state={profile:null,records:{},readingDone:{},chapterCache:{},activityLog:{}};setMode('login');return;
+   }
    try{await boot(user)}
    catch(e){
     // A temporary Firestore/network error must not sign the user out.
+    showGate();
     error('حسابك ما زال مسجّلًا. تعذر تحميل البيانات مؤقتًا: '+mapAuthError(e)+' حدّث الصفحة للمحاولة مرة أخرى.');
    }
   });
