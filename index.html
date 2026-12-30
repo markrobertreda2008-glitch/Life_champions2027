@@ -1800,7 +1800,7 @@ function lcAgpeyaView(){
   '<section class="lc-agpeya-section-picker"><div class="lc-agpeya-section-title"><h3>فهرس الصلوات</h3><span>'+sections.length+' صلوات</span></div><div class="lc-agpeya-tabs">'+tabs+'</div></section>'+
   '<section class="lc-agpeya-reader"><div class="lc-agpeya-reader-head"><div><span class="lc-agpeya-kicker">الصلاة المختارة</span><h3>'+esc(selected.title)+'</h3></div><label class="lc-agpeya-jump">انتقل إلى صفحة<select aria-label="انتقل إلى صفحة" onchange="lcAgpeyaGoPage(this.value)">'+pageOptions+'</select></label></div>'+
   '<div class="lc-agpeya-progress"><span style="width:'+progress+'%"></span></div><div class="lc-agpeya-page-meta"><span>صفحة '+(lcAgpeyaPageIndex+1)+' من '+pages.length+'</span><span>'+Math.round(progress)+'% من الصلاة</span></div>'+
-  '<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(page.text).replace(/\n/g,'<br>')+'</div></article>'+
+  '<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-paper-label">'+esc(selected.title)+' · صفحة '+(lcAgpeyaPageIndex+1)+'</div><div class="lc-agpeya-text">'+lcAgpeyaFormatPageText(page.text)+'</div></article>'+
   '<div class="lc-agpeya-page-nav"><button class="btn secondary" type="button" '+(lcAgpeyaPageIndex===0?'disabled':'')+' onclick="lcAgpeyaMovePage(-1)">← الصفحة السابقة</button><button class="btn" type="button" '+(lcAgpeyaPageIndex>=pages.length-1?'disabled':'')+' onclick="lcAgpeyaMovePage(1)">الصفحة التالية →</button></div>'+
   '</section></div>';
 }
@@ -1926,8 +1926,13 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 .lc-agpeya-progress{height:5px;border-radius:9px;background:#20364b;overflow:hidden;margin:10px 0 7px}
 .lc-agpeya-progress span{display:block;height:100%;background:#b9e66b;border-radius:9px}
 .lc-agpeya-page-meta{margin-bottom:12px}
-.lc-agpeya-page{padding:clamp(18px,3vw,30px);margin:0;border:1px solid #29435a;border-radius:14px;background:#f8f7f1;color:#20252a;min-height:240px}
-.lc-agpeya-text{font-family:inherit;font-size:clamp(17px,1.7vw,20px);line-height:2.15;white-space:normal;word-break:normal;text-align:justify}
+.lc-agpeya-page{padding:clamp(18px,3vw,30px);margin:0;border:1px solid #29435a;border-radius:14px;background:#f8f7f1;color:#20252a;min-height:240px;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.lc-agpeya-paper-label{padding:0 0 12px;margin:0 0 20px;border-bottom:2px solid #d9dfd0;color:#52663a;font-size:13px;font-weight:800;text-align:center}
+.lc-agpeya-text{font-family:inherit;font-size:clamp(17px,1.7vw,20px);line-height:2.25;white-space:normal;word-break:normal;text-align:right}
+.lc-agpeya-text p{margin:0 0 22px;padding:0 0 15px;border-bottom:1px solid #e6e5dc}
+.lc-agpeya-text p:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.lc-agpeya-block-title{margin:24px 0 12px;padding:9px 13px;border-right:4px solid #91ad50;border-radius:7px;background:#edf0e6;color:#263746;font-size:clamp(17px,1.6vw,20px);font-weight:800}
+.lc-agpeya-block-title:first-child{margin-top:0}
 .lc-agpeya-page-nav{margin-top:14px}
 .lc-agpeya-page-nav .btn{min-width:150px}
 .lc-agpeya-page-nav .btn:disabled{opacity:.35;cursor:not-allowed}
@@ -2097,7 +2102,15 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
   }
   flush();return out;
  }
- window.lcAgpeyaView=function(){
+ function lcAgpeyaFormatPageText(raw){
+ const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const heading=/^(صلاة|صالة|المزمور|الإنجيل|إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|من إيمان الكنيسة)/;
+ let out='',group=[];
+ const flush=()=>{if(group.length){out+='<p>'+group.map(esc).join('<br>')+'</p>';group=[];}};
+ for(const line of lines){if(heading.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+esc(line)+'</h4>';}else group.push(line);}
+ flush();return out;
+}
+window.lcAgpeyaView=function(){
   const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
   const isIntro=lcAgpeyaSelected===-1,selected=isIntro?null:(sections[lcAgpeyaSelected]||sections[0]);
   const pages=isIntro?intro:(selected?.pages||[]);
