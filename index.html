@@ -1718,7 +1718,7 @@ function lcAgpeyaView(){
  const sections=window.LC_AGPEYA_TEXT||[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
  const tabs=sections.map((h,i)=>'<button class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcAgpeyaSelected='+i+';render()">'+esc(h.title)+'</button>').join('');
- const pages=selected?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">النص غير متاح حاليًا.</p>';
+ const pages=selected?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">النص غير متاح حاليًا.</p>';
  return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة، والنص العربي كامل داخل التطبيق.</p><div class="grid">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
 }
 const lcAnnualBibleView=bibleView;
