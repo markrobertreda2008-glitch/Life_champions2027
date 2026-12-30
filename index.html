@@ -1703,8 +1703,11 @@ async function lcShowChapter(){
  catch(e){out.innerHTML='<p class="notice">تعذر تحميل النص حاليًا. جرّب مرة أخرى.</p>';}
 }
 function lcAgpeyaView(){
- const hours=[['باكر','صلاة بداية اليوم'],['الثالثة','صلاة الساعة الثالثة'],['السادسة','صلاة الساعة السادسة'],['التاسعة','صلاة الساعة التاسعة'],['الغروب','صلاة الغروب'],['النوم','صلاة النوم'],['نصف الليل','صلاة نصف الليل']];
- return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><div class="eyebrow" style="margin-top:12px">COPTIC ORTHODOX PRAYER BOOK</div><h2>الأجبية</h2><p class="muted">اختار الساعة لعرض تفاصيلها داخل التطبيق.</p><div class="grid">'+hours.map((h,i)=>'<button class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcAgpeyaSelected='+i+';render()">'+h[0]+'</button>').join('')+'</div><div class="report-action" style="margin-top:16px"><h3>'+hours[lcAgpeyaSelected][0]+'</h3><p>'+hours[lcAgpeyaSelected][1]+'</p><p class="notice">مهم: نصوص الأجبية الكاملة المعتمدة لم تُدمج في ملفات التطبيق الحالية؛ لذلك لن أعرض ملخصًا على أنه الصلاة كاملة. يلزم إدخال نص موثوق كامل قبل اعتبار هذا القسم مكتملًا.</p></div></div>';
+ const sections=window.LC_AGPEYA_TEXT||[];
+ const selected=sections[lcAgpeyaSelected]||sections[0];
+ const tabs=sections.map((h,i)=>'<button class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcAgpeyaSelected='+i+';render()">'+esc(h.title)+'</button>').join('');
+ const pages=selected?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">النص غير متاح حاليًا.</p>';
+ return '<div class="panel"><button class="btn ghost" onclick="lcReadingStage=\\'home\\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة، والنص العربي كامل داخل التطبيق.</p><div class="grid">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
 }
 const lcAnnualBibleView=bibleView;
 bibleView=function(){
@@ -1786,4 +1789,12 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 <style id="lc-player-avatar-ui">
 .profile-avatar-wrap{width:104px;flex:0 0 104px;display:grid;justify-items:center;gap:8px}.profile-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--lime);background:#142a40;display:grid;place-items:center}.profile-avatar-empty{font-size:34px;font-weight:900;color:var(--lime)}.avatar-upload-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border-radius:9px;background:#17334e;border:1px solid #365773;color:#e5f3ff;font-size:11px;font-weight:800;cursor:pointer}.avatar-remove{margin-top:4px;min-height:30px!important;padding:5px 9px!important;font-size:10px!important}.profile-overview-copy{min-width:0;flex:1}@media(max-width:480px){.profile-avatar-wrap{width:88px;flex-basis:88px}.profile-avatar{width:76px;height:76px}}
 </style>
+<style id="lc-agpeya-arabic-reading">
+.lc-agpeya-reading{margin-top:18px;direction:rtl;text-align:right}
+.lc-agpeya-reading>h3{margin:0 0 14px;font-size:20px}
+.lc-agpeya-page{padding:16px 14px;margin:0 0 12px;border:1px solid var(--border,#d5dbe2);border-radius:14px;background:var(--panel,#fff);page-break-after:always}
+.lc-agpeya-text{font-family:inherit;font-size:17px;line-height:2.05;white-space:normal;word-break:normal;color:var(--text,#17212b)}
+.lc-agpeya-page br{line-height:2.05}
+</style>
+<script src="./agpeya-ar.js"></script>
 </body></html>
