@@ -2136,8 +2136,7 @@ window.lcAgpeyaView=function(){
   if(!isIntro&&!selected)return '<div class="panel"><h2>الأجبية</h2><p class="notice">تعذر تحميل نص الأجبية.</p></div>';
   lcAgpeyaPageIndex=Math.max(0,Math.min(lcAgpeyaPageIndex,Math.max(0,pages.length-1)));
   const sourcePage=pages[lcAgpeyaPageIndex]||{text:''};
-  const mercyPetition='يا من ارحمنا يا الله ثم ارحمنا';
-  const page=(!isIntro&&lcAgpeyaPageIndex===0)?{...sourcePage,text:mercyPetition+'\\n\\n'+String(sourcePage.text||'')}:sourcePage;
+  const page=sourcePage;
   const all=[{title:'مقدمة كل ساعة',pages:intro},...sections];
   const tabs=all.map((h,i)=>'<button type="button" class="lc-agpeya-tab '+((isIntro?i===0:i===lcAgpeyaSelected+1)?'active':'')+'" onclick="lcSelectAgpeya('+(i===0?'-1':i-1)+')" aria-pressed="'+((isIntro?i===0:i===lcAgpeyaSelected+1)?'true':'false')+'"><span class="lc-agpeya-tab-no">'+String(i+1).padStart(2,'0')+'</span><span>'+safe(h.title)+'</span><small>'+h.pages.length+' '+(i===0?'صلوات':'صفحة')+'</small></button>').join('');
   const progress=pages.length?(lcAgpeyaPageIndex+1)/pages.length*100:0;
