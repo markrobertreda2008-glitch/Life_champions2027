@@ -2110,10 +2110,18 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
  for(const line of lines){if(heading.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+esc(line)+'</h4>';}else group.push(line);}
  flush();return out;
 }
+function lcAgpeyaSplitPages(sourcePages){
+ const allLines=(sourcePages||[]).flatMap(p=>String(p?.text||'').replace(/\\r/g,'').split('\\n'));
+ const start=/^(?:المزمور\\s|المزمور$|البولس$|الإنجيل$|إنجيل\\s|القطع$|الطرح$|الذكصولوجية$|اللبش$|الصلاة الربانية|صلاة الشكر|صلاة\\s|صالة\\s|تسبحة\\s|بدء الصلاة|بدء صالة|من إيمان الكنيسة)/;
+ const result=[];let current=[];
+ const push=()=>{const text=current.join('\\n').trim();if(text)result.push({text});current=[];};
+ for(const raw of allLines){const line=String(raw||'').trim();if(!line)continue;if(start.test(line)&&current.length)push();current.push(line);}
+ push();return result.length?result:(sourcePages||[]);
+}
 window.lcAgpeyaView=function(){
   const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
   const isIntro=lcAgpeyaSelected===-1,selected=isIntro?null:(sections[lcAgpeyaSelected]||sections[0]);
-  const pages=isIntro?intro:(selected?.pages||[]);
+  const pages=isIntro?intro:lcAgpeyaSplitPages(selected?.pages||[]);
   if(!isIntro&&!selected)return '<div class="panel"><h2>الأجبية</h2><p class="notice">تعذر تحميل نص الأجبية.</p></div>';
   lcAgpeyaPageIndex=Math.max(0,Math.min(lcAgpeyaPageIndex,Math.max(0,pages.length-1)));
   const sourcePage=pages[lcAgpeyaPageIndex]||{text:''};
