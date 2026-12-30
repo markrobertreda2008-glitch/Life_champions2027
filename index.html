@@ -983,11 +983,11 @@ document.addEventListener('click',e=>{
     return '<div class="hero"><div class="hero-copy"><div class="eyebrow">LIFE INTELLIGENCE · BETA</div><h2>مواعيدك المهمة<br>مش هتتفوت بسهولة.</h2><p>أنشئ تذكيرًا وحدد موعده، واختر إذا كان مرة واحدة أو متكررًا.</p></div><div class="hero-score"><div class="score-ring"><b>⏰</b></div><span>LIFE REMINDERS</span></div></div><div class="panel" style="margin-top:16px"><div class="section-head"><h3>تذكير جديد</h3><span>NEW REMINDER</span></div><div class="field"><label>عنوان التذكير</label><input id="lrTitle" maxlength="100" placeholder="مثال: موعد مهم أو مراجعة درس"></div><div class="form-grid"><div class="field"><label>التاريخ</label><input id="lrDate" type="date" min="'+d+'" value="'+d+'"></div><div class="field"><label>الوقت</label><input id="lrTime" type="time"></div><div class="field"><label>التكرار</label><select id="lrRepeat"><option value="once">مرة واحدة</option><option value="daily">كل يوم</option><option value="weekly">كل أسبوع</option></select></div></div><button class="btn" onclick="LR_ADD()">+ حفظ التذكير</button><button class="btn secondary" style="margin-right:8px" onclick="LR_PERMISSION()">تفعيل إشعارات الجهاز</button><button class="btn secondary" style="margin-right:8px" onclick="LR_TEST_SOUND()">اختبار الصوت</button><p class="notice" style="margin-top:12px">الصوت والتنبيه داخل التطبيق يعملان أثناء تشغيله. إذا كان التطبيق مغلقًا تمامًا، فلن نضمن وصول التذكير حتى نجهّز خدمة إشعارات خلفية مستقلة. صوت إشعار النظام يعتمد على إعدادات جهازك.</p></div><div class="section-head" style="margin-top:22px"><h3>تذكيراتي</h3><span>'+items.length+' تذكير</span></div>'+list;
   }
   const oldTitle=viewTitle;viewTitle=function(){return active==='reminders'?'LIFE REMINDERS':oldTitle();};
-  const oldShell=renderShell;renderShell=function(){oldShell();const nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="reminders"]')){const b=document.createElement('button');b.dataset.view='reminders';b.innerHTML='<span class="ico">⏰</span>LIFE REMINDERS';b.onclick=()=>{active='reminders';render()};nav.appendChild(b);}};
+  const oldShell=renderShell;renderShell=function(){oldShell();const nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="reminders"]')){const b=document.createElement('button');b.dataset.view='reminders';b.innerHTML='<span class="ico">♧</span>الإشعارات';b.onclick=()=>{active='notifications';render()};nav.appendChild(b);}};
   const oldRender=renderView;renderView=function(){if(active==='reminders'){$('#viewContent').innerHTML=view();return;}oldRender();};
   const oldLoad=load;load=function(){const v=oldLoad();v.reminders=Array.isArray(v.reminders)?v.reminders:[];return v;};
   const oldPersist=persistMainState;persistMainState=function(){state.reminders=Array.isArray(state.reminders)?state.reminders:[];oldPersist();};
-  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders'].includes(active))active='home';
+  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders','notifications'].includes(active))active='home';
 })();
 
 /* Home page carries the player's name */
@@ -1117,7 +1117,6 @@ function drawIcon(){
   const oldRender=render;
   render=function(){oldRender();installNavigation();const nav=document.getElementById('lcBottomNav');if(nav)nav.querySelectorAll('[data-lcnav]').forEach(b=>b.classList.toggle('active',b.dataset.lcnav===active));};
   const style=document.createElement('style');style.textContent=`
-    .sidebar{display:none!important}
     #lcBottomNav{position:fixed;z-index:9990;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(12,19,32,.97);border-top:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px)}
     #lcBottomNav button{border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 2px;border-radius:12px;min-width:0}
     #lcBottomNav button span{font-size:20px;line-height:1.1}#lcBottomNav button small{font-size:10px}#lcBottomNav button.active{color:var(--lime);background:rgba(255,255,255,.06)}
@@ -1126,7 +1125,8 @@ function drawIcon(){
     .lc-menu-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.58)}
     .lc-menu-sheet{position:absolute;right:12px;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));background:#111c2d;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;box-shadow:0 18px 50px #0008}
     .lc-menu-sheet>button{display:block;width:100%;text-align:right;border:0;border-top:1px solid rgba(255,255,255,.07);padding:14px 8px;background:transparent;color:var(--text);font:inherit}
-    @media(min-width:951px){#lcBottomNav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,80vw);border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:18px 18px 0 0}.lc-menu-sheet{left:auto;width:360px;right:max(24px,calc((100vw - 1200px)/2))}}
+    @media(max-width:950px){.sidebar{display:none!important}#lcBottomNav{display:grid}.main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}}
+    @media(min-width:951px){#lcBottomNav{display:none!important}.sidebar{display:flex!important;position:sticky!important;top:0;height:100vh;min-height:100vh;align-self:start;overflow-y:auto;flex-direction:column}.main{padding:28px clamp(24px,3vw,56px) 40px!important;max-width:none!important;width:100%}.app{grid-template-columns:248px minmax(0,1fr)!important;min-height:100vh}.top{position:sticky;top:0;z-index:30;background:rgba(5,11,22,.92);backdrop-filter:blur(14px);padding:12px 0 16px;margin-bottom:18px}.lc-menu-sheet{left:auto;width:360px;right:max(24px,calc((100vw - 1200px)/2))}}
   `;document.head.appendChild(style);
 })();
 
