@@ -996,7 +996,7 @@ document.addEventListener('click',e=>{
   const oldRender=renderView;renderView=function(){if(active==='reminders'){$('#viewContent').innerHTML=view();return;}oldRender();};
   const oldLoad=load;load=function(){const v=oldLoad();v.reminders=Array.isArray(v.reminders)?v.reminders:[];return v;};
   const oldPersist=persistMainState;persistMainState=function(){state.reminders=Array.isArray(state.reminders)?state.reminders:[];oldPersist();};
-  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders','notifications'].includes(active))active='home';
+  if(!['home','checkin','plan','calendar','bible','activities','stats','settings','reminders','notifications','agpeya'].includes(active))active='home';
 })();
 
 /* Home page carries the player's name */
