@@ -381,7 +381,7 @@ function lcEligible(){let interests=state.profile?.activities||[];return LC_MISS
 function lcMissionView(){let ms=lcMissionState(),tot=lcTotals(),eligible=lcEligible(),arch=lcArchive();return `<div class="panel"><div class="section-head"><h2>${lcT('missions')}</h2><span>${arch?'ARCHIVE MODE':'SEASON 2027'}</span></div>${arch?`<p class="notice">${lcT('archive')}</p>`:''}<div class="grid"><div class="stat"><small>${lcT('points')}</small><strong>${tot.points}</strong></div><div class="stat"><small>${lcT('xp')}</small><strong>${tot.xp} XP</strong></div><div class="stat"><small>${lcT('open')}</small><strong>${ms.open.length}</strong></div><div class="stat"><small>${lcT('done')}</small><strong>${ms.history.length}</strong></div></div><button class="btn secondary" onclick="active='activities';render()">${lcT('manage')}</button></div>${eligible.length?eligible.map(m=>{let isOpen=ms.open.includes(m.id),count=ms.history.filter(x=>x.id===m.id).length;return `<div class="panel" style="margin-top:12px"><div class="section-head"><h3>${m.name}</h3><span class="tag">${m.level}</span></div><p>${m.desc}</p><div class="task-row"><span>${lcT('cost')}</span><b>${m.cost} XP</b></div><div class="task-row"><span>${lcT('need')}</span><b>${m.level}</b></div><small class="muted">${lcT('completed')}: ${count}</small><p><span class="tag">${isOpen?lcT('active'):lcT('locked')}</span></p>${isOpen?`<button class="btn" onclick="lcComplete('${m.id}')" ${arch?'disabled':''}>${lcT('execute')}</button>`:`<button class="btn" onclick="lcUnlock('${m.id}')" ${arch||tot.xp<m.cost?'disabled':''}>${lcT('unlock')} · ${m.cost} XP</button>`}</div>`}).join(''):`<div class="panel empty">${lcT('no')}<br><button class="btn secondary" onclick="active='activities';render()">${lcT('manage')}</button></div>`}`}
 function lcUnlock(id){if(lcArchive()){toast(lcT('archive'));return}let m=LC_MISSIONS.find(x=>x.id===id),ms=lcMissionState(),t=lcTotals();if(!m||ms.open.includes(id))return;if(t.xp<m.cost){toast(lcT('insufficient'));return}state.xpSpent=(state.xpSpent||0)+m.cost;ms.open.push(id);save();render();setTimeout(()=>{let d=document.createElement('div');d.className='welcome-overlay';d.innerHTML=`<article class="welcome-letter"><div class="eyebrow">MISSION UNLOCKED</div><h2>${m.name}</h2><p>${lcT('enc')}</p><button class="btn" onclick="this.closest('.welcome-overlay').remove()">OK</button></article>`;document.body.appendChild(d)},0)}
 function lcComplete(id){if(lcArchive())return;let ms=lcMissionState(),i=ms.open.indexOf(id);if(i<0)return;let m=LC_MISSIONS.find(x=>x.id===id);ms.open.splice(i,1);ms.history.push({id,date:lcDate(),name:m?.name||id});save();render();toast(lcT('completed'))}
-function lcProfileView(){let t=lcTotals(),lv=lcLevel(t.points),ms=lcMissionState(),pct=Math.max(0,Math.min(100,(t.points-lv.base)/(lv.next-lv.base)*100));return `<div class="hero"><div class="hero-copy"><div class="eyebrow">PLAYER HUB · 2027</div><h2>${esc(state.profile.name||'Player')}</h2><p>${lcT('profile')} · ${lv.name}</p><label class="btn secondary" style="display:inline-block;margin-top:10px">Upload player photo<input type="file" accept="image/*" style="display:none" onchange="lcSetAvatar(this)"></label></div><div class="hero-score"><div class="score-ring" style="overflow:hidden">${state.profile.avatar?`<img src="${state.profile.avatar}" style="width:100%;height:100%;object-fit:cover">`:`<b>${lv.i+1}</b>`}</div><span>PLAYER LEVEL</span></div></div><div class="grid"><div class="stat"><small>${lcT('points')}</small><strong>${t.points}</strong></div><div class="stat"><small>${lcT('xp')}</small><strong>${t.xp}</strong></div><div class="stat"><small>${lcT('done')}</small><strong>${ms.history.length}</strong></div><div class="stat"><small>${lcT('open')}</small><strong>${ms.open.length}</strong></div></div><div class="panel"><h3>${lcT('level')}: ${lv.name}</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="notice">${t.points} / ${lv.next} lifetime Points</p><p class="notice">Points are permanent. XP is spent to unlock missions.</p></div>`}
+function lcProfileView(){let t=lcTotals(),lv=lcLevel(t.points),ms=lcMissionState(),pct=Math.max(0,Math.min(100,(t.points-lv.base)/(lv.next-lv.base)*100));return `<section class="profile-overview"><div class="profile-mark">${lv.i+1}</div><div><div class="eyebrow">PLAYER HUB · 2027</div><h2>${esc(state.profile.name||'Player')}</h2><p class="muted">${lcT('profile')} · ${lv.name}</p></div></section><div class="grid"><div class="stat"><small>${lcT('points')}</small><strong>${t.points}</strong></div><div class="stat"><small>${lcT('xp')}</small><strong>${t.xp}</strong></div><div class="stat"><small>${lcT('done')}</small><strong>${ms.history.length}</strong></div><div class="stat"><small>${lcT('open')}</small><strong>${ms.open.length}</strong></div></div><div class="panel"><h3>${lcT('level')}: ${lv.name}</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="notice">${t.points} / ${lv.next} lifetime Points</p><p class="notice">Points are permanent. XP is spent to unlock missions.</p></div>`}
 function lcSetAvatar(input){let f=input.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return toast('اختار ملف صورة صالح');if(f.size>20*1024*1024)return toast('حجم الصورة كبير جدًا؛ اختار صورة أقل من 20MB');let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));let x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);try{state.profile.avatar=c.toDataURL('image/jpeg',.82);if(save())toast('تم حفظ صورتك في ملف اللاعب');render()}catch(e){toast('تعذر حفظ الصورة؛ اختار صورة أصغر')}};img.onerror=()=>toast('تعذر قراءة الصورة');img.src=r.result};r.readAsDataURL(f)}
 function lcRemoveAvatar(){if(!state.profile)return;delete state.profile.avatar;save();render();toast('تمت إزالة صورة اللاعب')}
 const _lcShell=renderShell;renderShell=function(){_lcShell();let nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="missions"]')){let b=document.createElement('button');b.dataset.view='missions';b.className=active==='missions'?'active':'';b.innerHTML='<span class="ico">🎯</span>'+lcT('missions');nav.insertBefore(b,nav.querySelector('[data-view="stats"]'));b.onclick=()=>{active='missions';render()}}};
@@ -525,7 +525,7 @@ if(state.profile){applyLanguage();appTranslateDOM();}
   homeView=function(){
     const t=lcTotals(),lv=lcLevel(t.points);
     const profile=state.profile||{};
-    const summary=`<div class="panel" style="margin-bottom:16px"><div class="section-head"><h3>ملف اللاعب · PLAYER CARD</h3><span>SEASON 2027</span></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="width:76px;height:76px;flex:0 0 76px;border-radius:20px;overflow:hidden;background:#20334b;border:2px solid var(--lime);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--lime)">${profile.avatar?`<img src="${profile.avatar}" alt="صورة اللاعب" style="width:100%;height:100%;object-fit:cover">`:(String(profile.name||'P').trim().charAt(0)||'P')}</div><div style="flex:1;min-width:140px"><b style="font-size:18px">${esc(profile.name||'Player')}</b><div class="notice">${esc(profile.email||'')} · ${esc(profile.age||'')} سنة</div><small class="muted">${lv.name} · Level ${lv.i+1}</small><div style="margin-top:9px"><label class="btn secondary" style="display:inline-block;cursor:pointer;padding:7px 12px">${profile.avatar?'تغيير الصورة':'إضافة صورتك'}<input type="file" accept="image/*" style="display:none" onchange="lcSetAvatar(this)"></label>${profile.avatar?` <button class="btn ghost" style="padding:7px 10px" onclick="lcRemoveAvatar()">إزالة الصورة</button>`:''}</div></div></div><div class="grid" style="margin-bottom:0"><div class="stat"><small>إجمالي النقاط</small><strong>${t.points}</strong></div><div class="stat"><small>رصيد XP</small><strong>${t.xp} XP</strong></div></div><p class="notice">يبدأ احتساب نقاط الموسم من 25/12/2026. النقاط الدائمة تتحول إلى XP، ويُخصم XP عند فتح المهام.</p></div>`;
+    const summary=`<div class="panel" style="margin-bottom:16px"><div class="section-head"><h3>ملف اللاعب · PLAYER CARD</h3><span>SEASON 2027</span></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="width:76px;height:76px;flex:0 0 76px;border-radius:20px;background:#20334b;border:2px solid var(--lime);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--lime)">${(String(profile.name||'P').trim().charAt(0)||'P')}</div><div style="flex:1;min-width:140px"><b style="font-size:18px">${esc(profile.name||'Player')}</b><div class="notice">${esc(profile.email||'')} · ${esc(profile.age||'')} سنة</div><small class="muted">${lv.name} · Level ${lv.i+1}</small><div style="margin-top:9px"><label class="btn secondary" style="display:inline-block;cursor:pointer;padding:7px 12px">${profile.avatar?'تغيير الصورة':'إضافة صورتك'}<input type="file" accept="image/*" style="display:none" onchange="lcSetAvatar(this)"></label>${profile.avatar?` <button class="btn ghost" style="padding:7px 10px" onclick="lcRemoveAvatar()">إزالة الصورة</button>`:''}</div></div></div><div class="grid" style="margin-bottom:0"><div class="stat"><small>إجمالي النقاط</small><strong>${t.points}</strong></div><div class="stat"><small>رصيد XP</small><strong>${t.xp} XP</strong></div></div><p class="notice">يبدأ احتساب نقاط الموسم من 25/12/2026. النقاط الدائمة تتحول إلى XP، ويُخصم XP عند فتح المهام.</p></div>`;
     return summary+_home25();
   };
 })();
@@ -702,10 +702,7 @@ render();
   renderShell=function(){
     shell0();
     document.querySelector('.nav [data-view="activities"]')?.remove();
-    const top=document.querySelector('.top');if(!top)return;
-    const row=document.createElement('div');row.className='quick';
-    document.querySelectorAll('.nav button').forEach(b=>{if(!['home','checkin','missions','stats','bible'].includes(b.dataset.view)){const c=b.cloneNode(true);row.appendChild(c);b.classList.add('desk')}});
-    top.after(row);
+    /* Keep one navigation surface. Secondary pages remain available from the main nav. */
   };
   const css=document.createElement('style');
   css.textContent=`.quick{display:none}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip input{display:none}.chip span{display:block;border:1px solid var(--line);border-radius:30px;padding:5px 14px;cursor:pointer}.chip input:checked+span{background:var(--lime);color:#101827;font-weight:800}
@@ -1134,8 +1131,7 @@ background:repeating-linear-gradient(90deg,transparent 0 19.7%,#d8f1ff24 19.8% 2
     const completed=missions.history.length, opened=missions.open.length;
     const pct=Math.max(0,Math.min(100,Math.round((totals.points-level.base)/(level.next-level.base)*100)));
     const name=esc(state.profile?.name||'PLAYER');
-    const avatar=state.profile?.avatar;
-    const player=avatar?'<img src="'+avatar+'" alt="Player" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<b>'+(level.i+1)+'</b>';
+    const player='<b>'+(level.i+1)+'</b>';
     const tasks=dayTasks(selectedDate).slice(0,5);
     const taskHtml=tasks.length?tasks.map(t=>'<div class="task-row"><div><b>'+esc(t.name)+'</b><small>'+esc(t.time||'')+'</small></div><span class="tag">'+esc(t.type||'TASK')+'</span></div>').join(''):'<div class="empty">مفيش مهام مضافة لليوم ده.</div>';
     return '<div class="hero"><div class="hero-copy"><div class="eyebrow">EA SPORTS FC27 · CAREER MODE</div><h2>YOUR LIFE.<br>YOUR CAREER.</h2><p>كل يوم بتلعب ماتش جديد في رحلتك. سجّل تقدمك، افتح أهدافك، وابنِ موسمك خطوة بخطوة.</p><button class="btn" style="margin-top:12px" onclick="active=\'checkin\';render()">ابدأ يومك ←</button></div><div class="hero-score"><div class="score-ring" style="overflow:hidden">'+player+'</div><span>'+name+' · '+esc(level.name)+'</span></div></div>'+
@@ -1734,4 +1730,55 @@ function lcSelectCalendarDate(s){selectedDate=s;lcCalendarCursor=new Date(Number
 function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor.getFullYear(),lcCalendarCursor.getMonth()+delta,1);render();}
 </script>
 
+
+<style id="lc-clean-layout-2027">
+/* Unified internal-page layout: calmer hierarchy, fewer competing surfaces. */
+#viewContent{display:grid;gap:16px;max-width:1180px;margin-inline:auto}
+#viewContent>.panel,#viewContent>.two>.panel,#viewContent>.two>.reading-card{border:1px solid #29435a!important;border-radius:16px!important;background:linear-gradient(155deg,#102033,#0b1726)!important;box-shadow:0 8px 24px #0002!important;padding:clamp(15px,2vw,22px)!important}
+#viewContent h2{font-size:clamp(21px,2.5vw,29px);line-height:1.35;margin:8px 0 12px}
+#viewContent h3{font-size:16px;line-height:1.5;margin:0 0 12px;color:#edf6ff}
+#viewContent h4{font-size:13px;line-height:1.5;margin:0 0 9px}
+#viewContent p{line-height:1.8}
+#viewContent .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#viewContent .section-head h3,#viewContent .section-head h2{margin:0}
+#viewContent .grid{gap:10px}
+#viewContent .stat{border-radius:13px!important;padding:14px!important;box-shadow:none!important;background:#102239!important;border:1px solid #29435a!important}
+#viewContent .stat small{font-size:11px;line-height:1.5}
+#viewContent .stat strong{font-size:clamp(20px,2vw,26px);line-height:1.25}
+#viewContent .two{gap:14px;align-items:start}
+#viewContent .task-row{padding:11px 0;border-bottom:1px solid #20364b;gap:10px}
+#viewContent .task-row:last-child{border-bottom:0}
+#viewContent .btn,#viewContent button{border-radius:10px}
+#viewContent .btn{min-height:40px;padding:10px 15px;font-size:12px;font-weight:800}
+#viewContent .btn.secondary{background:#17334e;color:#e5f3ff;border:1px solid #365773}
+#viewContent .btn.ghost{background:transparent;border:1px solid #36516b;color:#cfe3f4}
+#viewContent input:not([type=checkbox]),#viewContent select,#viewContent textarea{border:1px solid #34516b;border-radius:10px;background:#091727;color:#f2f7fc;padding:11px 12px;min-height:42px;max-width:100%;box-sizing:border-box}
+#viewContent textarea{min-height:100px;line-height:1.7}
+#viewContent .field{margin:0 0 14px}
+#viewContent .field label{display:block;margin:0 0 7px;color:#c5d7e8;font-size:12px;font-weight:700}
+#viewContent .notice,#viewContent .muted{color:#9bb1c7;line-height:1.8}
+#viewContent .report,#viewContent .report-action{border-radius:12px;padding:14px 16px;line-height:1.85}
+#viewContent .check-group{padding:13px 0;border-bottom:1px solid #20364b}
+#viewContent .check-item{padding:10px 11px;border-radius:9px;background:#0d1b2b;margin:5px 0}
+#viewContent .calendar-grid{gap:5px}
+#viewContent .cal-day{border-radius:9px;min-height:42px}
+#viewContent .reading-card{border-radius:15px}
+#viewContent .verse{padding:11px 12px;margin:8px 0;border-radius:10px;background:#0d1c2c;line-height:2.1}
+#viewContent .rgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+#viewContent .rcard{border-radius:13px;background:#102033;border:1px solid #2b465e;padding:15px}
+#viewContent .hero{min-height:220px;border-radius:17px;box-shadow:none}
+#viewContent .hero:before,#viewContent .hero:after{opacity:.45}
+.profile-overview{display:flex;align-items:center;gap:15px;padding:20px;border:1px solid #29435a;border-radius:15px;background:linear-gradient(145deg,#11263c,#0b1726)}
+.profile-mark{width:58px;height:58px;flex:0 0 58px;border-radius:16px;display:grid;place-items:center;background:#173b59;border:1px solid #47779a;color:#c9eaff;font-size:24px;font-weight:900}
+.profile-overview h2{margin:0!important}
+@media(max-width:950px){
+ #viewContent{gap:12px}
+ #viewContent>.panel,#viewContent>.two>.panel,#viewContent>.two>.reading-card{padding:14px!important}
+ #viewContent .section-head{align-items:flex-start;flex-wrap:wrap}
+ #viewContent .form-grid,#viewContent .two{grid-template-columns:minmax(0,1fr)!important}
+ #viewContent .report-grid{grid-template-columns:1fr!important}
+ #viewContent .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){#viewContent .rgrid{grid-template-columns:1fr}}
+</style>
 </body></html>
