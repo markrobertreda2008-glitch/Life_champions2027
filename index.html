@@ -1703,7 +1703,7 @@ window.addEventListener('pagehide',()=>{flushCloud();});
 
 <script id="life-2027-notifications-beta">
 (function(){
-  if(!window.state || !window.renderView) return;
+  if(typeof state==='undefined'||typeof renderView!=='function') return;
   state.notifications=Array.isArray(state.notifications)?state.notifications:[];
   const escN=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function makeDailyAdvice(record,date){
