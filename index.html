@@ -2123,7 +2123,7 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
 }
 function lcAgpeyaSplitPages(sourcePages){
  const allLines=(sourcePages||[]).flatMap(p=>String(p?.text||'').replace(/\r/g,'').split(/\n/));
- const isSectionStart=line=>/^(?:بدء\s*(?:الصلاة|الصالة)|بدءا\s*حسنا|المزمور(?:\s|$)|طلبة(?:\s|$)|البولس(?:\s|$)|الإنجيل(?:\s|$)|إنجيل(?:\s|$)|القطع(?:\s|$)|الطرح(?:\s|$)|الذكصولوجية(?:\s|$)|اللبش(?:\s|$)|الصلاة الربانية|صلاة الشكر|صلاة(?:\s|$)|صالة(?:\s|$)|تسبحة(?:\s|$)|من إيمان الكنيسة)/.test(line);
+ const isSectionStart=line=>/^(?:بدء\s*(?:(?:ال)?صلاة|(?:ال)?صالة)|بدءا\s*حسنا|المزمور(?:\s|$)|طلبة(?:\s|$)|البولس(?:\s|$)|الإنجيل(?:\s|$)|إنجيل(?:\s|$)|القطع(?:\s|$)|الطرح(?:\s|$)|الذكصولوجية(?:\s|$)|اللبش(?:\s|$)|الصلاة الربانية|صلاة الشكر|صلاة(?:\s|$)|صالة(?:\s|$)|تسبحة(?:\s|$)|من إيمان الكنيسة)/.test(line);
  const result=[];let current=[];
  const push=()=>{const text=current.join('\n').trim();if(text){result.push({title:text.split('\n')[0].trim(),text});}current=[];};
  for(const raw of allLines){const line=String(raw||'').trim();if(!line)continue;if(isSectionStart(line)&&current.length)push();current.push(line);}
