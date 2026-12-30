@@ -1673,4 +1673,38 @@ window.addEventListener('pagehide',()=>{flushCloud();});
   .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
 }
 </style>
+<style id="lc-mobile-single-nav-v2">
+@media(max-width:950px){
+  #root .app>.sidebar{display:none!important}
+  #lcMobileNavSingle{display:grid!important;position:fixed!important;z-index:100000!important;left:0!important;right:0!important;bottom:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;background:#081321!important;border-top:1px solid #365675!important;box-shadow:0 -8px 26px #0009!important}
+  #lcMobileNavSingle button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:4px 1px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#a9bfd3!important;font-size:10px!important;font-weight:600!important;line-height:1.2!important}
+  #lcMobileNavSingle button.active{background:#173650!important;border-color:#477da3!important;color:#d9f1ff!important}
+  #lcMobileNavSingle .ico{font-size:19px!important;line-height:1!important}
+  .main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:951px){#lcMobileNavSingle{display:none!important}}
+</style>
+<script id="lc-mobile-single-nav-v2-script">
+(function(){
+ const items=[['home','⌂','الرئيسية'],['checkin','✓','تقييم اليوم'],['notifications','♧','الإشعارات'],['plan','▤','خطة يومي'],['bible','✧','القراءة']];
+ function ensure(){
+   let bar=document.getElementById('lcMobileNavSingle');
+   if(!bar){bar=document.createElement('nav');bar.id='lcMobileNavSingle';bar.setAttribute('aria-label','التنقل الرئيسي');document.body.appendChild(bar);}
+   bar.innerHTML=items.map(([view,ico,label])=>'<button type="button" data-lc-mobile-view="'+view+'"><span class="ico">'+ico+'</span><span>'+label+'</span></button>').join('');
+   bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.lcMobileView;render();sync();}));
+   sync();
+ }
+ function sync(){
+   const mobile=window.matchMedia('(max-width:950px)').matches;
+   document.querySelectorAll('#root .app>.sidebar').forEach(el=>el.style.setProperty('display',mobile?'none':'','important'));
+   document.querySelectorAll('#root nav').forEach(el=>{if(el.id!=='lcMobileNavSingle')el.style.setProperty('display',mobile?'none':'','important')});
+   const bar=document.getElementById('lcMobileNavSingle');
+   if(bar)bar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.lcMobileView===active));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
+ window.addEventListener('resize',sync,{passive:true});
+ const root=document.getElementById('root');
+ if(root){new MutationObserver(()=>sync()).observe(root,{childList:true,subtree:true});}
+})();
+</script>
 </body></html>
