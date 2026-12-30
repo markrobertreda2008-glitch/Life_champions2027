@@ -1786,10 +1786,18 @@ async function lcShowChapter(){
 function lcAgpeyaView(){
  const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
- const tabs=sections.map((h,i)=>'<button type="button" class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" data-agpeya-index="'+i+'">'+esc(h.title)+'</button>').join('');
+ const tabs=sections.map((h,i)=>'<button type="button" class="btn '+(lcAgpeyaSelected===i?'':'secondary')+'" onclick="lcSelectAgpeya('+i+')" aria-pressed="'+(lcAgpeyaSelected===i?'true':'false')+'">'+esc(h.title)+'</button>').join('');
  const pages=selected&&Array.isArray(selected.pages)?selected.pages.map(p=>'<article class="lc-agpeya-page" dir="rtl"><div class="lc-agpeya-text">'+esc(p.text).replace(/\n/g,'<br>')+'</div></article>').join(''):'<p class="notice">تعذر تحميل نص الصلاة. حدّث الصفحة وحاول مرة أخرى.</p>';
  return '<div class="panel"><button type="button" class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><h2 style="margin-top:12px">الأجبية</h2><p class="muted">اختار الصلاة لعرض نصها كاملًا داخل التطبيق.</p><div class="grid lc-agpeya-tabs">'+tabs+'</div><div class="lc-agpeya-reading"><h3>'+esc(selected?.title||'الأجبية')+'</h3>'+pages+'</div></div>';
 }
+window.lcSelectAgpeya=function(index){
+ const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
+ const n=Number(index);
+ if(!Number.isInteger(n)||n<0||n>=sections.length)return;
+ lcAgpeyaSelected=n;
+ render();
+};
+
 function lcBindAgpeyaActions(){
  const root=$('#viewContent');if(!root||root.dataset.agpeyaBound)return;root.dataset.agpeyaBound='1';
  root.addEventListener('click',e=>{const b=e.target.closest('[data-agpeya-index]');if(!b)return;const n=Number(b.dataset.agpeyaIndex);if(!Number.isInteger(n)||n<0||n>=(window.LC_AGPEYA_TEXT||[]).length)return;lcAgpeyaSelected=n;render();});
@@ -2018,7 +2026,7 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
   const style=document.createElement('style');
   style.id='lc-daily-hub-nav-style';
   style.textContent=`
-    .lc-daily-subnav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:0 0 14px;border:1px solid var(--line,#29435a);border-radius:14px;background:rgba(8,20,34,.96);backdrop-filter:blur(12px)}
+    .lc-daily-subnav{position:relative;top:auto;z-index:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:0 0 14px;border:1px solid var(--line,#29435a);border-radius:14px;background:rgba(8,20,34,.96)}
     .lc-daily-subnav .btn{flex:1 1 135px;min-width:0;white-space:nowrap}
     .lc-daily-subnav .lc-daily-active{background:var(--lime,#c5f36b);color:#101827;border:1px solid var(--lime,#c5f36b)}
     @media(max-width:520px){.lc-daily-subnav{gap:6px;padding:8px}.lc-daily-subnav .btn{flex:1 1 calc(50% - 6px);font-size:11px;padding:9px 7px}}
