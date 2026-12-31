@@ -50,9 +50,7 @@ jobs:
           if (!manifest.name.includes('BETA')) throw new Error('Beta PWA name missing');
           console.log(`Validated ${checked} inline scripts and Beta Firebase isolation.`);
           NODE
-      - name: Deploy Beta to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy . --project-name=life-championship-2027-beta --branch=beta
+      - name: Confirm Cloudflare Pages Beta auto-deployment
+        run: |
+          test "$GITHUB_REF_NAME" = "beta"
+          echo "Cloudflare Pages is connected to the Beta branch and deploys it automatically."
