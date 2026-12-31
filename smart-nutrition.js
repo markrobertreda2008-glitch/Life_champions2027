@@ -19,6 +19,7 @@ function header(title,desc){return '<section class="sn-hero"><div class="sn-kick
 function renderNutrition(){
  const root=document.getElementById('viewContent');if(!root)return;
  const d=data(),p=d.profile||{};
+ if(p.saved&&typeof window.renderNutritionV2==='function'){window.renderNutritionV2(root,d,p);return;}
  if(!d.mode){root.innerHTML='<div class="sn-wrap">'+header('التغذية الذكية','كُل بذكاء. عِش أفضل.')+'<section class="sn-section"><h3>اختار نوع التجربة</h3><div class="sn-card-grid"><button class="sn-choice" onclick="snMode(\'food\')"><strong>🥗 تنظيم الطعام</strong><small>نظام مرن لتنظيم مواعيد الوجبات واكتشاف خيارات متنوعة تناسب تفضيلاتك.</small><span class="tag">FOOD ORGANIZATION</span></button><button class="sn-choice" onclick="snMode(\'plan\')"><strong>📋 خطة غذائية معتمدة</strong><small>نظّم تعليمات غذائية وضعها أو اعتمدها طبيب أو أخصائي تغذية مؤهل.</small><span class="tag">DIETARY PLAN</span></button></div></section></div>';return}
  if(!p.saved){root.innerHTML=profileForm(p,d.mode);if(typeof appTranslateDOM==='function')appTranslateDOM(root);return}
  const fav=(p.favorites||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'<span class="sn-chip">'+escv(x)+'</span>').join('');
