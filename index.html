@@ -2126,28 +2126,19 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
  flush();return out;
 }
 function lcAgpeyaSplitPages(sourcePages){
- const normalize=line=>String(line||'').normalize('NFKC').replace(/[أإآٱ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[٠-٩]/g,ch=>'٠١٢٣٤٥٦٧٨٩'.indexOf(ch)).replace(/\s+/g,' ').trim();
+ const normalize=line=>String(line||'').normalize('NFKC').replace(/[أإآٱ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\u0600-\u06FF]/g,'').trim();
  const isHeading=line=>{
   const n=normalize(line);
-  if(!n)return false;
-  return /^(?:المزمور(?:\s|$)|المزمور\s*(?:الخمسون|الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|المائة)|صلاة(?:\s|$)|صالة(?:\s|$)|الانجيل(?:\s|$)|انجيل(?:\s|$)|البولس(?:\s|$)|القطع(?:\s|$)|بدء\s*(?:الصلاة|صلاة|صالة)|بدءا\s*حسنا|من\s*ايمان\s*الكنيسة|الطرح(?:\s|$)|الذكصولوجية(?:\s|$)|اللبش(?:\s|$)|الصلاة\s*الربانية|صلاة\s*الشكر|تسبحة(?:\s|$)|الثلاث\s*تقديسات|قانون\s*الايمان|كيريا(?:ليسون|ليسُون)|قدوس\s*قدوس\s*قدوس|التحليل(?:\s|$)|تحليل\s*اخر|السلام\s*لك(?:\s|$)|طلبة(?:\s|$)|هلم\s*نسجد(?:\s|$)|مقدمة\s*كل\s*ساعة|باسم\s*الاب\s*والابن\s*والروح\s*القدس|اللهم\s*اجعلنا\s*مستحقين|فلنشكر\s*صانع\s*الخيرات|الخدمة\s*(?:الاولى|الثانية|الثالثة))/.test(n);
+  return /^(?:المزمور|صلاة|صالة|الانجيل|انجيل|البولس|القطع|بدءالصلاة|بدءصلاة|بدءصالة|بدءاحسنا|منإيمانالكنيسة|الطرح|الذكصولوجية|اللبش|الصلاةالربانية|صلاةالشكر|تسبحة|الثلاثتقديسات|قانونالايمان|كيريا|قدوسقدوسقدوس|التحليل|تحليلاخر|السلاملك|طلبة|هلمنسجد|مقدمةكلساعة|باسمالابوالابنوالروحالقدس|اللهم|فلنشكر|الخدمة|الخدمةالاولى|الخدمةالثانية|الخدمةالثالثة)/.test(n);
  };
  const result=[];let current=[],currentTitle='';
- const push=()=>{
-  const body=current.join('\n').trim();
-  if(body)result.push({title:currentTitle||body.split('\n').find(x=>x.trim())||'جزء من الصلاة',text:body});
-  current=[];currentTitle='';
- };
+ const push=()=>{const body=current.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
  for(const source of Array.isArray(sourcePages)?sourcePages:[]){
   const raw=String(source?.text||'').replace(/\r/g,'');
   for(const line of raw.split('\n')){
    const value=line.trim();if(!value)continue;
-   if(isHeading(value)){
-    push();currentTitle=value;current.push(value);
-   }else{
-    if(!current.length)currentTitle='تكملة الصلاة';
-    current.push(value);
-   }
+   if(isHeading(value)){push();currentTitle=value;current.push(value);}
+   else current.push(value);
   }
  }
  push();
