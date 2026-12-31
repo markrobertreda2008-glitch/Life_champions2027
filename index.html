@@ -2112,14 +2112,14 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
   let out='',group=[];
   const flush=()=>{if(group.length){out+='<p>'+group.map(safe).join('<br>')+'</p>';group=[];}};
   for(const line of lines){
-   if(/^(المزمور|الإنجيل|إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|فصل من إنجيل)/.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+safe(line)+'</h4>';}
+   if(/^(المزمور|الإنجيل|إنجيل|فصل من إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|قوموا يا بني النور|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|الثلاث تقديسات|قانون الإيمان|كيريا|قدوس قدوس قدوس|التحليل|تحليل آخر|السلام لك|الخدمة)/.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+safe(line)+'</h4>';}
    else group.push(line);
   }
   flush();return out;
  }
  function lcAgpeyaFormatPageText(raw){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
- const heading=/^(صلاة|صالة|المزمور|الإنجيل|إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|من إيمان الكنيسة)/;
+ const heading=/^(صلاة|صالة|المزمور|الإنجيل|إنجيل|فصل من إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|قوموا يا بني النور|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|من إيمان الكنيسة|الثلاث تقديسات|قانون الإيمان|كيريا|قدوس قدوس قدوس|التحليل|تحليل آخر|السلام لك|الخدمة)/;
  let out='',group=[];
  const flush=()=>{if(group.length){out+='<p>'+group.map(esc).join('<br>')+'</p>';group=[];}};
  for(const line of lines){if(heading.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+esc(line)+'</h4>';}else group.push(line);}
@@ -2149,7 +2149,7 @@ function lcAgpeyaSplitPages(sourcePages){
  });
  for(const p of missing)result.push(p);
  let current=[],currentTitle='';
- const push=()=>{const body=current.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
+ const push=()=>{const bodyLines=[...current];if(bodyLines.length&&normalize(bodyLines[0])===normalize(currentTitle))bodyLines.shift();const body=bodyLines.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
  for(const source of Array.isArray(sourcePages)?sourcePages:[]){
   const raw=String(source?.text||'').replace(/\r/g,'');
   for(const line of raw.split('\n')){
