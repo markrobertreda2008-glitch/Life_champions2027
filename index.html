@@ -1826,11 +1826,13 @@ window.lcSelectAgpeya=function(index){
  lcAgpeyaSelected=n;lcAgpeyaPageIndex=0;render();
 };
 window.lcAgpeyaMovePage=function(delta){
- const pages=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[];
+ const section=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected];
+ const pages=lcAgpeyaSplitPages(section?.pages||[]);
  lcAgpeyaPageIndex=Math.max(0,Math.min(pages.length-1,lcAgpeyaPageIndex+Number(delta||0)));render();
 };
 window.lcAgpeyaGoPage=function(index){
- const pages=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected]?.pages||[];
+ const section=window.LC_AGPEYA_TEXT?.[lcAgpeyaSelected];
+ const pages=lcAgpeyaSplitPages(section?.pages||[]);
  const n=Number(index);if(!Number.isInteger(n)||n<0||n>=pages.length)return;
  lcAgpeyaPageIndex=n;render();
 };
@@ -2134,21 +2136,7 @@ function lcAgpeyaSplitPages(sourcePages){
  };
  const result=[];
  const sourceText=(Array.isArray(sourcePages)?sourcePages:[]).map(p=>String(p?.text||'')).join('\n');
- const common=[
-  {title:'مقدمة كل ساعة',text:'باسم الآب والابن والروح القدس، الإله الواحد. آمين.\nيا رب ارحم. يا رب ارحم. يا رب بارك. آمين.\nالمجد للآب والابن والروح القدس الآن وكل أوان وإلى دهر الدهور. آمين.'},
-  {title:'الصلاة الربانية',text:'اللهم اجعلنا مستحقين أن نقول بشكر:\nأبانا الذي في السماوات. ليتقدس اسمك. ليأت ملكوتك. لتكن مشيئتك كما في السماء كذلك على الأرض. خبزنا الذي للغد أعطنا اليوم. واغفر لنا ذنوبنا كما نغفر نحن أيضًا للمذنبين إلينا. ولا تدخلنا في تجربة، لكن نجنا من الشرير. بالمسيح يسوع ربنا، لأن لك الملك والقوة والمجد إلى الأبد. آمين.'},
-  {title:'صلاة الشكر',text:'فلنشكر صانع الخيرات الرحيم، الله أبا ربنا وإلهنا ومخلصنا يسوع المسيح، لأنه سترنا وأعاننا وحفظنا وقبلنا إليه وأشفق علينا وعضدنا، وأتى بنا إلى هذه الساعة. هو أيضًا فلنسأله أن يحفظنا في هذا اليوم المقدس وكل أيام حياتنا بكل سلام، الضابط الكل الرب إلهنا.\nأيها السيد الإله ضابط الكل، أبو ربنا وإلهنا ومخلصنا يسوع المسيح، نشكرك على كل حال ومن أجل كل حال وفي كل حال، لأنك سترتنا وأعنتنا وحفظتنا وقبلتنا إليك وأشفقت علينا وعضدتنا وأتيت بنا إلى هذه الساعة.\nمن أجل هذا نسأل ونطلب من صلاحك يا محب البشر، امنحنا أن نكمل هذا اليوم المقدس وكل أيام حياتنا بكل سلام مع خوفك. كل حسد وكل تجربة وكل فعل الشيطان ومؤامرة الناس الأشرار وقيام الأعداء الخفيين والظاهرين، انزعها عنا وعن سائر شعبك وعن موضعك المقدس هذا. أما الصالحات والنافعات فارزقنا إياها. لأنك أنت الذي أعطيتنا السلطان أن ندوس الحيات والعقارب وكل قوة العدو. ولا تدخلنا في تجربة، لكن نجنا من الشرير.\nبالنعمة والرأفات ومحبة البشر اللواتي لابنك الوحيد ربنا وإلهنا ومخلصنا يسوع المسيح، هذا الذي من قبله المجد والإكرام والعزة والسجود تليق بك معه، مع الروح القدس المحيي المساوي لك، الآن وكل أوان وإلى دهر الدهور. آمين.'},
-  {title:'المزمور الخمسون — ارحمني يا الله',text:'ارحمني يا الله كعظيم رحمتك، ومثل كثرة رأفتك تمحو إثمي. اغسلني كثيرًا من إثمي ومن خطيتي طهرني، لأني أنا عارف بإثمي وخطيتي أمامي في كل حين. لك وحدك أخطأت، والشر قدامك صنعت. لكي تتبرر في أقوالك، وتغلب إذا حوكمت. لأني هأنذا بالإثم حبل بي، وبالخطايا ولدتني أمي. لأنك هكذا قد أحببت الحق، إذ أوضحت لي غوامض حكمتك ومستوراتها. تنضح علي بزوفاك فأطهر، تغسلني فأبيض أكثر من الثلج. تسمعني سرورًا وفرحًا، فتبتهج عظامي المنسحقة. اصرف وجهك عن خطاياي، وامح كل آثامي. قلبًا نقيًا اخلق في يا الله، وروحًا مستقيمًا جدده في أحشائي. لا تطرحني من قدام وجهك، وروحك القدوس لا تنزعه مني. امنحني بهجة خلاصك، وبروح رئاسي عضدني فأعلم الأثمة طرقك، والمنافقون إليك يرجعون. نجني من الدماء يا الله إله خلاصي، فيبتهج لساني بعدلك. يا رب افتح شفتي، فيخبر فمي بتسبيحك. لأنك لو آثرت الذبيحة لكنت الآن أعطي، ولكنك لا تسر بالمحرقات. فذبيحة الله روح منسحق. القلب المنكسر والمتواضع لا يرذله الله. أنعم يا رب بمسرتك على صهيون، ولتبن أسوار أورشليم. حينئذ تسر بذبائح البر، قربانًا ومحرقات، ويقربون على مذابحك العجول. هلليلويا.'}
- ];
- const compact=normalize(sourceText);
- const missing=common.filter(p=>{
-  const title=normalize(p.title);
-  if(title.startsWith('مقدمة'))return !compact.includes('باسمالابوالابنوالروحالقدس');
-  if(title.startsWith('الصلاة'))return !compact.includes('اباناالذي');
-  if(title.startsWith('صلاةالشكر'))return !compact.includes('فلنشكرصانعالخيرات');
-  return !compact.includes('ارحمنييااللهكعظيمرحمتك')&&!compact.includes('المزمورالخمسون');
- });
- for(const p of missing)result.push(p);
+ // Use only the supplied source text; never inject reconstructed prayer wording.
  let current=[],currentTitle='';
  const push=()=>{const bodyLines=[...current];if(bodyLines.length&&normalize(bodyLines[0])===normalize(currentTitle))bodyLines.shift();const body=bodyLines.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
  for(const source of Array.isArray(sourcePages)?sourcePages:[]){
@@ -2160,11 +2148,6 @@ function lcAgpeyaSplitPages(sourcePages){
   }
  }
  push();
- // Restore the complete Psalm 129 text transcribed from the supplied Agpeya PDF.
- const psalm129=result.find(p=>normalize(p.title).includes(normalize('المزمور المائة والتاسع والعشرون')));
- if(psalm129){
-  psalm129.text='المزمور المائة والتاسع والعشرون\nمن الأعماق صرخت إليك يا رب، يا رب استمع صوتي. لتكن أذناك مصغيتين إلى صوت تضرعي. إن كنت للآثام راصدًا يا رب، يا رب من يثبت لأن من عندك المغفرة. من أجل اسمك صبرت لك يا رب، صبرت نفسي لناموسك. انتظرت نفسي الرب من محرس الصبح إلى الليل. من محرس الصبح فلينتظر إسرائيل الرب. لأن الرحمة من عند الرب. عظيم هو خلاصه وهو يفتدي إسرائيل من كل آثامه. هلليلويا.';
- }
  return result;
 }
 window.lcAgpeyaView=function(){
