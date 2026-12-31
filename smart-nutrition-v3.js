@@ -102,7 +102,11 @@ const oldV2Open=window.snV2Open;
 function snV3ShowPage(which){
  const map={'smart-meals':'meals','smart-water':'water','smart-activity':'activity',meals:'meals',water:'water',activity:'activity'};
  const key=map[which];
- if(key&&typeof oldV2Open==='function'){oldV2Open(key);return true}
+ if(key&&typeof oldV2Open==='function'){
+  page=key==='meals'?'smart-meals':key==='water'?'smart-water':'smart-activity';
+  oldV2Open(key);
+  return true;
+ }
  if(typeof window.renderNutrition==='function'){window.renderNutrition();return true}
  return false;
 }
