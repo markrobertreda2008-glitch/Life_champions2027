@@ -2155,7 +2155,7 @@ function lcAgpeyaSplitPages(sourcePages){
   const raw=String(source?.text||'').replace(/\r/g,'');
   for(const line of raw.split('\n')){
    const value=line.trim();if(!value)continue;
-   if(isHeading(value)){if(normalize(value)===normalize(currentTitle)&&current.length<=1)continue;push();currentTitle=value;current.push(value);}
+   if(isHeading(value)){if(normalize(value)===normalize(currentTitle)&&current.length<=1)continue;push();currentTitle=normalize(value).startsWith('تفضليارب')?'تفضل يا رب':value;current.push(value);}
    else current.push(value);
   }
  }
