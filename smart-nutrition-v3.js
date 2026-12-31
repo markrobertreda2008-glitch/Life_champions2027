@@ -19,7 +19,7 @@ if(typeof old==='function')window.renderNutritionV2=function(root,d,p){style();i
 
 function profileData(){const n=get();if(!n.personalization)n.personalization={};return n.personalization}
 function inbodyAnalysis(){
- const rows=get().inbodyRecords.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const rows=get().inbodyRecords.filter(x=>x&&typeof x==='object').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const latest=rows[0]||null,previous=rows[1]||null;
  const specs=[['height','الطول','سم','يساعد على توثيق القياس ومقارنة التقارير المتتابعة.'],['weight','الوزن','كجم','قراءة تتأثر بظروف القياس والترطيب ووقت القياس؛ لا تفسر منفردة.'],['fat','نسبة الدهون','%','تُقرأ ضمن التقرير الكامل والعمر وظروف القياس، وليست حكمًا على الصحة أو الشكل.'],['smm','كتلة العضلات الهيكلية','كجم','مؤشر وصفي لتركيب الجسم، وتفيد مقارنة القياسات المتشابهة عبر الزمن.'],['tbw','ماء الجسم الكلي','لتر','قيمة في تقرير تركيب الجسم وليست وصفة لكمية الشرب اليومية.'],['visceral','مستوى الدهون الحشوية','مستوى','يُفسر وفق مرجع الجهاز وتقييم مختص، ولا يحول منفردًا إلى حمية.'],['bmr','معدل الأيض الأساسي','كما في التقرير','تقدير الجهاز وليس هدفًا للسعرات أو كمية الطعام.']];
  const valid=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v));
@@ -39,37 +39,61 @@ function profileEditor(p){return '<section class="sn-section"><h3>ملف الت�
 function fillProfileEditor(pr){const vals=[['sn3-age','age'],['sn3-activity','activity'],['sn3-pattern','pattern'],['sn3-count','count'],['sn3-environment','environment'],['sn3-weather','weather'],['sn3-breakfast','breakfast'],['sn3-lunch','lunch'],['sn3-dinner','dinner'],['sn3-activity-time','activityTime'],['sn3-activity-duration','activityDuration'],['sn3-time-limit','timeLimit'],['sn3-fav','fav'],['sn3-dislike','dislike'],['sn3-allergy','allergy'],['sn3-avoid','avoid'],['sn3-budget','budget'],['sn3-activity-pref','activityPref'],['sn3-activity-limit','activityLimit'],['sn3-health-notes','healthNotes'],['sn3-water-notes','waterNotes']];for(const [id,k] of vals)if($(id))$(id).value=pr[k]??''}
 function profileLink(){return '<button class="btn secondary" onclick="snV3Open(&quot;profile&quot;)">👤 تعديل الملف الشخصي</button>'}
 function showSmartMeals(root,p){
- const n=get(),pr=profileData(),adult=Number(pr.age)>=18,day=new Date().getDay();
+ const n=get(),pr=profileData(),day=today();
  const bank=[
-  {name:'فول مع عيش وخيار وطماطم',tags:['mixed','vegetarian','no-fish','no-meat'],all:[]},
-  {name:'بيض مع عيش وخضار',tags:['mixed','no-fish'],all:['egg']},
-  {name:'جبنة مع عيش وخضار',tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk']},
-  {name:'شوفان باللبن أو بديله مع فاكهة',tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk','oats']},
-  {name:'حمص أو عدس مع عيش وسلطة',tags:['mixed','vegetarian','no-fish','no-meat'],all:[]},
-  {name:'فراخ مع أرز وخضار',tags:['mixed','no-fish'],all:[]},
-  {name:'سمك مع بطاطس وخضار',tags:['mixed'],all:['fish']},
-  {name:'فاصوليا أو لوبيا مع أرز وسلطة',tags:['mixed','vegetarian','no-fish','no-meat'],all:[]},
-  {name:'مكرونة مع صلصة وخضار ومصدر بروتين مناسب',tags:['mixed','vegetarian','no-fish','no-meat'],all:['wheat']},
-  {name:'زبادي أو بديله مع فاكهة',tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk']},
-  {name:'ساندويتش تونة وخضار',tags:['mixed','no-fish'],all:['fish','wheat']},
-  {name:'بطاطس مع بيض وسلطة',tags:['mixed','no-fish'],all:['egg']}
+  {name:'فول مع عيش وخيار وطماطم',slot:['breakfast','dinner'],tags:['mixed','vegetarian','no-fish','no-meat'],all:[],ingredients:['فول','قمح','خيار','طماطم'],prep:10},
+  {name:'بيض مع عيش وخضار',slot:['breakfast','dinner'],tags:['mixed','no-fish'],all:['egg','wheat'],ingredients:['بيض','قمح','خضار'],prep:10},
+  {name:'جبنة مع عيش وخضار',slot:['breakfast','snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk','wheat'],ingredients:['جبنة','لبن','قمح','خضار'],prep:5},
+  {name:'شوفان باللبن أو بديله مع فاكهة',slot:['breakfast','snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk','oats'],ingredients:['شوفان','لبن','فاكهة'],prep:8},
+  {name:'حمص أو عدس مع عيش وسلطة',slot:['lunch','dinner'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['wheat'],ingredients:['حمص','عدس','قمح','خضار'],prep:20},
+  {name:'فراخ مع أرز وخضار',slot:['lunch','dinner'],tags:['mixed','no-fish'],all:[],ingredients:['فراخ','أرز','خضار'],prep:30},
+  {name:'سمك مع بطاطس وخضار',slot:['lunch','dinner'],tags:['mixed'],all:['fish'],ingredients:['سمك','بطاطس','خضار'],prep:30},
+  {name:'فاصوليا أو لوبيا مع أرز وسلطة',slot:['lunch','dinner'],tags:['mixed','vegetarian','no-fish','no-meat'],all:[],ingredients:['فاصوليا','لوبيا','أرز','خضار'],prep:25},
+  {name:'مكرونة بالصلصة والخضار',slot:['lunch','dinner'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['wheat'],ingredients:['مكرونة','قمح','طماطم','خضار'],prep:20},
+  {name:'زبادي أو بديله مع فاكهة',slot:['breakfast','snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk'],ingredients:['زبادي','لبن','فاكهة'],prep:5},
+  {name:'ساندويتش تونة وخضار',slot:['lunch','snack'],tags:['mixed','no-fish'],all:['fish','wheat'],ingredients:['تونة','سمك','قمح','خضار'],prep:8},
+  {name:'بطاطس مع بيض وسلطة',slot:['lunch','dinner'],tags:['mixed','no-fish'],all:['egg'],ingredients:['بطاطس','بيض','خضار'],prep:20},
+  {name:'أرز بالخضار والعدس',slot:['lunch','dinner'],tags:['mixed','vegetarian','no-fish','no-meat'],all:[],ingredients:['أرز','خضار','عدس'],prep:25},
+  {name:'ساندويتش فول وخضار',slot:['breakfast','snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['wheat'],ingredients:['فول','قمح','خضار'],prep:8},
+  {name:'فاكهة مع مكسرات',slot:['snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['nuts'],ingredients:['فاكهة','مكسرات'],prep:3},
+  {name:'ذرة أو بطاطا مع زبادي أو بديله',slot:['snack'],tags:['mixed','vegetarian','no-fish','no-meat'],all:['milk'],ingredients:['ذرة','بطاطا','زبادي','لبن'],prep:10}
  ];
- const norm=s=>String(s||'').toLowerCase();
- const allergy=norm(pr.allergy), dislike=norm(pr.dislike), avoid=norm(pr.avoid), fav=norm(pr.fav), pattern=pr.pattern||'mixed';
- const tokens=s=>s.split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean);
- const blocked=[...tokens(allergy),...tokens(dislike),...tokens(avoid)];
- const filtered=bank.filter(x=>(x.tags.includes(pattern)||pattern==='mixed')&&!blocked.some(w=>norm(x.name).includes(w)||x.all.some(a=>norm(w).includes(a))));
- const aliases={'لبن':'milk','حليب':'milk','جبنة':'milk','زبادي':'milk','بيض':'egg','سمك':'fish','تونة':'fish','قمح':'wheat','عيش':'wheat','مكرونة':'wheat'};const blockedKeys=blocked.flatMap(w=>[norm(w),aliases[norm(w)]||'']);const safeFiltered=filtered.filter(x=>!x.all.some(a=>blockedKeys.includes(a)));const score=x=>{let v=0;for(const w of tokens(fav))if(norm(x.name).includes(norm(w))||norm(w).includes(norm(x.name)))v+=5;for(const w of tokens(pr.budget))if(norm(x.name).includes(norm(w)))v+=2;if(pr.timeLimit&&Number(pr.timeLimit)<=15&&/فول|بيض|جبنة|زبادي|حمص/.test(x.name))v+=1;return v};const picks=safeFiltered.slice().sort((a,b)=>score(b)-score(a));
- const choose=(offset)=>picks.length?picks[(day*3+offset)%picks.length]:{name:'اختَر وجبة مناسبة من الأطعمة المتاحة لديك، مع مراعاة الحساسية والتعليمات الغذائية.',tags:[],all:[]};
- const times=[['الإفطار',pr.breakfast||'حسب الاستيقاظ'],['الغداء',pr.lunch||'حسب جدول اليوم'],['العشاء',pr.dinner||'حسب جدول اليوم']];if(pr.count==='4'||pr.count==='5')times.splice(2,0,['وجبة خفيفة','بين الوجبات حسب روتينك']);if(pr.count==='5')times.push(['وجبة خفيفة إضافية','حسب روتينك']);
- const cards=times.map((t,i)=>{let item=choose(i);const reason=tokens(fav).some(w=>norm(item.name).includes(norm(w)))?'اختيرت لأنها تتوافق مع تفضيلاتك المسجلة.':pattern!=='mixed'?'اختيرت لتناسب نمط الطعام الذي حددته.':'اختيرت من الخيارات المتاحة بعد استبعاد ما أمكن مطابقته من قائمة التجنب والحساسية.';return '<article class="sn-v3-item"><b>'+t[0]+' · '+E(t[1])+'</b><p>'+E(item.name)+'</p><p class="sn-v3-muted">'+E(reason)+'</p></article>'}).join('');
- const snacks=choose(3);
- root.innerHTML='<div class="sn-wrap sn-v2"><section class="sn-hero"><div class="sn-kicker">SMART NUTRITION · PERSONAL FOOD IDEAS</div><h2>اقتراحات وجباتك</h2><p>اقتراحات تتغير وفق تفضيلات الطعام ونمطه والحساسية والمواعيد المسجلة.</p></section><button class="btn secondary" onclick="snV3Back()">← لوحة التغذية</button>'+profileLink()+inbodyPanel('meals')+'<section class="sn-section"><h3>اقتراحات اليوم</h3>'+(pr.age?'<p class="sn-v3-muted">تم إعداد الأفكار بناءً على ملف التفضيلات المحفوظ. '+(adult?'الاقتراحات عامة وليست خطة علاجية.':'لأن العمر المسجل أقل من 18 سنة، لا تُستخدم قياسات الجسم أو InBody لتخصيص الاحتياجات أو تغيير الوزن.')+'</p>':'<p class="sn-v3-muted">احفظ ملف التفضيلات أولًا للحصول على اقتراحات أقرب لاختياراتك.</p>')+cards+'<article class="sn-v3-item"><b>فكرة إضافية مرنة</b><p>'+E(snacks.name)+'</p></article><p class="sn-v3-muted">يمكن تبديل الاقتراحات باختيار بديل مناسب من مكتبة الطعام. لا توجد حصص أو سعرات أو أهداف وزن. راجع مكونات الأطعمة وتجنب أي مكوّن يسبب لك حساسية.</p></section><section class="sn-section"><h3>كيف يتم التخصيص؟</h3><p>يستخدم التطبيق العمر لتحديد حدود الأمان، ونمط الطعام، والتفضيلات، والأطعمة غير المرغوبة، والحساسية، ومواعيد الوجبات، والميزانية والأطعمة المتاحة. مستوى الحركة يساعد على عرض سياق عام فقط ولا يحول إلى وصفة سعرات.</p><p>تُحفظ قياسات InBody كسجل للرجوع إليها فقط. لا تُستخدم وحدها لتحديد كمية الطعام أو الماء أو السكر أو وصف حمية. الأهداف الطبية أو القيود العلاجية لا تُضاف إلا كما يحددها مختص مؤهل.</p></section></div>';
- if($('sn3-age'))$('sn3-age').value=pr.age||'';
- for(const [id,k] of [['sn3-activity','activity'],['sn3-pattern','pattern'],['sn3-count','count'],['sn3-environment','environment'],['sn3-weather','weather'],['sn3-breakfast','breakfast'],['sn3-lunch','lunch'],['sn3-dinner','dinner'],['sn3-activity-time','activityTime'],['sn3-activity-duration','activityDuration'],['sn3-time-limit','timeLimit']])if($(id)&&pr[k])$(id).value=pr[k];
- for(const [id,k] of [['sn3-fav','fav'],['sn3-dislike','dislike'],['sn3-allergy','allergy'],['sn3-avoid','avoid'],['sn3-budget','budget'],['sn3-activity-pref','activityPref'],['sn3-activity-limit','activityLimit'],['sn3-health-notes','healthNotes'],['sn3-water-notes','waterNotes']])if($(id))$(id).value=pr[k]||'';
-}
-function showSmartWater(root){
+ const norm=x=>String(x||'').toLocaleLowerCase('ar');
+ const tokens=x=>String(x||'').split(/[,،;\n]+/).map(v=>norm(v).trim()).filter(Boolean);
+ const aliases=[
+  {key:'milk',words:['لبن','حليب','جبنة','جبن','زبادي','قشطة','whey','milk','dairy']},
+  {key:'egg',words:['بيض','بيضة','egg']},
+  {key:'fish',words:['سمك','سمكة','تونة','سردين','جمبري','seafood','fish','tuna','shrimp']},
+  {key:'wheat',words:['قمح','عيش','خبز','مكرونة','دقيق','جلوتين','gluten','wheat','bread']},
+  {key:'nuts',words:['مكسرات','فول سوداني','لوز','بندق','كاجو','جوز','nuts','peanut','almond']}
+ ];
+ const blocked=[...tokens(pr.allergy),...tokens(pr.dislike),...tokens(pr.avoid)];
+ const pattern=pr.pattern||'mixed',limit=Number(pr.timeLimit)||0;
+ const allergenKeys=aliases.filter(a=>blocked.some(w=>a.words.some(k=>w.includes(k)||k.includes(w)))).map(a=>a.key);
+ const matchesBlocked=item=>blocked.some(w=>item.ingredients.some(k=>norm(k).includes(w)||w.includes(norm(k)))||norm(item.name).includes(w));
+ const candidates=bank.filter(item=>(item.tags.includes(pattern)||pattern==='mixed')&&!matchesBlocked(item)&&!item.all.some(a=>allergenKeys.includes(a))&&!(limit>0&&item.prep>limit));
+ const favorites=tokens(pr.fav),available=tokens(pr.budget);
+ const score=item=>favorites.reduce((v,w)=>v+(item.ingredients.some(k=>norm(k).includes(w)||w.includes(norm(k)))?4:0),0)+available.reduce((v,w)=>v+(item.ingredients.some(k=>norm(k).includes(w)||w.includes(norm(k)))?2:0),0);
+ const rotation=Number(n.mealRotation)||0;
+ const slots=[['الإفطار','breakfast',pr.breakfast||'حسب موعدك المعتاد'],['الغداء','lunch',pr.lunch||'حسب موعدك المعتاد'],['العشاء','dinner',pr.dinner||'حسب موعدك المعتاد']];
+ if(pr.count==='4'||pr.count==='5')slots.splice(2,0,['وجبة خفيفة','snack','بين الوجبات حسب روتينك']);
+ if(pr.count==='5')slots.push(['وجبة خفيفة إضافية','snack','حسب روتينك']);
+ const used=new Set();
+ const pick=(slot,index)=>{
+  const options=candidates.filter(x=>x.slot.includes(slot)).sort((a,b)=>score(b)-score(a));
+  if(!options.length)return null;
+  const fresh=options.filter(x=>!used.has(x.name));
+  const list=fresh.length?fresh:options;
+  const item=list[(rotation+index)%list.length];used.add(item.name);return item;
+ };
+ const cards=slots.map((slot,i)=>{
+  const item=pick(slot[1],i);
+  const reason=item?(favorites.some(w=>item.ingredients.some(k=>norm(k).includes(w)||w.includes(norm(k))))?'تتضمن مكونات قريبة من الأطعمة التي ذكرت أنك تفضلها.':available.length?'تم اختيارها من الخيارات المتوافقة مع نمط الطعام والبيانات المتاحة.':'تتوافق مع نمط الطعام المسجل والقيود التي أمكن مطابقتها.'):'لا يوجد اختيار مؤكد في المكتبة بعد تطبيق تفضيلاتك وقيود الحساسية. أضف أطعمة مناسبة أو راجع المكونات مع مختص.';
+  return '<article class="sn-v3-item"><b>'+E(slot[0])+' · '+E(slot[2])+'</b><p>'+E(item?item.name:'لم يتم العثور على اقتراح آمن مؤكد')+'</p><p class="sn-v3-muted">'+E(reason)+'</p>'+(item?'<small class="sn-v3-muted">وقت التحضير التقريبي: '+E(item.prep)+' دقيقة · راجع المكونات والملصقات قبل الاختيار.</small>':'')+'</article>';
+ }).join('');
+ const profileSummary=[pr.pattern==='vegetarian'?'نباتي':pr.pattern==='no-fish'?'بدون سمك':pr.pattern==='no-meat'?'بدون لحوم':'طعام متنوع',favorites.length?'تفضيلاتك الغذائية محفوظة':'لم تسجل أطعمة مفضلة',blocked.length?'تم استبعاد ما أمكن مطابقته من قائمة التجنب والحساسية':'لم تسجل أطعمة للتجنب',limit?'وقت التحضير حتى '+limit+' دقيقة':'وقت التحضير غير محدد'];
+ root.innerHTML='<div class="sn-wrap sn-v2"><section class="sn-hero"><div class="sn-kicker">SMART NUTRITION · PERSONAL FOOD IDEAS</div><h2>اقتراحات وجباتك</h2><p>اقتراحات تتغير تلقائيًا حسب نمط الطعام، الأطعمة المفضلة والمتجنبة، الحساسية، وقت التحضير، والاختيارات المتاحة.</p></section><button class="btn secondary" onclick="snV3Back()">← لوحة التغذية</button>'+profileLink()+inbodyPanel('meals')+'<section class="sn-section"><h3>اقتراحات اليوم</h3><p class="sn-v3-muted">'+E(profileSummary.join(' · '))+'</p>'+(Number(pr.age)>0&&Number(pr.age)<18?'<p class="sn-v3-muted">الأفكار مرنة ومتوازنة وليست حمية أو خطة لتغيير الوزن. لا تُستخدم قياسات InBody لتحديد كميات الطعام أو السعرات.</p>':'<p class="sn-v3-muted">هذه أفكار عامة وليست علاجًا أو وصفة طبية. أي تعليمات علاجية تُتبع كما يحددها المختص.</p>')+cards+'<div class="sn-v3-actions"><button class="btn" onclick="snV3RefreshMeals()">تحديث اقتراحات الوجبات</button></div><p class="sn-v3-muted">إذا كانت لديك حساسية شديدة أو حساسية غير مدرجة بوضوح، لا تعتمد على الاقتراح الآلي وحده؛ تحقق من كل المكونات والملصقات وتجنب احتمال التلوث التبادلي.</p></section><section class="sn-section"><h3>ما الذي يخصصه التطبيق؟</h3><p>يختار من مكتبة الأطعمة وفق نمط الطعام والتفضيلات والحساسية والأطعمة التي تتجنبها ووقت التحضير والميزانية/المتاح الذي تسجله. يتغير الاختيار بين الأيام وعند تحديث الاقتراحات.</p><p>يقرأ التطبيق أحدث تقرير InBody ويعرض مؤشرات التقرير واتجاهاتها للمراجعة فقط. لا يستنتج منه سعرات أو حصصًا أو هدف وزن. كما لا يحسب لترات ماء أو عدد خطوات من قياسات الجسم.</p></section></div>';
+}function showSmartWater(root){
  const n=get(),pr=profileData(),logs=n.waterLogs.slice().filter(x=>x.date===today()).sort((a,b)=>b.time.localeCompare(a.time));
  const total=logs.reduce((sum,x)=>sum+(Number(x.liters)||0),0);
  const times=[['بعد الاستيقاظ',pr.breakfast||'بداية اليوم'],['حول الإفطار',pr.breakfast||'موعدك المعتاد'],['حول النشاط',pr.activityTime||'حسب وقت نشاطك'],['حول الغداء',pr.lunch||'موعدك المعتاد'],['خلال بقية اليوم',pr.dinner||'حسب روتينك']];
@@ -87,10 +111,11 @@ function showSmartActivity(root){
 }
 window.snV3SaveProfile=function(){const n=get(),v=id=>$(id)?.value.trim()||'',age=Number(v('sn3-age'));if(!Number.isInteger(age)||age<1||age>110)return toast('أدخل عمرًا صحيحًا.');const p={age,activity:v('sn3-activity'),pattern:v('sn3-pattern'),count:v('sn3-count'),breakfast:v('sn3-breakfast'),lunch:v('sn3-lunch'),dinner:v('sn3-dinner'),activityTime:v('sn3-activity-time'),activityDuration:v('sn3-activity-duration'),environment:v('sn3-environment'),weather:v('sn3-weather'),fav:v('sn3-fav'),dislike:v('sn3-dislike'),allergy:v('sn3-allergy'),avoid:v('sn3-avoid'),budget:v('sn3-budget'),timeLimit:v('sn3-time-limit'),activityPref:v('sn3-activity-pref'),activityLimit:v('sn3-activity-limit'),healthNotes:v('sn3-health-notes'),waterNotes:v('sn3-water-notes')};const old=n.personalization;n.personalization=p;if(!saveNow()){n.personalization=old;return toast('تعذر حفظ التفضيلات.')}render();toast('تم حفظ ملف التفضيلات')};
 window.snV3Open=function(which){page=which;render()};
+window.snV3RefreshMeals=function(){const n=get();n.mealRotation=(Number(n.mealRotation)||0)+1;if(!saveNow()){n.mealRotation--;return toast('تعذر تحديث الاقتراحات.')}render()};
 const oldV2Open=window.snV2Open;
 window.snV2Open=function(which){const map={meals:'smart-meals',water:'smart-water',activity:'smart-activity'};if(map[which]){page=map[which];render();return}if(typeof oldV2Open==='function')oldV2Open(which)};
 window.snV3Back=back;
-window.snV3LogWater=function(){const n=get(),v=Number($('sn3-water-liters')?.value);if(!Number.isFinite(v)||v<=0||v>2)return toast('أدخل كمية صحيحة لما شربته في المرة الواحدة.');const x={id:'wl_'+Date.now().toString(36),date:today(),time:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),liters:v};n.waterLogs.push(x);if(!saveNow()){n.waterLogs.pop();return toast('تعذر حفظ السجل.')}render()};
+window.snV3LogWater=function(){const n=get(),v=Number($('sn3-water-liters')?.value);if(!Number.isFinite(v)||v<=0||v>10)return toast('أدخل كمية صحيحة لما شربته في المرة الواحدة.');const x={id:'wl_'+Date.now().toString(36),date:today(),time:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),liters:v};n.waterLogs.push(x);if(!saveNow()){n.waterLogs.pop();return toast('تعذر حفظ السجل.')}render()};
 window.snV3DeleteWater=function(id){const n=get(),old=n.waterLogs;n.waterLogs=old.filter(x=>x.id!==id);if(!saveNow()){n.waterLogs=old;return toast('تعذر الحذف.')}render()};
 window.snV3LogSteps=function(){const n=get(),v=Number($('sn3-step-count')?.value);if(!Number.isInteger(v)||v<=0||v>100000)return toast('أدخل عدد خطوات صحيحًا.');const x={id:'sl_'+Date.now().toString(36),date:today(),time:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),steps:v};n.stepLogs.push(x);if(!saveNow()){n.stepLogs.pop();return toast('تعذر حفظ السجل.')}render()};
 window.snV3DeleteSteps=function(id){const n=get(),old=n.stepLogs;n.stepLogs=old.filter(x=>x.id!==id);if(!saveNow()){n.stepLogs=old;return toast('تعذر الحذف.')}render()};
