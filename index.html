@@ -2112,7 +2112,7 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
   let out='',group=[];
   const flush=()=>{if(group.length){out+='<p>'+group.map(safe).join('<br>')+'</p>';group=[];}};
   for(const line of lines){
-   if(/^(المزمور|الإنجيل|إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش)/.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+safe(line)+'</h4>';}
+   if(/^(المزمور|الإنجيل|إنجيل|البولس|القطع|بدء الصلاة|بدء صالة|تسبحة|مقدمة|الصلاة الربانية|صلاة الشكر|طلبة|الطرح|الذكصولوجية|اللبش|فصل من إنجيل)/.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+safe(line)+'</h4>';}
    else group.push(line);
   }
   flush();return out;
@@ -2129,7 +2129,7 @@ function lcAgpeyaSplitPages(sourcePages){
  const normalize=line=>String(line||'').normalize('NFKC').replace(/[أإآٱ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\u0600-\u06FF]/g,'').trim();
  const isHeading=line=>{
   const n=normalize(line);
-  return /^(?:المزمور|صلاة|صالة|الانجيل|انجيل|البولس|القطع|بدءالصلاة|بدءصلاة|بدءصالة|بدءاحسنا|منإيمانالكنيسة|الطرح|الذكصولوجية|اللبش|الصلاةالربانية|صلاةالشكر|تسبحة|الثلاثتقديسات|قانونالايمان|كيريا|قدوسقدوسقدوس|التحليل|تحليلاخر|السلاملك|طلبة|هلمنسجد|مقدمةكلساعة|باسمالابوالابنوالروحالقدس|اللهم|فلنشكر|الخدمة|الخدمةالاولى|الخدمةالثانية|الخدمةالثالثة)/.test(n);
+  return /^(?:المزمور|صلاة|صالة|الانجيل|انجيل|فصلمنالانجيل|فصلمنانجيل|البولس|القطع|بدءالصلاة|بدءصلاة|بدءصالة|بدءاحسنا|منإيمانالكنيسة|الطرح|الذكصولوجية|اللبش|الصلاةالربانية|صلاةالشكر|تسبحة|قوموايابنيالنور|الثلاثتقديسات|قانونالايمان|كيريا|قدوسقدوسقدوس|التحليل|تحليلاخر|السلاملك|طلبة|هلمنسجد|مقدمةكلساعة|الخدمة|الخدمةالاولى|الخدمةالثانية|الخدمةالثالثة)/.test(n);
  };
  const result=[];
  const sourceText=(Array.isArray(sourcePages)?sourcePages:[]).map(p=>String(p?.text||'')).join('\n');
@@ -2154,7 +2154,7 @@ function lcAgpeyaSplitPages(sourcePages){
   const raw=String(source?.text||'').replace(/\r/g,'');
   for(const line of raw.split('\n')){
    const value=line.trim();if(!value)continue;
-   if(isHeading(value)){push();currentTitle=value;current.push(value);}
+   if(isHeading(value)){if(normalize(value)===normalize(currentTitle)&&current.length<=1)continue;push();currentTitle=value;current.push(value);}
    else current.push(value);
   }
  }
