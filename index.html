@@ -2132,10 +2132,9 @@ function lcAgpeyaSplitPages(sourcePages){
  const isHeading=line=>{
   const n=normalize(line);
   if(n.startsWith('صلاةساعةالمساءالتيتدعي'))return false;
-  return /^(?:المزمور|صلاة|صالة|الانجيل|انجيل|فصلمنالانجيل|فصلمنانجيل|البولس|القطع|بدءالصلاة|بدءصلاة|بدءصالة|بدءاحسنا|منإيمانالكنيسة|الطرح|الذكصولوجية|اللبش|الصلاةالربانية|صلاةالشكر|تسبحة|قوموايابنيالنور|الثلاثتقديسات|قانونالايمان|كيريا|قدوسقدوسقدوس|التحليل|تحليلاخر|السلاملك|طلبة|تفضليارب|هلمنسجد|مقدمةكلساعة|الخدمة|الخدمةالاولى|الخدمةالثانية|الخدمةالثالثة)/.test(n);
+  return /^(?:المزمور|صلاة|صالة|الانجيل|انجيل|فصلمنالانجيل|فصلمنانجيل|البولس|القطع|بدءالصلاة|بدءصلاة|بدءصالة|بدءاحسنا|منإيمانالكنيسة|الطرح|الذكصولوجية|اللبش|الصلاةالربانية|صلاةالشكر|تسبحة|قوموايابنيالنور|الثلاثتقديسات|قانونالايمان|كيريا|كيري|كيرى|قدوسقدوسقدوس|التحليل|تحليلاخر|السلاملك|طلبة|تفضليارب|هلمنسجد|مقدمةكلساعة|الخدمة|الخدمةالاولى|الخدمةالثانية|الخدمةالثالثة)/.test(n);
  };
  const result=[];
- const sourceText=(Array.isArray(sourcePages)?sourcePages:[]).map(p=>String(p?.text||'')).join('\n');
  // Use only the supplied source text; never inject reconstructed prayer wording.
  let current=[],currentTitle='';
  const push=()=>{const bodyLines=[...current];if(bodyLines.length&&normalize(bodyLines[0])===normalize(currentTitle))bodyLines.shift();const body=bodyLines.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
