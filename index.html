@@ -2127,7 +2127,7 @@ function lcChangeCalendarMonth(delta){lcCalendarCursor=new Date(lcCalendarCursor
  for(const line of lines){if(heading.test(line)){flush();out+='<h4 class="lc-agpeya-block-title">'+esc(line)+'</h4>';}else group.push(line);}
  flush();return out;
 }
-function lcAgpeyaSplitPages(sourcePages){
+function lcAgpeyaSplitPages(sourcePages,sectionTitle='الصلاة'){
  const normalize=line=>String(line||'').normalize('NFKC').replace(/[أإآٱ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\u0600-\u06FF]/g,'').trim();
  const isHeading=line=>{
   const n=normalize(line);
@@ -2137,7 +2137,7 @@ function lcAgpeyaSplitPages(sourcePages){
  const result=[];
  // Use only the supplied source text; never inject reconstructed prayer wording.
  let current=[],currentTitle='';
- const push=()=>{const bodyLines=[...current];if(bodyLines.length&&normalize(bodyLines[0])===normalize(currentTitle))bodyLines.shift();const body=bodyLines.join('\n').trim();if(body)result.push({title:currentTitle||'تكملة الصلاة',text:body});current=[];currentTitle='';};
+ const push=()=>{const bodyLines=[...current];if(bodyLines.length&&normalize(bodyLines[0])===normalize(currentTitle))bodyLines.shift();const body=bodyLines.join('\n').trim();if(body)result.push({title:currentTitle||('تكملة '+sectionTitle+' · '+(result.length+1)),text:body});current=[];currentTitle='';};
  for(const source of Array.isArray(sourcePages)?sourcePages:[]){
   const raw=String(source?.text||'').replace(/\r/g,'');
   for(const line of raw.split('\n')){
@@ -2152,7 +2152,7 @@ function lcAgpeyaSplitPages(sourcePages){
 window.lcAgpeyaView=function(){
   const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
   const isIntro=lcAgpeyaSelected===-1,selected=isIntro?null:(sections[lcAgpeyaSelected]||sections[0]);
-  const pages=isIntro?intro:lcAgpeyaSplitPages(selected?.pages||[]);
+  const pages=isIntro?intro:lcAgpeyaSplitPages(selected?.pages||[],selected?.title||'الصلاة');
   if(!isIntro&&!selected)return '<div class="panel"><h2>الأجبية</h2><p class="notice">تعذر تحميل نص الأجبية.</p></div>';
   lcAgpeyaPageIndex=Math.max(0,Math.min(lcAgpeyaPageIndex,Math.max(0,pages.length-1)));
   const sourcePage=pages[lcAgpeyaPageIndex]||{text:''};
@@ -2160,7 +2160,7 @@ window.lcAgpeyaView=function(){
   const all=[{title:'مقدمة كل ساعة',pages:intro},...sections];
   const tabs=all.map((h,i)=>'<button type="button" class="lc-agpeya-tab '+((isIntro?i===0:i===lcAgpeyaSelected+1)?'active':'')+'" onclick="lcSelectAgpeya('+(i===0?'-1':i-1)+')" aria-pressed="'+((isIntro?i===0:i===lcAgpeyaSelected+1)?'true':'false')+'"><span class="lc-agpeya-tab-no">'+String(i+1).padStart(2,'0')+'</span><span>'+safe(h.title)+'</span><small>'+h.pages.length+' '+(i===0?'صلوات':'صفحة')+'</small></button>').join('');
   const progress=pages.length?(lcAgpeyaPageIndex+1)/pages.length*100:0;
-  const opts=pages.map((p,i)=>'<option value="'+i+'" '+(i===lcAgpeyaPageIndex?'selected':'')+'>'+(isIntro?p.title:'صفحة '+(i+1))+'</option>').join('');
+  const opts=pages.map((p,i)=>'<option value="'+i+'" '+(i===lcAgpeyaPageIndex?'selected':'')+'>'+safe(p.title||('صفحة '+(i+1)))+'</option>').join('');
   return '<div class="lc-agpeya-shell"><div class="lc-agpeya-head"><button type="button" class="btn ghost" onclick="lcReadingStage=\'home\';render()">← رجوع للقراءة</button><div><div class="eyebrow">COPTIC ORTHODOX PRAYERS</div><h2>صلوات الأجبية</h2><p class="muted">مقدمة ثابتة، ثم الساعات مرتبة، وكل صلاة بعنوان واضح.</p></div></div>'+
   '<section class="lc-agpeya-section-picker"><div class="lc-agpeya-section-title"><h3>فهرس الأجبية</h3><span>المقدمة + '+sections.length+' ساعات</span></div><div class="lc-agpeya-tabs">'+tabs+'</div></section>'+
   '<section class="lc-agpeya-reader"><div class="lc-agpeya-reader-head"><div><span class="lc-agpeya-kicker">'+(isIntro?'الصلوات المشتركة':'الصلاة المختارة')+'</span><h3>'+(isIntro?'مقدمة كل ساعة':safe(selected.title))+'</h3></div><label class="lc-agpeya-jump">انتقل إلى المحتوى<select aria-label="انتقل إلى المحتوى" onchange="lcAgpeyaGoPage(this.value)">'+opts+'</select></label></div>'+
