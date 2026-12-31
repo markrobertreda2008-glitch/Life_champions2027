@@ -1797,6 +1797,9 @@ window.lcBibleMoveChapter=function(delta){
  select.value=String(data.chapters[next].chapter);lcShowChapter();
 };
 function lcAgpeyaView(){
+ return window.lcAgpeyaView();
+}
+function lcAgpeyaViewLegacyUnused(){
  const sections=Array.isArray(window.LC_AGPEYA_TEXT)?window.LC_AGPEYA_TEXT:[];
  const selected=sections[lcAgpeyaSelected]||sections[0];
  if(!selected)return '<div class="panel"><h2>الأجبية</h2><p class="notice">تعذر تحميل نص الأجبية.</p></div>';
@@ -2135,7 +2138,13 @@ function lcAgpeyaSplitPages(sourcePages){
 من أجل هذا نسأل ونطلب من صلاحك يا محب البشر، امنحنا أن نكمل هذا اليوم المقدس وكل أيام حياتنا بكل سلام مع خوفك. كل حسد وكل تجربة وكل فعل الشيطان ومؤامرة الناس الأشرار وقيام الأعداء الخفيين والظاهرين، انزعها عنا وعن سائر شعبك وعن موضعك المقدس هذا. أما الصالحات والنافعات فارزقنا إياها. لأنك أنت الذي أعطيتنا السلطان أن ندوس الحيات والعقارب وكل قوة العدو. ولا تدخلنا في تجربة، لكن نجنا من الشرير.
 بالنعمة والرأفات ومحبة البشر اللواتي لابنك الوحيد ربنا وإلهنا ومخلصنا يسوع المسيح، هذا الذي من قبله المجد والإكرام والعزة والسجود تليق بك معه، مع الروح القدس المحيي المساوي لك، الآن وكل أوان وإلى دهر الدهور. آمين.`;
  const starts=/^(?:المزمور(?:\s|$)|بدء\s*(?:الصلاة|صالة)|بدءا\s*حسنا|البولس(?:\s|$)|من إيمان الكنيسة|الإنجيل(?:\s|$)|إنجيل(?:\s|$)|القطع(?:\s|$)|الطرح(?:\s|$)|الذكصولوجية(?:\s|$)|اللبش(?:\s|$)|الصلاة الربانية|صلاة الشكر|صلاة(?:\s|$)|صالة(?:\s|$)|تسبحة(?:\s|$)|تسبحة الملائكة|الثلاث تقديسات|قانون الإيمان|قانون الايمان|كيريا(?:ليسون|ليسُون)|قدوس قدوس قدوس|التحليل(?:\s|$)|تحليل آخر|السلام لك(?:\s|$)|طلبة(?:\s|$)|هلم نسجد(?:\s|$)|مقدمة كل ساعة|باسم الآب والابن والروح القدس|اللهم اجعلنا مستحقين|فلنشكر صانع الخيرات)$/;
- const lines=[openingPrayer,lordPrayer,thanksgivingPrayer,psalm50,...(sourcePages||[]).map(p=>String(p?.text||''))].join('\n').replace(/\r/g,'').split('\n');
+ const sourceText=(sourcePages||[]).map(p=>String(p?.text||'')).join('\n');
+ const common=[];
+ if(!/باسم\s+الآب/.test(sourceText))common.push(openingPrayer);
+ if(!/الصلاة\s+الربانية/.test(sourceText))common.push(lordPrayer);
+ if(!/صلاة\s+الشكر/.test(sourceText))common.push(thanksgivingPrayer);
+ if(!/المزمور\s+الخمسون/.test(sourceText))common.push(psalm50);
+ const lines=[...common,...(sourcePages||[]).map(p=>String(p?.text||''))].join('\n').replace(/\r/g,'').split('\n');
  const result=[];let current=[];
  const push=()=>{const text=current.join('\n').trim();if(text){const title=text.split('\n').map(x=>x.trim()).find(Boolean)||'جزء من الصلاة';result.push({title,text});}current=[];};
  for(const raw of lines){const line=String(raw||'').trim();if(!line)continue;if(starts.test(line)&&current.length)push();current.push(line);}
