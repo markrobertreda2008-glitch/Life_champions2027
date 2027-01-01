@@ -105,11 +105,11 @@ function allowed(r,p,custom){
  const limit=Number(p.timeLimit)||0;if(limit>0&&r.prep>limit)return false;
  return true;
 }
-function score(r,p,custom){const text=textOf(r,custom),fav=split(p.fav||p.favorites).map(norm),budget=norm(p.budget||'');let n=0;for(const t of fav)if(t&&text.includes(t))n+=12;if(/اقتصادي|محدود|low budget|cheap/.test(budget)&&r.tags.includes('اقتصادي'))n+=8;if(/مصري|بيت|منزلي/.test(budget)&&r.tags.includes('مصري'))n+=5;if(Number(p.timeLimit)>0&&r.prep<=Number(p.timeLimit))n+=2;return n}
+function score(r,p,custom){const text=textOf(r,custom),fav=split(p.fav||p.favorites).map(norm),cuisine=split(p.cuisine||'').map(norm),budget=norm(p.budget||'');let n=0;for(const t of fav)if(t&&text.includes(t))n+=12;for(const t of cuisine)if(t&&text.includes(t))n+=7;if(/اقتصادي|محدود|low budget|cheap/.test(budget)&&r.tags.includes('اقتصادي'))n+=8;if(/مصري|بيت|منزلي/.test(budget)&&r.tags.includes('مصري'))n+=5;if(Number(p.timeLimit)>0&&r.prep<=Number(p.timeLimit))n+=2;return n}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function recommend(p,custom,day,rotation){
  const ok=recipes.filter(r=>allowed(r,p,custom)),types=['breakfast','lunch','dinner','snack'];
- const seed=hash(JSON.stringify({pattern:p.pattern,fav:p.fav,dislike:p.dislike,allergy:p.allergy,avoid:p.avoid,budget:p.budget,timeLimit:p.timeLimit,day}));
+ const seed=hash(JSON.stringify({pattern:p.pattern,fav:p.fav,cuisine:p.cuisine,dislike:p.dislike,allergy:p.allergy,avoid:p.avoid,budget:p.budget,timeLimit:p.timeLimit,day}));
  return types.map((type,k)=>{const pool=ok.filter(r=>r.type===type).sort((a,b)=>score(b,p,custom)-score(a,p,custom)||a.id.localeCompare(b.id));if(!pool.length)return {type,recipe:null};const span=Math.min(pool.length,Math.max(1,Math.min(5,pool.length)));return {type,recipe:pool[(seed+(Number(rotation)||0)*17+k*11)%span]}})
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
