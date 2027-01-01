@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-championship-2027-beta-v6';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './privacy.html', './terms.html'];
+const CACHE_NAME = 'life-championship-2027-beta-v7';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './smart-food-catalog.js', './smart-nutrition-v2.js', './smart-nutrition-v3.js', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
