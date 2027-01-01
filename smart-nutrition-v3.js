@@ -72,10 +72,10 @@ function showSmartActivity(root){
 window.snV3SaveProfile=function(){const n=get(),v=id=>$(id)?.value.trim()||'',age=Number(v('sn3-age'));if(!Number.isInteger(age)||age<1||age>110)return toast('أدخل عمرًا صحيحًا.');const p={age,activity:v('sn3-activity'),pattern:v('sn3-pattern'),count:v('sn3-count'),breakfast:v('sn3-breakfast'),lunch:v('sn3-lunch'),dinner:v('sn3-dinner'),activityTime:v('sn3-activity-time'),activityDuration:v('sn3-activity-duration'),environment:v('sn3-environment'),weather:v('sn3-weather'),fav:v('sn3-fav'),dislike:v('sn3-dislike'),allergy:v('sn3-allergy'),avoid:v('sn3-avoid'),budget:v('sn3-budget'),cuisine:v('sn3-cuisine'),timeLimit:v('sn3-time-limit'),activityPref:v('sn3-activity-pref'),activityLimit:v('sn3-activity-limit'),healthNotes:v('sn3-health-notes'),waterNotes:v('sn3-water-notes')};const old=n.personalization;n.personalization=p;if(!saveNow()){n.personalization=old;return toast('تعذر حفظ التفضيلات.')}render();toast('تم حفظ ملف التفضيلات')};
 const oldV2Open=window.snV2Open;
 function snV3ShowPage(which){
- const map={'smart-meals':'meals','smart-water':'water','smart-activity':'activity',meals:'meals',water:'water',activity:'activity',library:'meals'};
+ const map={'smart-meals':'meals','smart-water':'water','smart-activity':'activity',meals:'meals',water:'water',activity:'activity',library:'meals',profile:'meals',inbody:'meals',plan:'meals'};
  const key=map[which];
  if(key&&typeof oldV2Open==='function'){
-  page=which==='library'?'library':key==='meals'?'smart-meals':key==='water'?'smart-water':'smart-activity';
+  page=['library','profile','inbody','plan'].includes(which)?which:key==='meals'?'smart-meals':key==='water'?'smart-water':'smart-activity';
   oldV2Open(key);
   return true;
  }
