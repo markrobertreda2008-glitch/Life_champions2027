@@ -32,7 +32,7 @@ window.snV3LogSteps=function(){
  const input=document.getElementById('sn3-step-count');
  const value=Number(input&&input.value);
  if(!Number.isInteger(value)||value<=0||value>100000)return notify('أدخل إجمالي خطوات صحيحًا كما يظهر في جهازك.');
- if(!window.state||!state.nutrition)return notify('تعذر الوصول إلى سجل النشاط.');
+ if(typeof state==='undefined'||!state||!state.nutrition)return notify('تعذر الوصول إلى سجل النشاط.');
  const n=state.nutrition;
  if(!Array.isArray(n.stepLogs))n.stepLogs=[];
  const date=dateKey();
@@ -49,7 +49,7 @@ window.snV3LogSteps=function(){
    the browser page must remain open, and the user grants notification permission. */
 let reminderTimer=null;
 function stopReminder(){if(reminderTimer){clearInterval(reminderTimer);reminderTimer=null}}
-function reminderState(){if(!window.state||!state.nutrition)return null;const n=state.nutrition;if(!n.hydrationReminder||typeof n.hydrationReminder!=='object')n.hydrationReminder={enabled:false,minutes:60};return n.hydrationReminder}
+function reminderState(){if(typeof state==='undefined'||!state||!state.nutrition)return null;const n=state.nutrition;if(!n.hydrationReminder||typeof n.hydrationReminder!=='object')n.hydrationReminder={enabled:false,minutes:60};return n.hydrationReminder}
 function startReminder(){
  stopReminder();
  const cfg=reminderState();
