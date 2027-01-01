@@ -96,7 +96,7 @@ function food(id,custom){return foods.find(x=>x.id===id)||custom.find(x=>x.id===
 function textOf(r,custom){return norm(r.name+' '+r.desc+' '+r.ingredients.map(id=>food(id,custom)?.name||id).join(' ')+' '+r.tags.join(' '))}
 function allowed(r,p,custom){
  const text=textOf(r,custom),allergies=allergyTags(p),avoid=split((p.avoid||'')+','+(p.dislike||'')).map(norm),ingredientAllergens=r.ingredients.flatMap(id=>food(id,custom)?.allergens||[]),allergenList=[...(r.allergens||[]),...ingredientAllergens];
- if(allergies.some(a=>a.startsWith('unknown:')?text.includes(a.slice(8)):allergenList.some(t=>norm(t).includes(norm(a))||norm(a).includes(norm(t)))))return false;
+ if(allergies.some(a=>a.startsWith('unknown:')?text.includes(a.slice(8)):allergenList.some(t=>{const tag=norm(t).replace(/محتمل/g,'').trim(),wanted=norm(a);return tag.includes(wanted)||wanted.includes(tag)||(wanted.includes('جلوتين')&&tag.includes('جلوتين'))})))return false;
  if(avoid.some(t=>t&&text.includes(t)))return false;
  if(p.pattern==='vegetarian'&&r.ingredients.some(id=>['chicken','fish','tuna','beef','shrimp'].includes(id)))return false;
  if(p.pattern==='no-fish'&&r.ingredients.some(id=>['fish','tuna','shrimp'].includes(id)))return false;
