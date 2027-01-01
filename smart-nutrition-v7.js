@@ -65,16 +65,16 @@ function dashboard(root){
  const water=oldStats.find(x=>x.label.includes('المياه'))?.value||'—';
  root.innerHTML=`<div class="sn-wrap sn-v2 sn-v7-dashboard">
  <section class="sn-v7-welcome"><span class="sn-v7-eyebrow">LIFE CHAMPIONSHIP · SMART NUTRITION</span><h2>غذاؤك… بتنظيم أذكى.</h2><p>مساحة واحدة لاقتراحات الوجبات، مكتبة الطعام، متابعة المياه والنشاط، وملف تفضيلاتك. اختيارات مرنة من غير أهداف صحية مفروضة.</p></section>
- <div class="sn-v7-summary"><article class="sn-v7-stat"><small>وجبات مسجلة اليوم</small><b>${meals}</b></article><article class="sn-v7-stat"><small>المياه المسجلة</small><b>${water}</b></article><article class="sn-v7-stat"><small>التخصيص</small><b>ذكي</b></article></div>
+ <div class="sn-v7-summary"><article class="sn-v7-stat"><small>وجبات مسجلة اليوم</small><b>${meals}</b></article><article class="sn-v7-stat"><small>المياه المسجلة</small><b>${water}</b></article></div>
  <div class="sn-v7-section-title"><h3>مساحة التغذية</h3><span>SMART TOOLS</span></div>
  <div class="sn-v7-actions">
- <button class="sn-v7-action primary" data-sn-v7="smart-meals"><span class="sn-v7-icon">🥗</span><b>الوجبات الذكية</b><small>اقتراحات وبدائل ووصفات وخطة أسبوعية تراعي تفضيلاتك.</small></button>
- <button class="sn-v7-action" data-sn-v7="library"><span class="sn-v7-icon">🍲</span><b>مكتبة الطعام</b><small>ابحث عن أطعمة ومكونات ووصفات.</small></button>
- <button class="sn-v7-action" data-sn-v7="smart-water"><span class="sn-v7-icon">💧</span><b>متابعة المياه</b><small>سجل ما شربته وتابع نمطك بمرونة.</small></button>
- <button class="sn-v7-action" data-sn-v7="smart-activity"><span class="sn-v7-icon">🚶</span><b>النشاط والحركة</b><small>سجل الخطوات والأفكار المناسبة ليومك.</small></button>
- <button class="sn-v7-action" data-sn-v7="profile"><span class="sn-v7-icon">👤</span><b>ملفي ومعاييري</b><small>تفضيلات الطعام والحساسية والروتين.</small></button>
- <button class="sn-v7-action" data-sn-v7="inbody"><span class="sn-v7-icon">📊</span><b>سجل InBody</b><small>احفظ التقارير واعرض التغيرات الوصفية.</small></button>
- <button class="sn-v7-action sn-v7-wide" data-sn-v7="plan"><span class="sn-v7-icon">🧑‍⚕️</span><span><b>تعليمات المختص</b><small>اعرض التعليمات التي أدخلها المختص كما هي.</small></span></button>
+ <button class="sn-v7-action primary" onclick="window.snV3Open('smart-meals')"><span class="sn-v7-icon">🥗</span><b>الوجبات الذكية</b><small>اقتراحات وبدائل ووصفات وخطة أسبوعية تراعي تفضيلاتك.</small></button>
+ <button class="sn-v7-action" onclick="window.snV3Open('library')"><span class="sn-v7-icon">🍲</span><b>مكتبة الطعام</b><small>ابحث عن أطعمة ومكونات ووصفات.</small></button>
+ <button class="sn-v7-action" onclick="window.snV3Open('smart-water')"><span class="sn-v7-icon">💧</span><b>متابعة المياه</b><small>سجل ما شربته وتابع نمطك بمرونة.</small></button>
+ <button class="sn-v7-action" onclick="window.snV3Open('smart-activity')"><span class="sn-v7-icon">🚶</span><b>النشاط والحركة</b><small>سجل الخطوات والأفكار المناسبة ليومك.</small></button>
+ <button class="sn-v7-action" onclick="window.snV3Open('profile')"><span class="sn-v7-icon">👤</span><b>ملفي ومعاييري</b><small>تفضيلات الطعام والحساسية والروتين.</small></button>
+ <button class="sn-v7-action" onclick="window.snV3Open('inbody')"><span class="sn-v7-icon">📊</span><b>سجل InBody</b><small>احفظ التقارير واعرض التغيرات الوصفية.</small></button>
+
  </div>
  <div class="sn-v7-footnote">البيانات الصحية لا تُستخدم لاشتقاق سعرات أو أهداف وزن أو كميات ماء أو خطوات. أي تعليمات علاجية أو كميات خاصة تُعرض فقط كما يضيفها مختص مؤهل.</div>
  </div>`;
@@ -85,11 +85,4 @@ if(typeof previous==='function')window.renderNutritionV2=function(root,d,p){
  try{if(root&&root.querySelector('.sn-card-grid'))dashboard(root)}catch(e){console.warn('Smart Nutrition V7 dashboard',e)}
  return result;
 };
-document.addEventListener('click',function(ev){
- const btn=ev.target?.closest?.('[data-sn-v7]');
- if(!btn)return;
- ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();
- const route=btn.getAttribute('data-sn-v7');
- if(typeof window.snV3Open==='function')window.snV3Open(route);
-},true);
 })();
