@@ -16,6 +16,7 @@ function loadEngine(){
     fetch(){ throw new Error('Network must not be called by calculation tests'); }
   };
   vm.runInNewContext(fs.readFileSync('smart-nutrition-egypt-data.js','utf8'), context, {filename:'smart-nutrition-egypt-data.js'});
+  vm.runInNewContext(fs.readFileSync('smart-food-catalog.js','utf8'), context, {filename:'smart-food-catalog.js'});
   vm.runInNewContext(fs.readFileSync('smart-nutrition-v9.js','utf8'), context, {filename:'smart-nutrition-v9.js'});
   return window.LC_NUTRITION_ENGINE;
 }
@@ -103,4 +104,12 @@ test('Egyptian food reference includes a substantial set of distinct records',()
   assert.ok(e.egyptSearch('موز').length>0);
   assert.ok(e.nutrients.some(n=>n.key==='thiamine'));
   assert.ok(e.nutrients.some(n=>n.key==='riboflavin'));
+});
+
+
+test('Egyptian food dataset and recipe library have meaningful coverage',()=>{
+  const e=loadEngine();
+  assert.ok(e.egyptCount>=50, 'Expected at least 50 Egyptian reference foods');
+  assert.ok(e.recipeCount>=50, 'Expected at least 50 meal ideas');
+  assert.deepEqual(e.catalogAudit(), []);
 });
