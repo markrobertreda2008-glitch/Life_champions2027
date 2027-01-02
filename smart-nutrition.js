@@ -45,5 +45,5 @@ const oldView=renderView;renderView=function(){if(active==='nutrition'){renderNu
 const oldTitle=viewTitle;viewTitle=function(){return active==='nutrition'?'التغذية الذكية':oldTitle()};
 const oldShell=renderShell;renderShell=function(){oldShell();const nav=document.querySelector('.nav');if(nav&&!nav.querySelector('[data-view="nutrition"]')){const b=document.createElement('button');b.type='button';b.dataset.view='nutrition';b.innerHTML='<span class="ico">🥗</span>التغذية الذكية';nav.appendChild(b)}};
 const oldRender=render;render=function(){oldRender();const nav=document.querySelector('.nav');if(nav)nav.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===active))};
-document.addEventListener('click',function(e){const b=e.target.closest('[data-view="nutrition"]');if(b){active='nutrition';render()}});
+document.addEventListener('click',function(e){const b=e.target.closest('[data-view="nutrition"]');if(b){if(typeof window.snV3ResetPage==='function')window.snV3ResetPage();active='nutrition';render()}});
 })();
