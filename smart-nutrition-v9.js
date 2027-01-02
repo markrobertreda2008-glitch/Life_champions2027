@@ -45,6 +45,6 @@ window.renderNutrition=()=>{page='home';render()};window.renderNutritionV2=root=
 window.snV8Open=k=>{page=k||'home';if(['profile','inbody','clinician'].includes(page)){if(oldOpen)oldOpen(page);return}if(page==='smart-meals')page='meals';render()};
 window.snV3Open=k=>window.snV8Open(k==='smart-meals'?'meals':k==='plan'?'clinician':k);
 window.snV3Back=()=>{page='home';render()};
-window.LC_NUTRITION_ENGINE={calculatePer100g:calc,sumEntries:total,normalizeFood:normalize,metricDifference:metric,recipeAllowed:allowed,egyptSearch:egyptMatches,nutrients:defs.map(d=>({key:d[0],name:d[1],unit:d[2],usdaId:d[3]}))};
+window.LC_NUTRITION_ENGINE={calculatePer100g:calc,sumEntries:total,normalizeFood:normalize,metricDifference:metric,recipeAllowed:allowed,egyptSearch:egyptMatches,egyptCount:(window.LC_EGYPT_NUTRITION_DATA||[]).length,catalogAudit:()=>{const fs=window.LC_FOOD_CATALOG?.foods||[],rs=window.LC_FOOD_CATALOG?.recipes||[];return rs.flatMap(r=>(r.ingredients||[]).filter(id=>!fs.some(f=>f.id===id)).map(id=>({recipe:r.id,ingredient:id})))},recipeCount:window.LC_FOOD_CATALOG?.recipes?.length||0,nutrients:defs.map(d=>({key:d[0],name:d[1],unit:d[2],usdaId:d[3]}))};
 style();
 })();
