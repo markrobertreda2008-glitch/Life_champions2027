@@ -158,7 +158,7 @@ function render(root,d,p){
 window.renderNutritionV2=function(root,d,p){render(root,d,p)};\nwindow.renderNutrition=function(){render(document.getElementById('viewContent'))};
 window.snV8Open=function(k){page=k||'home';query='';category='الكل';render();};
 window.snV8SaveProfile=saveProfile;window.snV8AddInbody=addInbody;window.snV8DeleteInbody=deleteInbody;
-window.snV8Search=search;window.snV8Category=c=>{category=c;render()};
+window.snV8Search=search;window.snV8CategoryEncoded=c=>{try{category=decodeURIComponent(c)}catch(e){category='الكل'}render()};
 window.snV8ToggleFavorite=toggleFavorite;window.snV8AddCustom=addCustom;
 window.snV8AddDiary=id=>{const x=n(),cat=window.LC_FOOD_CATALOG,foods=[...(cat?.foods||[]),...x.customFoods],f=foods.find(z=>z.id===id);if(!f)return;const z={id:'fd8_'+Date.now().toString(36),date:today(),foodId:id,foodName:f.name,meal:'وجبة خفيفة',amount:'',time:'',note:''};x.foodDiary.push(z);if(!persist()){x.foodDiary.pop();notify('تعذر الحفظ.');return}notify('أضيف الطعام إلى سجل اليوم');render()};
 window.snV8SaveDiary=saveDiary;window.snV8DeleteDiary=deleteDiary;
