@@ -15,6 +15,7 @@ function loadEngine(){
     save(){ return true; }, toast(){}, Date, Number, String, Array, Math, JSON, Set,
     fetch(){ throw new Error('Network must not be called by calculation tests'); }
   };
+  vm.runInNewContext(fs.readFileSync('smart-nutrition-egypt-data.js','utf8'), context, {filename:'smart-nutrition-egypt-data.js'});
   vm.runInNewContext(fs.readFileSync('smart-nutrition-v9.js','utf8'), context, {filename:'smart-nutrition-v9.js'});
   return window.LC_NUTRITION_ENGINE;
 }
@@ -72,4 +73,26 @@ test('InBody comparison returns descriptive differences without targets',()=>{
   assert.equal(d.d,2);
   assert.equal(d.p,200/60);
   assert.equal(d.label,'الوزن');
+});
+
+
+test('Egyptian NNI reference foods are searchable and carry traceable per-100g data',()=>{
+  const e=loadEngine();
+  const foods=e.egyptSearch('عيش بلدي');
+  assert.ok(foods.length>0);
+  const baladi=foods.find(f=>f.id==='nni-baladi-bread');
+  assert.ok(baladi);
+  assert.equal(baladi.nutrients.protein,8.8);
+  assert.equal(baladi.nutrients.water,35.3);
+  assert.equal(baladi.basis,'100 g edible portion');
+  assert.match(baladi.source,/National Nutrition Institute/);
+  assert.equal(Object.hasOwn(baladi.nutrients,'energy'),false);
+});
+
+test('Egyptian data keeps different preparation states distinct',()=>{
+  const e=loadEngine();
+  const rice=e.egyptSearch('أرز أبيض جاف').find(f=>f.id==='nni-rice');
+  const bread=e.egyptSearch('عيش بلدي').find(f=>f.id==='nni-baladi-bread');
+  assert.equal(rice.preparation,'جاف');
+  assert.equal(bread.preparation,'جاهز للأكل');
 });
