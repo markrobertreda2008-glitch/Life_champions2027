@@ -4,7 +4,7 @@
 'use strict';
 if(window.LC_EGYPT_NUTRITION_DATA)return;
 const source='National Nutrition Institute (Egypt), Food Composition Tables 2006';
-const sourceUrl='https://www.mohp.gov.eg/theducation/SecondGroup/Therapeutic_nutrition/Term2/Applied_Nutrition/Applied_Nutrition.pdf#page=55';
+const sourceUrl='https://www.mohp.gov.eg/theducation/SecondGroup/Therapeutic_nutrition/Term2/Applied_Nutrition/Applied_Nutrition.pdf#page=62';
 const rows=[
 ['nni-macaroni','مكرونة جافة','Macaroni','حبوب','جاف',['مكرونة','معكرونة'],9.9,12,1.1,75.8,.4,10,176,35,128,22,1.4,1.65,0,0,.17,.05],
 ['nni-rice','أرز أبيض جاف','Rice','حبوب','جاف',['أرز','رز'],12.5,7.3,.7,78.8,.7,11,93,30,98,23,.7,1,0,0,.1,.03],
