@@ -70,6 +70,6 @@ test('InBody comparison returns descriptive differences without targets',()=>{
   const e=loadEngine();
   const d=e.metricDifference({weight:'60'},{weight:'62'},'weight','الوزن','كجم');
   assert.equal(d.d,2);
-  assert.equal(d.p,100/60);
+  assert.equal(d.p,200/60);
   assert.equal(d.label,'الوزن');
 });
