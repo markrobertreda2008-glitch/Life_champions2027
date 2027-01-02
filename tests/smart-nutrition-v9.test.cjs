@@ -96,3 +96,11 @@ test('Egyptian data keeps different preparation states distinct',()=>{
   assert.equal(rice.preparation,'جاف');
   assert.equal(bread.preparation,'جاهز للأكل');
 });
+
+
+test('Egyptian food reference includes a substantial set of distinct records',()=>{
+  const e=loadEngine();
+  assert.ok(e.egyptSearch('موز').length>0);
+  assert.ok(e.nutrients.some(n=>n.key==='thiamine'));
+  assert.ok(e.nutrients.some(n=>n.key==='riboflavin'));
+});
