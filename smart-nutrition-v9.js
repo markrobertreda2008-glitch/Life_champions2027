@@ -45,6 +45,6 @@ window.renderNutrition=()=>{page='home';render()};window.renderNutritionV2=root=
 window.snV8Open=k=>{page=k||'home';if(['profile','inbody','clinician'].includes(page)){if(oldOpen)oldOpen(page);return}if(page==='smart-meals')page='meals';render()};
 window.snV3Open=k=>window.snV8Open(k==='smart-meals'?'meals':k==='plan'?'clinician':k);
 window.snV3Back=()=>{page='home';render()};
-window.LC_NUTRITION_ENGINE={calculatePer100g:calc,sumEntries:total,normalizeFood:normalize,metricDifference:metric,recipeAllowed:allowed,nutrients:defs.map(d=>({key:d[0],name:d[1],unit:d[2],usdaId:d[3]}))};
+window.LC_NUTRITION_ENGINE={calculatePer100g:calc,sumEntries:total,normalizeFood:normalize,metricDifference:metric,recipeAllowed:allowed,egyptSearch:egyptMatches,nutrients:defs.map(d=>({key:d[0],name:d[1],unit:d[2],usdaId:d[3]}))};
 style();
 })();
