@@ -1,0 +1,198 @@
+/* LIFE CHAMPIONSHIP 2027 — Beta Premium Design System / Phase 1
+   Scoped visual layer: no markup, data, scoring, storage or navigation logic changes. */
+:root{
+  --lc-bg:#080f1d;
+  --lc-surface:rgba(18,31,50,.76);
+  --lc-surface-strong:rgba(17,31,51,.94);
+  --lc-glass:rgba(184,216,245,.075);
+  --lc-glass-line:rgba(207,231,255,.16);
+  --lc-glass-highlight:rgba(255,255,255,.10);
+  --lc-text:#f4f8ff;
+  --lc-muted:#9aacc3;
+  --lc-lime:#c6f36a;
+  --lc-blue:#83c8ff;
+  --lc-radius:20px;
+  --lc-shadow:0 18px 48px rgba(0,0,0,.22);
+}
+html{color-scheme:dark}
+body{
+  background:
+    radial-gradient(ellipse at 12% -8%,rgba(67,125,177,.22),transparent 37%),
+    radial-gradient(ellipse at 92% 18%,rgba(91,119,167,.10),transparent 30%),
+    linear-gradient(145deg,#080f1d 0%,#0b1525 52%,#08111e 100%);
+  color:var(--lc-text);
+}
+button,input,select,textarea{accent-color:var(--lc-lime)}
+button{ -webkit-tap-highlight-color:transparent }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--lc-lime);outline-offset:3px
+}
+/* Desktop app shell */
+.app{background:transparent}
+.sidebar{
+  background:rgba(8,17,31,.78)!important;
+  border-left:1px solid var(--lc-glass-line)!important;
+  box-shadow:12px 0 44px rgba(0,0,0,.12);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+.brand{min-width:0}
+.brand b{letter-spacing:.35px}
+.logo{
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:0 8px 24px rgba(198,243,106,.18),inset 0 1px rgba(255,255,255,.45)
+}
+.nav{gap:6px}
+.nav button{
+  border:1px solid transparent;
+  border-radius:13px;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.nav button.active{
+  background:linear-gradient(115deg,rgba(198,243,106,.16),rgba(131,200,255,.08))!important;
+  border-color:rgba(198,243,106,.22);
+  color:var(--lc-lime)!important;
+}
+.nav button:hover{background:rgba(174,211,246,.08);border-color:rgba(207,231,255,.10)}
+.season{
+  background:linear-gradient(145deg,rgba(35,58,85,.78),rgba(14,27,46,.88))!important;
+  border-color:var(--lc-glass-line)!important;
+  box-shadow:inset 0 1px var(--lc-glass-highlight),var(--lc-shadow)
+}
+.main{min-width:0}
+.top{
+  position:relative;
+  padding:17px 19px;
+  margin:0 0 22px;
+  border:1px solid var(--lc-glass-line);
+  border-radius:18px;
+  background:linear-gradient(115deg,rgba(26,45,69,.68),rgba(13,26,44,.56));
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.12);
+  -webkit-backdrop-filter:blur(14px) saturate(130%);
+  backdrop-filter:blur(14px) saturate(130%);
+}
+.top h1{letter-spacing:-.35px}
+.date-pill,.profile-pill{
+  background:rgba(9,20,35,.48)!important;
+  border-color:var(--lc-glass-line)!important;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px)
+}
+/* Shared controls */
+.btn,.fc27-link,.month-nav button{
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.btn{border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.12)}
+.btn:active,.fc27-link:active,.month-nav button:active{transform:scale(.975)}
+.btn.secondary{
+  background:linear-gradient(145deg,rgba(37,63,91,.92),rgba(20,39,62,.94))!important;
+  border-color:rgba(166,205,239,.22)!important
+}
+.btn.ghost{border-color:var(--lc-glass-line)!important}
+.field input,.field select,.field textarea{
+  background:rgba(7,17,31,.68)!important;
+  border-color:rgba(172,202,231,.20)!important;
+  border-radius:12px!important;
+  transition:border-color .18s ease,box-shadow .18s ease
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:rgba(198,243,106,.65)!important;
+  box-shadow:0 0 0 3px rgba(198,243,106,.09)
+}
+/* Login and onboarding share the same brand language */
+#firebaseGate{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(66,127,180,.24),transparent 48%),
+    radial-gradient(ellipse at 100% 100%,rgba(198,243,106,.055),transparent 32%),
+    #070e1b!important;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))!important;
+}
+#firebaseGate .auth-card{
+  position:relative;overflow:hidden;
+  width:min(460px,100%)!important;
+  padding:clamp(22px,4vw,32px)!important;
+  border:1px solid rgba(204,229,252,.20)!important;
+  border-radius:25px!important;
+  background:linear-gradient(145deg,rgba(27,48,73,.88),rgba(10,22,39,.94))!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  backdrop-filter:blur(22px) saturate(140%);
+}
+#firebaseGate .auth-card:before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(198,243,106,.85),rgba(131,200,255,.65),transparent);
+  pointer-events:none
+}
+#firebaseGate .auth-brand{font-size:clamp(17px,4vw,20px);letter-spacing:.25px}
+#firebaseGate .auth-sub{color:#a9bdd4;margin-bottom:20px}
+#firebaseGate label{color:#d5e2f0}
+#firebaseGate input{
+  min-height:46px;background:rgba(4,14,27,.72);
+  border:1px solid rgba(176,207,236,.22);border-radius:12px
+}
+#firebaseGate input:focus{border-color:rgba(198,243,106,.7);box-shadow:0 0 0 3px rgba(198,243,106,.09)}
+#firebaseGate button{
+  min-height:46px;border-radius:12px;
+  background:linear-gradient(110deg,#d9f5a0,#b8e96b);color:#101a25;
+  box-shadow:0 8px 22px rgba(158,213,83,.13)
+}
+#firebaseGate button.alt{
+  background:rgba(132,183,225,.10);color:#eaf4ff;
+  border:1px solid rgba(176,207,236,.20);box-shadow:none
+}
+#firebaseGate .auth-note{color:#9aacc3}
+.onboard{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(24,43,66,.90),rgba(10,22,39,.95))!important;
+  border:1px solid var(--lc-glass-line)!important;
+  border-radius:24px!important;
+  box-shadow:0 25px 75px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08)!important;
+}
+.onboard:before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,var(--lc-lime),var(--lc-blue),transparent);
+  opacity:.7;pointer-events:none
+}
+.onboard .brand{margin-bottom:8px}
+.onboard h1{letter-spacing:-.4px}
+.step-dots i{height:5px}
+.step-dots i.on{box-shadow:0 0 12px rgba(198,243,106,.34)}
+/* Keep content surfaces readable; restrained glass only */
+.panel,.stat,.fc27-box,.fc27-stat,.fc27-level,.month-card{
+  border-color:rgba(179,207,235,.15)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.12)
+}
+.toast{border:1px solid rgba(255,255,255,.22)}
+@media(max-width:950px){
+  .sidebar{
+    background:rgba(8,17,31,.90)!important;
+    border-top:1px solid rgba(207,231,255,.18)!important;
+    box-shadow:0 -12px 34px rgba(0,0,0,.26)!important;
+    -webkit-backdrop-filter:blur(16px) saturate(130%);
+    backdrop-filter:blur(16px) saturate(130%);
+  }
+  .sidebar .nav button.active{
+    background:linear-gradient(145deg,rgba(198,243,106,.15),rgba(131,200,255,.07))!important;
+    border-color:rgba(198,243,106,.20)!important;
+    box-shadow:inset 0 1px rgba(255,255,255,.08)!important
+  }
+  .top{padding:13px 14px;margin-bottom:15px}
+  .main{padding-top:14px}
+}
+@media(max-width:540px){
+  #firebaseGate .auth-card{border-radius:20px!important}
+  .onboard{border-radius:19px!important}
+  .top{border-radius:15px}
+}
+/* Motion is subtle and automatically disabled for accessibility preferences. */
+@media(prefers-reduced-motion:no-preference){
+  .onboard,.auth-card{animation:lc-premium-enter .42s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes lc-premium-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* On touch devices, avoid expensive backdrop filters on large surfaces. */
+@media(max-width:950px){
+  .sidebar,#firebaseGate .auth-card{ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px) }
+}
