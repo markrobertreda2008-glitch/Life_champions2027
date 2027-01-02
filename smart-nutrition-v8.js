@@ -155,7 +155,7 @@ function render(root,d,p){
  const routes={home:()=>dashboard(root),profile:()=>profile(root),inbody:()=>inbody(root),library:()=>library(root),diary:()=>diary(root),meals:()=>meals(root),clinician:()=>clinician(root)};
  (routes[page]||routes.home)();
 }
-window.renderNutritionV2=function(root,d,p){render(root,d,p)};
+window.renderNutritionV2=function(root,d,p){render(root,d,p)};\nwindow.renderNutrition=function(){render(document.getElementById('viewContent'))};
 window.snV8Open=function(k){page=k||'home';query='';category='الكل';render();};
 window.snV8SaveProfile=saveProfile;window.snV8AddInbody=addInbody;window.snV8DeleteInbody=deleteInbody;
 window.snV8Search=search;window.snV8Category=c=>{category=c;render()};
