@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-championship-2027-beta-v20';
-const APP_SHELL = ['./', './index.html', './design-system-beta.css', './motion-system-beta.js', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './smart-food-catalog.js', './smart-nutrition-v2.js', './smart-nutrition-v3.js', './smart-nutrition-v4.js', './smart-nutrition-v5.js', './smart-nutrition-v6.js', './smart-nutrition-v7.js', './smart-nutrition-v8.js', './privacy.html', './terms.html'];
+const CACHE_NAME = 'life-championship-2027-beta-v21';
+const APP_SHELL = ['./', './index.html', './design-system-beta.css', './motion-system-beta.js', './manifest.webmanifest', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './smart-food-catalog.js', './smart-nutrition-v2.js', './smart-nutrition-v3.js', './smart-nutrition-v4.js', './smart-nutrition-v5.js', './smart-nutrition-v6.js', './smart-nutrition-v7.js', './smart-nutrition-v8.js', './smart-nutrition-v9.js', './privacy.html', './terms.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
