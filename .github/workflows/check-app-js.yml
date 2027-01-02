@@ -47,6 +47,8 @@ jobs:
         run: node --check sw.js
       - name: Test performance and PWA regressions
         run: node --test tests/performance-regressions.test.cjs
+      - name: Test Smart Nutrition engine
+        run: node --test tests/smart-nutrition-v9.test.cjs
       - name: Test notification worker
         working-directory: backend/notifications-worker
         run: npm test
