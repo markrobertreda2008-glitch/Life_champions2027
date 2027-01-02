@@ -111,5 +111,5 @@ test('Egyptian food dataset and recipe library have meaningful coverage',()=>{
   const e=loadEngine();
   assert.ok(e.egyptCount>=50, 'Expected at least 50 Egyptian reference foods');
   assert.ok(e.recipeCount>=50, 'Expected at least 50 meal ideas');
-  assert.deepEqual(e.catalogAudit(), []);
+  assert.equal(e.catalogAudit().length, 0);
 });
